@@ -10,9 +10,9 @@ import {
 import { driveLabel } from "./plan.js";
 import { dedupeItineraryPlaces, releasePlaceFromOtherSlots } from "./itineraryPlaces.js";
 import { presetItinerary, type Preset } from "./presets.js";
-import { farDayTrip, paceItineraryForKids, applyKidPaceNotes, fillPreferredParks, ensureParkDayRest, capItineraryNotes, capItinerarySlots, ensureYoungChildRest, unglueRestAddOns, isTravelOrLeaveDay, tripHasKids, hasChildUnder, softenHikesForKidsAndHeat, EASY_RIM_WALK, EASY_RIM_AFTERNOON, splitAddOns, joinAddOns, stripOrphanHikeContinues, dedupeRestAfternoon } from "../shared/family.js";
+import { farDayTrip, paceItineraryForKids, applyKidPaceNotes, fillPreferredParks, ensureParkDayRest, capItineraryNotes, capItinerarySlots, ensureYoungChildRest, unglueRestAddOns, polishBeachDays, placeLuauOnLightDay, varyRestAfternoons, dedupeShortAddOns, placeBeachSafetyNote, isTravelOrLeaveDay, tripHasKids, hasChildUnder, softenHikesForKidsAndHeat, EASY_RIM_WALK, EASY_RIM_AFTERNOON, splitAddOns, joinAddOns, stripOrphanHikeContinues, dedupeRestAfternoon } from "../shared/family.js";
 import { isDestinationItself, isLodgingOrStay, isVagueSight, isNearBase, curatedParkSights, visitorCenterName, isHikeInOrInnerCanyon, isOffParkBase } from "../shared/nationalParks.js";
-import { applyInterestVenues, applyInterestAddOns, fillNamedAfternoons, replaceVagueNearbySlots, reassignUsedRainBackups, assignUniqueRainBackups, isIndoorishBackup, curatedInterestVenues, curatedIndoorBackups, applyKidPlaceHints, attachCuratedInterestNotes, clusterPearlHarbor, avoidHeavyEveningOnPearlHarbor } from "../shared/interestVenues.js";
+import { applyInterestVenues, applyInterestAddOns, fillNamedAfternoons, replaceVagueNearbySlots, reassignUsedRainBackups, assignUniqueRainBackups, isIndoorishBackup, curatedInterestVenues, curatedIndoorBackups, applyKidPlaceHints, attachCuratedInterestNotes, clusterPearlHarbor, avoidHeavyEveningOnPearlHarbor, preferKidMuseums } from "../shared/interestVenues.js";
 import { filterHighlightList, isJunkSight, isUnsolicitedReligiousAttraction, namedIceCream } from "../shared/junkVenues.js";
 import { BEACH_SAFETY_NOTE, NAP_BREAK_NOTE, SENIOR_PACE_NOTE, hasInfantTraveler, hasSeniorTraveler, isOceanBeachDestination, preferredFamilyBeaches } from "../shared/travelAdvice.js";
 
@@ -409,13 +409,20 @@ export function runActivitySchedule(days: ItinDay[], inp: TripInput, w: WeatherR
   });
   attachCuratedInterestNotes(days, inp.interests || "", placeName);
   clusterPearlHarbor(days, isTravelOrLeaveDay, placeName, usable);
+  polishBeachDays(days, placeName, isTravelOrLeaveDay);
   avoidHeavyEveningOnPearlHarbor(days, isTravelOrLeaveDay);
+  placeLuauOnLightDay(days, isTravelOrLeaveDay);
   stripOrphanHikeContinues(days, placeName);
-  if (kids) applyKidPlaceHints(days, usable);
   dedupeRestAfternoon(days, placeName);
   ensureYoungChildRest(days, inp, usable);
+  // After the young-child rest rule, so kid museums it moved out of afternoons can replace adult galleries.
+  if (kids) preferKidMuseums(days, [...curatedIndoorBackups(dest), ...usable], isTravelOrLeaveDay);
+  if (kids) applyKidPlaceHints(days, [...curatedIndoorBackups(dest), ...usable]);
   capItinerarySlots(days, 2);
   unglueRestAddOns(days);
+  dedupeShortAddOns(days);
+  if (kids) varyRestAfternoons(days.filter(d => !isTravelOrLeaveDay(d)), placeName);
+  placeBeachSafetyNote(days, BEACH_SAFETY_NOTE, isTravelOrLeaveDay);
   capItineraryNotes(days, 3);
 }
 

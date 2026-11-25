@@ -157,7 +157,7 @@ test("v1.12: travel mode is saved, imported, exported and rejected when invalid;
 });
 test("v1.12: questionnaire and packing settings source include How are you getting there?; budget file was not edited", async () => {
   const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
-  assert.ok(app.indexOf("<TravelModeField") > app.indexOf("<HomeCityField") && app.indexOf("<TravelModeField") < app.indexOf("Offline — connect to generate"));
+  assert.ok(app.indexOf("<TravelModeField") > app.indexOf("<HomeCityField") && app.indexOf("<TravelModeField") < app.indexOf("<GenerateButton"));
   const field = readFileSync(new URL("../src/TravelMode.tsx", import.meta.url), "utf8");
   assert.ok(field.includes("How are you getting there?") && field.includes('role="radiogroup"'));
   assert.ok(app.includes("onTravelMode={changeTravelMode}"));

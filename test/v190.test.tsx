@@ -112,7 +112,7 @@ test("v1.19.0: unplaced interests are listed plainly instead of disappearing", (
   assert.equal(placed.length, 0, placed.join("\n"));
 });
 
-test("v1.19.0: bars and bakeries are not dinner, and dinner names do not repeat", () => {
+test("v1.19.0: bars and bakeries are not dinner, and dinner names never repeat", () => {
   assert.ok(isBarVenue("Bar Leather Apron"));
   assert.ok(isJunkEat({ name: "Bar Leather Apron", tag: "bar" }));
   assert.ok(isBakeryOrTreat("Leonard's Bakery"));
@@ -143,9 +143,8 @@ test("v1.19.0: bars and bakeries are not dinner, and dinner names do not repeat"
   assert.ok(generics.length <= 1, midEve.join(" | "));
   const counts = new Map<string, number>();
   for (const n of named) counts.set(n!, (counts.get(n!) || 0) + 1);
-  const max = Math.max(0, ...counts.values());
-  const min = Math.min(...counts.values(), max);
-  assert.ok(max <= min + 1, `dinner uneven: ${[...counts].map(([n, c]) => `${n} × ${c}`).join(", ")} (${midEve.join(" | ")})`);
+  // v1.20.2: a named dinner is never repeated (it used to rotate evenly).
+  assert.ok([...counts.values()].every(c => c === 1), `dinner repeated: ${[...counts].map(([n, c]) => `${n} × ${c}`).join(", ")} (${midEve.join(" | ")})`);
 });
 
 test("v1.19.0: family beaches beat airport and industrial lagoons; ships are not indoor exhibits", () => {
@@ -312,9 +311,7 @@ test("v1.19.0: cold-cache Honolulu generate with live-form inputs", { timeout: 1
     const named = dinners.map((e: string) => (e.match(/Dinner(?: nearby)?: ([^(]+)/i) || e.match(/Early dinner(?: nearby)?: ([^(]+)/i) || [])[1]?.trim()).filter(Boolean) as string[];
     const counts = new Map<string, number>();
     for (const n of named) counts.set(n, (counts.get(n) || 0) + 1);
-    const max = Math.max(0, ...counts.values());
-    const min = Math.min(...counts.values(), max);
-    assert.ok(max <= min + 1, `dinner uneven live: ${[...counts].map(([n, c]) => n + " × " + c).join(", ")} (${dinners.join(" | ")})`);
+    assert.ok([...counts.values()].every(c => c === 1), `dinner repeated live: ${[...counts].map(([n, c]) => n + " × " + c).join(", ")} (${dinners.join(" | ")})`);
     const beaches = mid.map((d: any) => `${d.morning} ${d.afternoon}`).join("\n");
     assert.ok(!/Ke[ʻ']?ehi Lagoon|Kalaeloa/i.test(beaches), beaches);
     assert.ok(!/USS (Missouri|Bowfin) \([^)]*indoor exhibits/i.test(all), all);

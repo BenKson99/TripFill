@@ -161,12 +161,22 @@ export function isDefunctOrHistoricVenue(e: { name?: string; tag?: string; kind?
   return false;
 }
 
+/** Pubs and taverns (Wetherspoon, "The Red Lion" tagged pub) — skipped for kids unless described as family-friendly. */
+export function isPubVenue(e: { name?: string; tag?: string; kind?: string; type?: string; description?: string; amenity?: string } | string): boolean {
+  const name = typeof e === "string" ? e : (e.name || "");
+  const meta = typeof e === "string" ? "" : `${e.tag || ""} ${e.kind || ""} ${e.type || ""} ${e.amenity || ""}`;
+  const desc = typeof e === "string" ? "" : (e.description || "");
+  if (/family[- ]friendly|kids? welcome|children welcome/i.test(`${meta} ${desc}`)) return false;
+  if (/\b(pub|gastropub|tavern|alehouse|ale house|biergarten)\b/i.test(meta)) return true;
+  return /wetherspoon|\b(pub|tavern|alehouse|ale house)\b|\b(arms|inn)$/i.test(name);
+}
+
 export function filterDinnerList<T extends { name?: string; tag?: string; kind?: string; description?: string }>(
   list: T[] | undefined,
   opts: { kids?: boolean; infant?: boolean; senior?: boolean; abroad?: boolean } = {},
 ): T[] {
   if (!list?.length) return [];
-  const dropJunk = list.filter(e => !isJunkEat(e) && !isBakeryOrTreat(e) && !isDefunctOrHistoricVenue(e) && !(opts.kids && isBarWordName(typeof e === "string" ? e : e.name)));
+  const dropJunk = list.filter(e => !isJunkEat(e) && !isBakeryOrTreat(e) && !isDefunctOrHistoricVenue(e) && !(opts.kids && isBarWordName(typeof e === "string" ? e : e.name)) && !(opts.kids && isPubVenue(e)));
   const sitDown = preferSitDownDinner(opts);
   const tables = sitDown ? (dropJunk.filter(e => !isStreetFoodStall(e))) : dropJunk;
   const pool = tables.length ? tables : dropJunk;

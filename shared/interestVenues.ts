@@ -170,7 +170,44 @@ export function curatedIndoorBackups(dest?: DestRef | string): { name: string; t
       { name: "Plaza Las Américas", type: "mall", indoor: true, setting: "indoor", source: "TripFill", description: "A large indoor shopping centre in downtown Cancún." },
     ];
   }
+  if (/\blondon\b/i.test(place) && !/ontario|canada|kentucky|ohio|\bCA\b|\bUS\b/i.test(place)) {
+    const m = (name: string, description: string, type = "museum") => ({ name, type, indoor: true as const, setting: "indoor" as const, source: "TripFill", description });
+    return [
+      m("Natural History Museum", "Free museum in South Kensington with dinosaurs and a blue whale."),
+      m("Science Museum", "Free museum in South Kensington with hands-on science galleries."),
+      m("SEA LIFE London Aquarium", "Indoor aquarium on the South Bank.", "aquarium"),
+      m("London Transport Museum", "Old buses and trains to climb aboard in Covent Garden."),
+      m("Young V&A", "Free museum of toys, play and design for children in Bethnal Green."),
+    ];
+  }
   return [];
+}
+
+const KID_INDOOR = /natural history|science museum|science cent(?:re|er)|aquarium|sea life|\bzoo\b|transport museum|children'?s museum|young v&a|museum of childhood|discovery cent(?:re|er)|planetarium/i;
+const ADULT_INDOOR = /national gallery|portrait gallery|\btate\b|british library|\blibrary\b|museum of art|art museum|contemporary|\bgallery\b|victoria and albert|\bv&a\b/i;
+
+/** With kids, swap adult galleries and libraries (in day slots and rain backups) for an unused kid museum. */
+export function preferKidMuseums<T extends { morning?: string; afternoon?: string; rainyBackup?: string }>(
+  days: T[],
+  options: { name?: string; type?: string; description?: string }[] = [],
+  isTravel?: (d: T) => boolean,
+): T[] {
+  const blob = () => days.map(d => `${d.morning || ""} ${d.afternoon || ""} ${d.rainyBackup || ""}`).join(" | ").toLowerCase();
+  const kidPool = () => options.filter(o => o.name && KID_INDOOR.test(o.name) && !blob().includes(o.name.toLowerCase()));
+  const adult = (t?: string) => { const n = rainBackupName(t).replace(/\s*\([^)]*\)\s*$/, ""); return !!n && ADULT_INDOOR.test(n) && !KID_INDOOR.test(n); };
+  for (const d of days) {
+    if (isTravel?.(d)) continue;
+    for (const slot of ["morning", "afternoon"] as const) {
+      if (splitAddOns(d[slot]).length !== 1 || !adult(d[slot])) continue;
+      const next = kidPool()[0];
+      if (next?.name) d[slot] = next.name;
+    }
+    if (d.rainyBackup && adult(d.rainyBackup)) {
+      const next = kidPool()[0];
+      if (next?.name) d.rainyBackup = formatRainBackup(d.rainyBackup, next.name);
+    }
+  }
+  return days;
 }
 export function interestPhrases(interests = ""): string[] {
   return (interests || "").split(/[,;/]+/).map(s => s.trim()).filter(s => s.length >= 3);
@@ -476,13 +513,18 @@ export function assignUniqueRainBackups<T extends { morning?: string; afternoon?
 }
 
 
-const KID_HINTS: { re: RegExp; hint: string }[] = [
+const KID_HINTS: { re: RegExp; hint: string; nameOnly?: boolean }[] = [
   { re: /uss arizona/i, hint: "boat ride to the memorial — free timed tickets, book ahead" },
   { re: /uss missouri|battleship/i, hint: "battleship you can walk through" },
   { re: /uss bowfin|submarine/i, hint: "submarine you can walk through" },
   { re: /aquarium/i, hint: "see sea animals indoors" },
   { re: /museo maya|mayan?.{0,20}museum/i, hint: "Mayan artefacts indoors" },
-  { re: /museum|museo|visitor (?:centre|center)/i, hint: "indoor exhibits" },
+  { re: /natural history museum/i, hint: "dinosaurs and animals", nameOnly: true },
+  { re: /science museum|science cent(?:re|er)|discovery cent(?:re|er)/i, hint: "hands-on science", nameOnly: true },
+  { re: /aviation museum|air (?:and|&) space|aerospace/i, hint: "real planes up close", nameOnly: true },
+  { re: /transport museum/i, hint: "old buses and trains", nameOnly: true },
+  { re: /children'?s museum|young v&a|museum of childhood/i, hint: "toys and play", nameOnly: true },
+  { re: /visitor (?:centre|center)/i, hint: "maps, rangers and a short film", nameOnly: true },
   { re: /isla shopping|shopping village|\bmall\b|plaza kukul|plaza las am[eé]ricas/i, hint: "covered shops and snacks" },
   { re: /hopi house/i, hint: "indoor craft shop and rest" },
   { re: /kolb studio/i, hint: "indoor gallery" },
@@ -496,7 +538,8 @@ export function kidPlaceHint(name: string, meta?: { type?: string; description?:
   const bare = (name || "").replace(/\s*\([^)]*\)\s*$/, "").trim();
   if (!bare || HINT_SKIP.test(bare) || /\(/.test(name || "")) return undefined;
   const blob = `${bare} ${meta?.type || ""} ${meta?.description || ""}`;
-  const hit = KID_HINTS.find(h => h.re.test(blob));
+  // A plain "museum" or "gallery" name explains itself; only add a hint that tells a kid what's inside.
+  const hit = KID_HINTS.find(h => h.re.test(h.nameOnly ? bare : blob));
   return hit?.hint;
 }
 

@@ -149,7 +149,8 @@ test("v1.17.2: a Rain likely backup names an indoor place when one exists", () =
   ] as any, [], [], { domestic: false, travelMode: "flying", flightHours: 8, tzDiffHours: 6, destName: "London" });
   const rainy = days.filter(d => /Rain likely/i.test(d.rainyBackup || ""));
   assert.ok(rainy.length >= 1, days.map(d => d.rainyBackup).join(" | "));
-  assert.ok(rainy.some(d => /British Library|National Gallery|museum|library/i.test(d.rainyBackup || "")), rainy.map(d => d.rainyBackup).join(" | "));
+  // v1.20.2: with kids, a kid museum (curated London list) may replace an adult gallery or library.
+  assert.ok(rainy.some(d => /British Library|National Gallery|museum|library|Young V&A|SEA LIFE/i.test(d.rainyBackup || "")), rainy.map(d => d.rainyBackup).join(" | "));
 });
 
 test("v1.17.2: a rendered US plan has no UK-only spelling in packing, prep or timeline", () => {
@@ -183,7 +184,7 @@ test("v1.17.2: a rendered US plan has no UK-only spelling in packing, prep or ti
   assert.match(html, /Mayan artifacts indoors/);
   assert.ok(!/artefacts/i.test(html), "artefacts should be US artifacts via T()/localizeEn");
   assert.ok(!/ask a neighbour/i.test(html), "prep still has UK neighbour");
-  const uk = /\b(licence|nappies|jumper|tyres|travelling|neighbour|colour|organise|centre|artefacts?)\b/i;
+  const uk = /\b(licence|nappies|jumper|tyres|travelling|neighbour(?:hood)?s?|colours?|organis(?:e|ed|ing)|centre|artefacts?|favourite)\b/i;
   const hit = html.match(uk);
   assert.equal(hit, null, `UK wording still visible: ${hit && hit[0]}`);
 });
@@ -270,7 +271,7 @@ test("v1.17.2: a castle is not used as a named rain backup just because its type
   ] as any, [], [], { destName: "London" });
   const rainy = days.find(d => /Rain likely/i.test(d.rainyBackup || ""));
   assert.ok(rainy);
-  assert.match(rainy!.rainyBackup || "", /British Library/);
+  assert.match(rainy!.rainyBackup || "", /British Library|Young V&A|Natural History Museum|Science Museum|SEA LIFE|Transport Museum/);
   assert.doesNotMatch(rainy!.rainyBackup || "", /Tower of London/);
 });
 

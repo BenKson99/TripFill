@@ -15,7 +15,7 @@ export function isMajorAttraction(h: { name?: string; type?: string; description
 const FULL_OR_HALF_DAY = /warner\s*bros|studio tour|wizarding world|legoland|windsor castle|theme park|amusement park|water park|universal studios|magic kingdom|epcot|animal kingdom|hollywood studios|disneyland|disney\s*world|seaworld|busch gardens|islands of adventure|volcano bay|aquatica|safari park|chich[eé]n\s*itz[aá]|tulum archaeological/i;
 const BIG_SIGHT = /tower of london|buckingham palace|kensington palace|palace of whitehall|british museum|natural history museum|science museum|victoria and albert|\bv&a\b|national gallery|tate modern|tate britain|westminster abbey|st paul'?s cathedral|madame tussauds|london eye|the shard|colosseum|eiffel|louvre|notre-?dame|statue of liberty|met(?:ropolitan)? museum|smithsonian|\bcastles?\b|\bpalaces?\b|cathedral|acropolis/i;
 const LIGHT_ACTIVITY = /platform\s*9|double-?decker|hop-?on hop-?off|playground|play park|hyde park|st\.? james'?s? park|green park|regent'?s park|kensington gardens|short (?:rim |easy )?walk|rim trail|easy walk|market|ice cream|picnic|hotel pool|quiet rest|rest in the shade|set up at (?:your )?camp|sunset at|tower bridge|garden walk|nature trail|boardwalk|tide pools?|paved/i;
-const REST_SLOT = /hotel pool|quiet rest|rest in the shade|long lunch|downtime|check in & rest|keep today light/i;
+const REST_SLOT = /hotel pool|quiet rest|rest in the shade|long lunch|downtime|check in & rest|keep today light|pool time|nap and pool|shady picnic|slow afternoon at the hotel|quiet sit-down/i;
 
 export function slotText(text?: string): string {
   return (text || "").replace(/^[\s\W]*(?:then\s+)?/i, "").trim();
@@ -280,6 +280,20 @@ export const OVERNIGHT_FLY_DAY2 = "Get outside in daylight, early bedtime";
 
 export const KIDS_POOL_REST = "🏊 Hotel pool or a quiet rest at the hotel";
 export const KIDS_CITY_REST = "Quiet rest at the hotel or a nearby park/playground";
+export const WARM_REST_LINES = [
+  KIDS_POOL_REST,
+  "Pool time",
+  "Nap and pool break",
+  "Shady picnic in a park",
+];
+/** Theme-park days keep a pool or hotel rest (v1.18.2 rule), so they rotate only these. */
+export const PARK_DAY_REST_LINES = [KIDS_POOL_REST, "Pool time back at the hotel", "Nap and pool break"];
+export const CITY_REST_LINES = [
+  KIDS_CITY_REST,
+  "A quiet sit-down in a nearby park",
+  "Nap and a slow afternoon at the hotel",
+  "Shady picnic in a park",
+];
 
 const WARM_RESORT_DEST = /orlando|canc[uú]n|riviera maya|playa del carmen|\btulum\b|honolulu|waikiki|oahu|oʻahu|maui|kauai|kauaʻi|hawaii|hawai[iʻ]i|miami|fort lauderdale|tampa|clearwater|key west|florida|caribbean|punta cana|cabo(?:\s+san\s+lucas)?|puerto vallarta|jamaica|bahamas|nassau|aruba|phuket|bali|ko olina|san juan|puerto rico|costa rica|guam/i;
 
@@ -289,9 +303,89 @@ export function isWarmResortDestination(dest?: string): boolean {
 }
 
 /** Pool rest in warm/resort places; a park or hotel sit-down in cool or city destinations. Callers that omit a destination keep the historic pool rest. */
+export function restLinesFor(dest?: string): string[] {
+  if (!(dest || "").trim()) return WARM_REST_LINES;
+  return isWarmResortDestination(dest) ? WARM_REST_LINES : CITY_REST_LINES;
+}
+
+export function nextKidsRestAfternoon(dest?: string, used?: Set<string>): string {
+  const lines = restLinesFor(dest);
+  const pick = lines.find(l => !used?.has(l.toLowerCase())) || lines[(used?.size || 0) % lines.length];
+  used?.add(pick.toLowerCase());
+  return pick;
+}
+
 export function kidsRestAfternoon(dest?: string): string {
-  if (!(dest || "").trim()) return KIDS_POOL_REST;
-  return isWarmResortDestination(dest) ? KIDS_POOL_REST : KIDS_CITY_REST;
+  return restLinesFor(dest)[0];
+}
+
+export function varyRestAfternoons<T extends { morning?: string; afternoon?: string }>(days: T[], dest = ""): T[] {
+  const used = new Set<string>();
+  const standard = new Set([...WARM_REST_LINES, ...CITY_REST_LINES, ...PARK_DAY_REST_LINES].map(l => l.toLowerCase()));
+  const warm = isWarmResortDestination(dest) || !(dest || "").trim();
+  for (const d of days) {
+    const parts = splitAddOns(d.afternoon);
+    if (!parts.some(p => standard.has(p.toLowerCase()))) continue;
+    const park = warm && isMajorAttraction(d.morning || "");
+    d.afternoon = joinAddOns(parts.map(p => {
+      if (!standard.has(p.toLowerCase())) return p;
+      if (!park) return nextKidsRestAfternoon(dest, used);
+      const pick = PARK_DAY_REST_LINES.find(l => !used.has(l.toLowerCase())) || KIDS_POOL_REST;
+      used.add(pick.toLowerCase());
+      return pick;
+    }));
+  }
+  return days;
+}
+
+export function isBeachSlot(text?: string): boolean {
+  return /🏖|beach|playa|snorkel|waik[iī]k[iī]|kailua|ko olina|ala moana|hanauma/i.test(slotText(text));
+}
+
+export function isIndoorMuseumSlot(text?: string): boolean {
+  const t = slotText(text);
+  if (!t || isRestSlot(t) || isBeachSlot(t)) return false;
+  return /\b(museum|gallery|art institute|tussauds)\b/i.test(t);
+}
+
+/** One beach per day: a second beach moves to a beach-free day (its own slot), otherwise it becomes a rest. */
+export function polishBeachDays<T extends { morning?: string; afternoon?: string; label?: string }>(days: T[], dest = "", isTravel?: (d: T) => boolean): T[] {
+  const mid = days.filter(d => !isTravel?.(d) && !isTravelOrLeaveDay(d));
+  const hasBeach = (d: T) => isBeachSlot(d.morning) || splitAddOns(d.afternoon).some(isBeachSlot);
+  for (const d of mid) {
+    if (!isBeachSlot(d.morning)) continue;
+    const parts = splitAddOns(d.afternoon);
+    const extra = parts.filter(isBeachSlot);
+    if (!extra.length) continue;
+    const keep = parts.filter(p => !isBeachSlot(p));
+    for (const beach of extra) {
+      const host = mid.find(x => x !== d && !hasBeach(x) && !/pearl harbor —/i.test(x.morning || "") && !isFullOrHalfDayAttraction(x.morning)
+        && (isRestSlot(x.afternoon) || !x.afternoon || (!isNamedSight(x.afternoon) && !isLightActivity(x.afternoon))))
+        || mid.find(x => x !== d && !hasBeach(x) && !/pearl harbor —/i.test(x.morning || "") && !isFullOrHalfDayAttraction(x.morning) && !isMajorAttraction(x.afternoon || ""));
+      if (host) host.afternoon = beach;
+    }
+    d.afternoon = keep.length ? joinAddOns(keep) : kidsRestAfternoon(dest);
+  }
+  return days;
+}
+
+/** Put a luau evening on a lighter day (not a two-beach or Pearl Harbor day) when one exists. */
+export function placeLuauOnLightDay<T extends { morning?: string; afternoon?: string; evening?: string; label?: string }>(
+  days: T[],
+  isTravel?: (d: T) => boolean,
+): T[] {
+  const host = days.find(d => /luau|l[ūu]ʻ?au/i.test(d.evening || "") && !isTravel?.(d));
+  if (!host) return days;
+  const heavy = isFullOrHalfDayAttraction(host.morning) || isBeachSlot(host.morning) && isBeachSlot(host.afternoon) || /pearl harbor|uss arizona/i.test(host.morning || "");
+  if (!heavy) return days;
+  const mid = days.filter(d => d !== host && !isTravel?.(d));
+  const lighter = mid.find(d => !/luau/i.test(d.evening || "") && !isFullOrHalfDayAttraction(d.morning) && !(isBeachSlot(d.morning) && isBeachSlot(d.afternoon)) && (!d.evening || /dinner/i.test(d.evening || "")))
+    || mid.find(d => !/luau/i.test(d.evening || "") && (!d.evening || /dinner/i.test(d.evening || "")));
+  if (!lighter) return days;
+  const swap = lighter.evening;
+  lighter.evening = host.evening;
+  host.evening = swap && !/luau/i.test(swap) ? swap : "Early dinner near your stay";
+  return days;
 }
 
 /** A full or long hike morning — not a short crater walk, beach, or surf lesson that merely mentions "hike". */
@@ -591,43 +685,54 @@ export function ensureYoungChildRest<T extends { morning?: string; afternoon?: s
   highlights: { name?: string; type?: string; description?: string; setting?: string }[] = [],
 ): T[] {
   if (!hasChildUnder(8, input) || !days?.length) return days;
-  const rest = kidsRestAfternoon(input?.destination || input?.destName || "");
+  const dest = input?.destination || input?.destName || "";
   const used = new Set<string>();
-  for (const d of days) for (const p of [...splitAddOns(d.morning), ...splitAddOns(d.afternoon)]) if (p) used.add(slotText(p).toLowerCase());
-  const leftover: string[] = [];
+  const freeMorning = (t?: string) => !t || /^Free morning|wander a new neighbou?rhood|Explore a market/i.test(slotText(t));
   for (const d of days) {
     if (isTravelOrLeaveDay(d)) continue;
     const parts = splitAddOns(d.afternoon);
-    const extraSights = parts.filter(p => isNamedSight(p));
-    if (isNamedSight(d.morning) && extraSights.length) {
-      leftover.push(...extraSights);
-      const light = parts.find(p => isLightActivity(p) && !isNamedSight(p) && !isRestSlot(p));
-      d.afternoon = light || rest;
-      continue;
+    if (parts.length === 1 && isRestSlot(parts[0])) continue;
+    const lights = parts.filter(p => isLightActivity(p) && !isRestSlot(p) && !isNamedSight(p));
+    const sights = parts.filter(p => !isRestSlot(p) && !lights.includes(p));
+    // A sight on a free-morning day moves up to the morning instead of being dropped.
+    if (sights.length && freeMorning(d.morning)) d.morning = sights.shift()!;
+    for (const l of lights) attachShortAddOn(d, l);
+    for (const sight of sights) {
+      const later = days.find(x => x !== d && !isTravelOrLeaveDay(x) && freeMorning(x.morning));
+      if (later) later.morning = sight;
     }
-    if (extraSights.length > 1) {
-      leftover.push(...extraSights.slice(1));
-      d.afternoon = rest;
-      continue;
-    }
-    if (!parts.some(p => isRestSlot(p)) && !parts.some(p => isLightActivity(p))) {
-      if (isNamedSight(d.afternoon) && isNamedSight(d.morning)) {
-        leftover.push(d.afternoon || "");
-        d.afternoon = rest;
-      } else if (!d.afternoon || isNamedSight(d.afternoon)) {
-        if (isNamedSight(d.afternoon)) leftover.push(d.afternoon || "");
-        d.afternoon = rest;
-      }
-    }
-  }
-  // Leave extra sights off stacked days; they can surface as a single note if a day is only rest.
-  const unique = leftover.filter((p, i, arr) => p && arr.findIndex(x => x.toLowerCase() === p.toLowerCase()) === i && !used.has(slotText(p).toLowerCase()));
-  for (const item of unique) {
-    const host = days.find(d => !isTravelOrLeaveDay(d) && isRestSlot(d.afternoon) && !isNamedSight(d.morning) && !/Short add-on:/i.test(d.notes || ""));
-    if (!host) break;
-    host.notes = [host.notes, `If you have energy: ${item}`].filter(Boolean).join(" · ");
+    d.afternoon = nextKidsRestAfternoon(dest, used);
   }
   void highlights;
   return days;
 }
 
+
+/** A light add-on (bus ride, Platform 9¾) is scheduled once per trip, as a note or a slot. */
+export function dedupeShortAddOns<T extends { morning?: string; afternoon?: string; notes?: string }>(days: T[]): T[] {
+  const seen = new Set<string>();
+  const key = (t: string) => slotText(t).replace(/^Short add-on:\s*/i, "").toLowerCase().slice(0, 40);
+  for (const d of days) for (const p of [...splitAddOns(d.morning), ...splitAddOns(d.afternoon)]) if (isLightActivity(p) && !isRestSlot(p)) seen.add(key(p));
+  for (const d of days) {
+    const notes = (d.notes || "").split(/\s*·\s*/).filter(Boolean);
+    const kept = notes.filter(n => {
+      if (!/^Short add-on:/i.test(n)) return true;
+      const k = key(n);
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+    if (kept.length !== notes.length) d.notes = kept.join(" · ");
+  }
+  return days;
+}
+
+/** The beach-safety line lives on the first day that actually has a beach, once per trip. */
+export function placeBeachSafetyNote<T extends { morning?: string; afternoon?: string; notes?: string }>(days: T[], note: string, isTravel?: (d: T) => boolean): T[] {
+  const had = days.some(d => (d.notes || "").includes(note));
+  if (!had) return days;
+  for (const d of days) if ((d.notes || "").includes(note)) d.notes = (d.notes || "").split(/\s*·\s*/).filter(n => n && n !== note).join(" · ");
+  const first = days.find(d => !isTravel?.(d) && (isBeachSlot(d.morning) || splitAddOns(d.afternoon).some(isBeachSlot)));
+  if (first) first.notes = [note, first.notes].filter(Boolean).join(" · ");
+  return days;
+}

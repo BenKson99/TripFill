@@ -53,7 +53,7 @@ test("v1.20.0: Simple mode shows My stuff by category, hides Whose bag behind Mo
   const screen = html.slice(0, html.indexOf("simple-print") >= 0 ? html.indexOf("simple-print") : html.length);
   assert.match(screen, /data-testid="my-stuff-list"/);
   assert.match(screen, />My stuff</);
-  assert.match(screen, /Essentials are first/);
+  assert.match(screen, /The most important things are at the top/);
   assert.match(screen, /data-testid="simple-more"/);
   assert.match(screen, />More options</);
   const moreIdx = screen.indexOf("data-testid=\"simple-more\"");
@@ -65,7 +65,7 @@ test("v1.20.0: Simple mode shows My stuff by category, hides Whose bag behind Mo
     assert.match(screen, /Show everything \(\d+\)/);
   }
   const ws = renderToStaticMarkup(<PackingWorkspace plan={{ ...plan, packing: p }} readOnly={false} onChange={() => {}} T={s => s} simple />);
-  assert.match(ws, /My stuff, grouped by category, with the must-pack items first/);
+  assert.match(ws, /Your things in groups, with the most important ones at the top/);
   assert.ok(!/Just the lists/.test(ws));
 });
 

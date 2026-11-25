@@ -8,7 +8,7 @@ import { isRealisticDayTrip } from "../shared/activities.js";
 import type { Highlight } from "./places.js";
 import { preferredHighlights } from "./preferences.js";
 import type { Eat } from "./eats.js";
-import { familyDinnerList, CASUAL_DINNER_FALLBACK, eatBrandKey } from "../shared/familyEats.js";
+import { familyDinnerList, CASUAL_DINNER_FALLBACK, eatBrandKey, FAMILY_GENERIC_DINNERS, ADULT_GENERIC_DINNERS, GENERIC_DINNER_LAST } from "../shared/familyEats.js";
 import { filterDinnerList, filterHighlightList, preferFamilySights, isUnsolicitedReligiousAttraction } from "../shared/junkVenues.js";
 import { hasInfantTraveler, hasSeniorTraveler, preferredFamilyBeaches } from "../shared/travelAdvice.js";
 import { isIndoorishBackup, curatedInterestVenues, curatedIndoorBackups } from "../shared/interestVenues.js";
@@ -73,9 +73,15 @@ export function itinerary(inp: TripInput, w: WeatherResult, hl: Highlight[], foo
   const nearFood = food.filter(e => isNearBase(e as any, { smallChild: youngDrive }) && !isOffParkBase(e?.name, destName));
   const abroad = opts.domestic === false;
   const dinnerOpts = { kids: casualDinner, infant: hasInfantTraveler(inp), senior: hasSeniorTraveler(inp), abroad };
-  food = casualDinner || dinnerOpts.senior || abroad
-    ? filterDinnerList(familyDinnerList(nearFood.length ? nearFood : food, casualDinner), dinnerOpts)
-    : filterDinnerList(nearFood.length ? nearFood : food, dinnerOpts);
+  const dinnerFilter = (list: Eat[]) => casualDinner || dinnerOpts.senior || abroad
+    ? filterDinnerList(familyDinnerList(list, casualDinner), dinnerOpts)
+    : filterDinnerList(list, dinnerOpts);
+  const brandCount = (list: Eat[]) => new Set(list.filter(e => e.name).map(e => eatBrandKey(e))).size;
+  const nearDinners = dinnerFilter(nearFood.length ? nearFood : food);
+  // Widen the radius before falling back to generic lines: keep near places first, then add farther ones.
+  // Widening relaxes only the small-child drive limit; off-park bases (North Rim from a South Rim stay) stay out.
+  const wideDinners = dinnerFilter(food.filter(e => isNearBase(e as any, {}) && !isOffParkBase(e?.name, destName)));
+  food = brandCount(nearDinners) >= w.days.length ? nearDinners : [...nearDinners, ...wideDinners.filter(e => !nearDinners.includes(e))];
   const dinnerUsed = new Set<string>();
   const dinnerPick = () => {
     const next = food.find(e => {
@@ -90,39 +96,16 @@ export function itinerary(inp: TripInput, w: WeatherResult, hl: Highlight[], foo
     }
     return undefined;
   };
-  let genericDinnerUsed = false;
-  const dinnerHistory: string[] = [];
+  // A named dinner is never repeated. When places run out, each generic line is used at most once.
+  const genericLeft = [...(casualDinner || kids ? FAMILY_GENERIC_DINNERS : ADULT_GENERIC_DINNERS)];
   const dinnerLine = (prefix: string, fallback: string) => {
     const tagOf = (e: { name?: string; tag?: string }) => e.tag && e.tag !== "restaurant" ? ` (${e.tag})` : "";
     const e = dinnerPick();
-    if (e?.name) { dinnerHistory.push(e.name); return `${prefix}${e.name}${tagOf(e)}`; }
-    if (!genericDinnerUsed) {
-      genericDinnerUsed = true;
-      return fallback;
-    }
-    const counts = new Map<string, number>();
-    for (const n of dinnerHistory) counts.set(eatBrandKey(n), (counts.get(eatBrandKey(n)) || 0) + 1);
-    const lastBrand = dinnerHistory.length ? eatBrandKey(dinnerHistory[dinnerHistory.length - 1]) : "";
-    const seenName = new Map<string, string>();
-    for (const n of dinnerHistory) if (!seenName.has(eatBrandKey(n))) seenName.set(eatBrandKey(n), n);
-    const pool = food.filter(x => x.name);
-    const representatives = pool.filter((x, i) => {
-      const key = eatBrandKey(x);
-      return pool.findIndex(y => eatBrandKey(y) === key) === i;
-    }).map(x => {
-      const key = eatBrandKey(x);
-      const used = seenName.get(key);
-      return used ? { ...x, name: used } : x;
-    });
-    const ranked = [...representatives].sort((a, b) => {
-      const ac = counts.get(eatBrandKey(a)) || 0;
-      const bc = counts.get(eatBrandKey(b)) || 0;
-      if (ac !== bc) return ac - bc;
-      return (eatBrandKey(a) === lastBrand ? 1 : 0) - (eatBrandKey(b) === lastBrand ? 1 : 0);
-    });
-    const again = ranked.find(x => x.name && (ranked.length < 2 || eatBrandKey(x) !== lastBrand)) || ranked[0];
-    if (again?.name) { dinnerHistory.push(again.name); return `${prefix}${again.name}${tagOf(again)}`; }
-    return fallback;
+    if (e?.name) return `${prefix}${e.name}${tagOf(e)}`;
+    const i = genericLeft.indexOf(fallback);
+    if (i >= 0) return genericLeft.splice(i, 1)[0];
+    if (!FAMILY_GENERIC_DINNERS.includes(fallback) && !ADULT_GENERIC_DINNERS.includes(fallback)) return fallback;
+    return genericLeft.shift() || GENERIC_DINNER_LAST;
   };
   const familyDinnerFallback = casualDinner || kids ? CASUAL_DINNER_FALLBACK : "Dinner somewhere local";
   const perDay = kids ? 1 : style === "Slow" ? 1 : style === "Packed" ? (inp.walkingTolerance === "high" ? 4 : 3) : 2;

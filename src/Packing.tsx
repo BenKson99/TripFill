@@ -60,11 +60,11 @@ export function PackingWorkspace({ plan, readOnly, onChange, T, settingsSlot = n
   const checkMany = useCallback((ids: string[], checked: boolean) => { if (!readOnly) onChangeRef.current(updatePackingItems(p, ids, { checked })); }, [readOnly, p]);
   const onCheckItem = useCallback((id: string, checked: boolean) => edit(id, { checked }), [edit]);
   const tFn = useCallback((s: string) => TRef.current(s), []);
-  const toggle = <div className="packing-mode noprint"><button type="button" role="switch" aria-checked={isSimple} data-testid="simple-toggle" className={isSimple ? "on" : "ghost"} onClick={() => { const next = !isSimple; if (simple === undefined) setSimplePacking(next); onSimpleChange?.(next); }}><span className="switch-dot" aria-hidden />Simple mode</button><span className="muted small">{isSimple ? "My stuff, grouped by category, with the must-pack items first. Open More options for whose bag and other lists." : "Simple mode shows My stuff with big checkboxes, grouped by category."}</span></div>
+  const toggle = <div className="packing-mode noprint"><button type="button" role="switch" aria-checked={isSimple} data-testid="simple-toggle" className={isSimple ? "on" : "ghost"} onClick={() => { const next = !isSimple; if (simple === undefined) setSimplePacking(next); onSimpleChange?.(next); }}><span className="switch-dot" aria-hidden />Simple mode</button><span className="muted small">{isSimple ? tFn("Your things in groups, with the most important ones at the top. Open More options to see other people's bags.") : tFn("Simple mode shows only your things, with big boxes to check.")}</span></div>
   return <div className={`packing-workspace${isSimple ? " packing-simple" : ""}`} data-testid="packing-workspace">
     {toggle}
     <StartHere p={p} readOnly={readOnly} onCheck={onCheckItem} T={tFn} />
-    {settingsSlot && createPortal(<PackingSettingsPanel plan={plan} p={p} readOnly={readOnly} change={change} setMessage={setMessage} travelMode={travelMode} onTravelMode={onTravelMode} onActivities={onActivities} onRefreshPlan={onRefreshPlan} />, settingsSlot)}
+    {settingsSlot && createPortal(<PackingSettingsPanel plan={plan} p={p} readOnly={readOnly} change={change} setMessage={setMessage} travelMode={travelMode} onTravelMode={onTravelMode} onActivities={onActivities} onRefreshPlan={onRefreshPlan} T={tFn} />, settingsSlot)}
     {mountedSimple && <div hidden={isSimple ? false : undefined} className={isSimple ? undefined : "noprint packing-simple-preload"} aria-hidden={!isSimple} data-testid="packing-simple-pane"><SimpleLists p={p} readOnly={readOnly} onCheckMany={checkMany} onCheck={onCheckItem} T={tFn} /></div>}
     {mountedDetailed && <div hidden={isSimple} className={isSimple ? "noprint" : undefined} data-testid="packing-detailed-pane">
       <DetailedPane plan={plan} p={p} readOnly={readOnly} travelMode={travelMode} members={members} T={tFn} openSettings={openSettings} message={message} setMessage={setMessage} change={change} edit={edit} />
@@ -140,7 +140,7 @@ const DetailedPane = memo(function DetailedPane({ plan, p, readOnly, travelMode,
     {!!p.leaveAtHome.length && <details><summary>Notes from your older list · leave at home</summary><ul>{p.leaveAtHome.map(i => <li key={i.id}>{T(i.item)} — {T(i.reason || "")}</li>)}</ul><p className="small muted">These older suggestions are not requirements. Review them against your own needs and current rules.</p></details>}
     </>;
 });
-export function PackingSettingsPanel({ plan, p, readOnly, change, setMessage, travelMode = "flying", onTravelMode, onActivities, onRefreshPlan }: { plan: any; p: PackingList; readOnly: boolean; change: (next: PackingList) => void; setMessage: (m: string) => void; travelMode?: TravelMode; onTravelMode?: (m: TravelMode) => void; onActivities?: (ids: ActivityId[]) => void; onRefreshPlan?: () => void }) {
+export function PackingSettingsPanel({ plan, p, readOnly, change, setMessage, travelMode = "flying", onTravelMode, onActivities, onRefreshPlan, T = (s: string) => s }: { T?: (s: string) => string; plan: any; p: PackingList; readOnly: boolean; change: (next: PackingList) => void; setMessage: (m: string) => void; travelMode?: TravelMode; onTravelMode?: (m: TravelMode) => void; onActivities?: (ids: ActivityId[]) => void; onRefreshPlan?: () => void }) {
   const members = p.settings.members?.length ? p.settings.members : [{ id: "traveler-1", name: "Traveler 1" }];
   const kits = p.settings.activityKits ?? inferActivityKits(plan);
   const days = tripDays(plan.input);
@@ -179,7 +179,7 @@ export function PackingSettingsPanel({ plan, p, readOnly, change, setMessage, tr
         <ActivityPicker idPrefix="settings-activity" value={resolveActivities(plan.input)} interests={plan.input?.interests} destination={plan.input?.destination || plan.place?.name} disabled={readOnly} onChange={(ids: ActivityId[]) => { onActivities?.(ids); setMessage("Activities saved. Press Refresh to add packing items; your ticks and edits stay."); }} />
         <fieldset className="packing-kits"><legend>Also pack for</legend><p className="muted small">Business and celebration outfits come from Purpose. Other kits stay for older trips.</p><div className="chips">{ACTIVITY_KITS.filter(k => k === "business" || k === "celebration" || kits.includes(k)).map(k => <label key={k} className="packing-flag"><input type="checkbox" checked={kits.includes(k)} onChange={e => changeSettings({ activityKits: e.target.checked ? [...kits, k] : kits.filter(x => x !== k) })} />{KIT_LABELS[k]}</label>)}</div></fieldset>
         {tripDays(plan.input) > 14 && <p className="warn small">Long trip: clothing quantities are capped. Plan a wash, rewear or a top-up if you have no laundry.</p>}
-        <p className="muted small">{travelMode === "driving" ? "Bag labels are just for organising. Check your vehicle, parking, tolls and any official rules yourself." : "Bag labels are just for organising, not airline approval to fly. Check official size, battery and entry rules yourself."}</p>
+        <p className="muted small">{T(travelMode === "driving" ? "Bag labels are just for organising. Check your vehicle, parking, tolls and any official rules yourself." : "Bag labels are just for organising, not airline approval to fly. Check official size, battery and entry rules yourself.")}</p>
         {!readOnly && <div className="packing-personal"><h3>Your personal essentials</h3><p className="muted small">Mark items Essential, then save that list on this browser only. Avoid sensitive details. The template is not shared.</p>
           <div className="chips"><button className="ghost" onClick={() => { try { const template = makeEssentials(p); if (!template.items.length) throw new Error("Mark at least one active item Essential first."); if (localStorage.getItem(TEMPLATE_KEY) && !confirm("Replace your browser's personal essentials template with this trip's Essential items?")) return; localStorage.setItem(TEMPLATE_KEY, JSON.stringify(parseEssentials(JSON.stringify(template)))); setMessage(`Saved ${template.items.length} personal essentials in this browser.`); } catch (e: any) { setMessage(e.message || "Could not save personal essentials."); } }}>Save essentials</button>
           <button className="ghost" onClick={() => { try { const text = localStorage.getItem(TEMPLATE_KEY); if (!text) throw new Error("No essentials template yet. Mark items Essential and save one first."); change(applyEssentials(p, parseEssentials(text))); setMessage("Personal essentials applied. Matching items were kept; missing ones were added unpacked."); } catch (e: any) { setMessage(e.message); } }}>Apply essentials</button>
@@ -273,14 +273,14 @@ export const SimpleLists = memo(function SimpleLists({ p, readOnly, onCheck, onC
       <section className="simple-list my-stuff" aria-label="My stuff" data-testid="my-stuff-list">
         <header><h3>My stuff</h3>
           <span className="muted small" data-testid="simple-visible-count">{visiblePacked}/{visibleCount} packed</span></header>
-        <p className="muted small">Tick each thing as you put it in the bag. Essentials are first.{cappedMust ? ` Showing ${visibleCount} must-pack items first.` : ""}</p>
+        <p className="muted small">{T("Check off each thing as it goes in the bag. The most important things are at the top.")}{cappedMust ? T(` Showing the ${visibleCount} most important things.`) : ""}</p>
         {mustEntries.length ? mustByCat.map(g => <div key={g.group} className="simple-cat" data-testid={`simple-cat-${g.group}`}>
           <h4 className="simple-cat-title">{g.group}</h4>
           <ul>{g.entries.map(e => e.kind === "shared"
             ? <SimpleSharedRow key={e.row.item.id} row={{ ...e.row, item: { ...e.row.item, item: shortItemName(e.row.item.item) } }} readOnly={readOnly} print={false} onCheck={onCheck} T={T} showShared={false} grownUp="hint" />
             : <SimpleGroupRow key={e.group.key} g={e.group} multi={false} title="My stuff" readOnly={readOnly} print={false} onCheck={onCheck} onCheckMany={checkMany} T={T} showPeople={false} showMarkAll={false} grownUp="hint" />)}</ul>
         </div>) : <p className="muted small">No items on this list yet.</p>}
-        {mustEntries.length > SIMPLE_MUST_PACK_LIMIT && <button type="button" className="ghost simple-show-all" data-testid="simple-show-all" onClick={() => setShowAllMust(v => !v)}>{showAllMust ? "Show the must-pack items first" : `Show everything (${mustTotal})`}</button>}
+        {mustEntries.length > SIMPLE_MUST_PACK_LIMIT && <button type="button" className="ghost simple-show-all" data-testid="simple-show-all" onClick={() => setShowAllMust(v => !v)}>{showAllMust ? T("Show fewer") : T(`Show everything (${mustTotal})`)}</button>}
       </section>
       <details className="simple-more" data-testid="simple-more">
         <summary>More options</summary>
@@ -306,7 +306,7 @@ const SimpleSharedRow = memo(function SimpleSharedRow({ row, readOnly, print, on
   return <li className={`${i.checked ? "packed" : ""}${i.skipped ? " skipped" : ""}`} data-item-id={print ? undefined : i.id} data-shared="true">
     {print ? <span aria-hidden>{i.skipped ? "[–]" : i.checked ? "[x]" : "[ ]"}</span>
       : <input type="checkbox" aria-label={`Pack ${label}`} checked={i.checked} disabled={readOnly || i.skipped} onChange={e => onCheck(i.id, e.target.checked)} />}
-    <span className="simple-qty">{i.quantity} ×</span><span className="simple-name">{name}</span> {grownUp === "badge" ? <GrownUpBadge name={i.item} flagged={i.grownUp} /> : grownUp === "hint" ? <GrownUpHint name={i.item} flagged={i.grownUp} /> : null}
+    {i.quantity > 1 && <span className="simple-qty">{i.quantity} ×</span>}<span className="simple-name">{name}</span> {grownUp === "badge" ? <GrownUpBadge name={i.item} flagged={i.grownUp} /> : grownUp === "hint" ? <GrownUpHint name={i.item} flagged={i.grownUp} /> : null}
     {showShared && <small className="simple-owner">Shared</small>}{i.skipped && <small className="simple-owner">Not needed</small>}
   </li>;
 });
@@ -321,7 +321,7 @@ const SimpleGroupRow = memo(function SimpleGroupRow({ g, multi, title, readOnly,
     return <li className={`${i.checked ? "packed" : ""}${i.skipped ? " skipped" : ""}`} data-item-id={print ? undefined : i.id}>
       {print ? <span aria-hidden>{i.skipped ? "[–]" : i.checked ? "[x]" : "[ ]"}</span>
         : <input type="checkbox" aria-label={`Pack ${label}`} checked={i.checked} disabled={readOnly || i.skipped} onChange={e => onCheck(i.id, e.target.checked)} />}
-      <span className="simple-qty">{i.quantity} ×</span><span className="simple-name">{name}</span> {grownUp === "badge" ? <GrownUpBadge name={i.item} flagged={i.grownUp} /> : grownUp === "hint" ? <GrownUpHint name={i.item} flagged={i.grownUp} /> : null}
+      {i.quantity > 1 && <span className="simple-qty">{i.quantity} ×</span>}<span className="simple-name">{name}</span> {grownUp === "badge" ? <GrownUpBadge name={i.item} flagged={i.grownUp} /> : grownUp === "hint" ? <GrownUpHint name={i.item} flagged={i.grownUp} /> : null}
       {tag && <small className="simple-owner">{tag}</small>}{i.skipped && <small className="simple-owner">Not needed</small>}
     </li>;
   }

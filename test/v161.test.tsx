@@ -163,7 +163,9 @@ test("v1.16.1: Plan steps and a friendly Generate label are in the questionnaire
   assert.match(app, /3 Who/);
   assert.match(app, /4 How you'll get there/);
   assert.match(app, /5 What you like/);
-  assert.match(app, /Make my trip plan ✨/);
+  // v1.20.2: the Generate label lives in GenerateButton.
+  assert.match(app, /<GenerateButton /);
+  assert.match(readFileSync(new URL("../src/GenerateProgress.tsx", import.meta.url), "utf8"), /Make my trip plan ✨/);
 });
 
 test("v1.16.1: user-visible errors are calm sentences, never raw HTTP or stacks", () => {

@@ -21,8 +21,7 @@ import { formatDayWeather, renderTempTokens, precipKind, backupSlotLabel, wetDay
 import { defaultDistanceUnit, isDistanceUnit, type DistanceUnit } from "../shared/distance";
 import { clearShareFromUrl, makeShareLink, readSharedPlan } from "./Share";
 import { HomeCityField, Snapshot, useHomeCity, placeLabel, WrongPlace } from "./Home";
-import { flushSync } from "react-dom";
-import { GenerateProgress, useGenerateProgress, yieldToPaint } from "./GenerateProgress";
+import { GenerateButton, GenerateProgress, beginGenerateProgress, endGenerateProgress, yieldToPaint } from "./GenerateProgress";
 import { scheduledHighlightDay } from "../shared/highlightSchedule";
 import { homeGenerateFields } from "../shared/homeCity";
 import { isSettlementPlace } from "../shared/placeQuery";
@@ -160,8 +159,6 @@ export default function App() {
     window.addEventListener("beforeprint", all);
     return () => window.removeEventListener("beforeprint", all);
   }, []);
-  const [loading, setLoading] = useState(false);
-  const generateStep = useGenerateProgress(loading);
   const [editTrip, setEditTrip] = useState(() => !saved?.plan);
   const scrollPlan = useRef(false);
   const [err, setErr] = useState(saved && "error" in saved ? saved.error || "" : "");
@@ -194,7 +191,8 @@ export default function App() {
 
   async function generate(place?: Any, legsOverride?: Any[]) {
     const legs = (legsOverride || form.legs || []).filter((l: Any) => l.destination?.trim());
-    flushSync(() => { setErr(""); setHomeErr(""); setLoading(true); setMatches(null); });
+    setErr(""); setHomeErr(""); setMatches(null);
+    beginGenerateProgress();
     await yieldToPaint();
     try {
       const homeFields = homeGenerateFields(homeText, homeCity);
@@ -204,16 +202,21 @@ export default function App() {
         if (/home city/i.test(j.error || "")) setHomeErr(friendlyError(j.error));
         throw new Error(friendlyError(j.error || "Failed"));
       }
+      endGenerateProgress();
       await yieldToPaint();
-      setHomeErr("");
+      setErr(""); setHomeErr(""); setMatches(null);
       if (j.trip?.home) { setHomeCity(j.trip.home); setHomeText(placeLabel(j.trip.home)); }
       if (j.needsChoice) setMatches(j.matches); else {
         recoveryPending.current = false;
         scrollPlan.current = true;
-        startTransition(() => { setPlan(j); setShareMsg(""); setShareUrl(""); setEditTrip(false); });
+        // Two commits, not one: collapse the form first, then mount the plan a frame later, so no single
+        // post-response task carries both (it measured ~400 ms at 4x CPU as one commit).
+        startTransition(() => { setEditTrip(false); setShareMsg(""); setShareUrl(""); });
+        await yieldToPaint();
+        startTransition(() => { setPlan(j); });
         await yieldToPaint();
       }
-    } catch (e: Any) { setErr(friendlyError(e)); } finally { setLoading(false); }
+    } catch (e: Any) { endGenerateProgress(); setErr(friendlyError(e)); } finally { endGenerateProgress(); }
   }
   useEffect(() => {
     if (!scrollPlan.current || !plan) return;
@@ -344,8 +347,8 @@ export default function App() {
       <div role="tabpanel" id="panel-plan" aria-labelledby="tab-plan" hidden={activeTab !== "plan"}>
       {seenTabs.plan && (<>
       {!online && <div className="card warn noprint" data-testid="offline">📴 You're offline — showing your last saved plan. Editing works and is saved in this browser; generating a new plan, the map tiles and live rates need a connection.</div>}
-      {!readOnly && plan && !editTrip && !loading && <div className="card trip-edit-bar noprint" data-testid="trip-edit-bar">{tripEditBar(plan)} — <button type="button" className="linkish" data-testid="edit-trip" onClick={() => setEditTrip(true)}>Edit</button></div>}
-      {!readOnly && (editTrip || !plan || loading) && <form className="card form noprint" onSubmit={e => { e.preventDefault(); if (dates.order) return; if (dates.past && !window.confirm("That day is in the past. Plan it anyway? Weather will be typical for the season, not a forecast.")) return; generate(); }}>
+      {!readOnly && plan && !editTrip && <div className="card trip-edit-bar noprint" data-testid="trip-edit-bar">{tripEditBar(plan)} — <button type="button" className="linkish" data-testid="edit-trip" onClick={() => setEditTrip(true)}>Edit</button></div>}
+      {!readOnly && (editTrip || !plan) && <form className="card form noprint" onSubmit={e => { e.preventDefault(); if (dates.order) return; if (dates.past && !window.confirm("That day is in the past. Plan it anyway? Weather will be typical for the season, not a forecast.")) return; generate(); }}>
         <fieldset className="form-step" data-testid="step-where"><legend>1 Where</legend>
           <p className="step-help muted small">Type the city you're visiting, and home if you know it.</p>
           <label className="wide">Destination<input required placeholder="e.g. Lisbon" value={form.destination} onChange={e => setForm({ ...form, destination: e.target.value })} /></label>
@@ -389,9 +392,9 @@ export default function App() {
           <ActivityPicker value={resolveActivities(form)} interests={form.interests} destination={form.destination} disabled={!!readOnly} onChange={(ids: ActivityId[]) => setForm((f: Any) => syncActivityInput({ ...f }, ids))} onInterests={text => setForm((f: Any) => ({ ...f, interests: text }))} />
         </fieldset>
         <GrownUpNote show={showGrownUpNote(form)} />
-        <button className="generate-btn" disabled={loading || !online || !!dates.order}>{!online ? "Offline — connect to generate" : loading ? `${generateStep}…` : "Make my trip plan ✨"}</button>
-        <GenerateProgress loading={loading} />
+        <GenerateButton online={online} invalid={!!dates.order} />
       </form>}
+      <GenerateProgress />
       {matches && !readOnly && <div className="card noprint"><b>Which one did you mean?</b><p className="muted small">We&apos;ll use the first one unless you pick another.</p><div className="chips">{matches.slice(0, 4).map((m: Any, i: number) => <button key={m.id} className={i === 0 ? "on" : ""} onClick={() => generate(m)}>{placeLabel(m)}<small className="muted"> — {placeKindLabel(m)}</small></button>)}</div></div>}
 
       {plan && <>

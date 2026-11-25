@@ -1,5 +1,4 @@
-import { useEffect, useState } from "react";
-import { flushSync } from "react-dom";
+import { useSyncExternalStore } from "react";
 
 export const GENERATE_STEPS = [
   "Checking the weather",
@@ -13,7 +12,7 @@ export const GENERATE_STEP_MS = 2800;
 export function yieldToPaint(): Promise<void> {
   return new Promise(resolve => {
     if (typeof requestAnimationFrame === "function") {
-      requestAnimationFrame(() => setTimeout(resolve, 0));
+      requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(resolve, 0)));
     } else {
       setTimeout(resolve, 0);
     }
@@ -27,7 +26,10 @@ export function generateStepAt(elapsedMs: number, stepMs = GENERATE_STEP_MS): st
 
 type TimerId = ReturnType<typeof setInterval>;
 
-/** Drive generate-step labels with injectable timers so tests can prove each label paints. */
+/**
+ * Drive generate-step labels one index at a time. A late tick must not jump to
+ * the last label just because wall-clock time passed while the thread was busy.
+ */
 export function startGenerateStepTimer(
   onPaint: (step: string) => void,
   opts: {
@@ -39,35 +41,63 @@ export function startGenerateStepTimer(
   } = {},
 ): () => void {
   const stepMs = opts.stepMs ?? GENERATE_STEP_MS;
-  const now = opts.now ?? Date.now;
   const every = opts.interval ?? ((fn, ms) => setInterval(fn, ms));
   const stop = opts.clear ?? (id => clearInterval(id));
   const flush = opts.flush ?? (fn => fn());
-  const started = now();
+  let i = 0;
   flush(() => onPaint(GENERATE_STEPS[0]));
   const id = every(() => {
-    flush(() => onPaint(generateStepAt(now() - started, stepMs)));
+    i = Math.min(i + 1, GENERATE_STEPS.length - 1);
+    flush(() => onPaint(GENERATE_STEPS[i]));
   }, stepMs);
   return () => stop(id);
 }
 
-/** Timed stages while /api/generate runs as a single request. Each tick flushes so the label can paint. */
-export function useGenerateProgress(loading: boolean): string {
-  const [i, setI] = useState(0);
-  useEffect(() => {
-    if (!loading) { setI(0); return; }
-    flushSync(() => setI(0));
-    const stop = startGenerateStepTimer(step => {
-      const next = Math.max(0, GENERATE_STEPS.indexOf(step as typeof GENERATE_STEPS[number]));
-      flushSync(() => setI(next));
-    });
-    return stop;
-  }, [loading]);
-  return GENERATE_STEPS[i];
+type Snapshot = { loading: boolean; step: string };
+
+let snapshot: Snapshot = { loading: false, step: GENERATE_STEPS[0] };
+const listeners = new Set<() => void>();
+let timerStop: (() => void) | undefined;
+
+function emit(next: Snapshot) {
+  // Never hand useSyncExternalStore a new object for the same state: a store change during the
+  // plan's startTransition render makes React redo the whole plan tree synchronously (a 400–500 ms task at 4x).
+  if (next.loading === snapshot.loading && next.step === snapshot.step) return;
+  snapshot = next;
+  listeners.forEach(l => l());
 }
 
-export function GenerateProgress({ loading }: { loading: boolean }) {
-  const step = useGenerateProgress(loading);
-  if (!loading) return null;
-  return <p className="generate-progress muted" data-testid="generate-progress" aria-live="polite">{step}…</p>;
+export function getGenerateSnapshot(): Snapshot { return snapshot; }
+export function subscribeGenerate(cb: () => void): () => void {
+  listeners.add(cb);
+  return () => { listeners.delete(cb); };
+}
+
+/** Paint the first label immediately (including a direct DOM write) and start the incrementing timer. */
+export function beginGenerateProgress(): void {
+  timerStop?.();
+  emit({ loading: true, step: GENERATE_STEPS[0] });
+  timerStop = startGenerateStepTimer(step => emit({ loading: true, step }));
+}
+
+export function endGenerateProgress(): void {
+  timerStop?.();
+  timerStop = undefined;
+  emit({ loading: false, step: GENERATE_STEPS[0] });
+}
+
+export function useGenerateBusy(): Snapshot {
+  return useSyncExternalStore(subscribeGenerate, getGenerateSnapshot, getGenerateSnapshot);
+}
+
+/** Cheap leaf: does not require App to re-render the plan tree. */
+export function GenerateProgress() {
+  const { loading, step } = useGenerateBusy();
+  return <p className="generate-progress muted" data-testid="generate-progress" aria-live="polite" hidden={!loading}>{loading ? `${step}…` : ""}</p>;
+}
+
+export function GenerateButton({ online, invalid }: { online: boolean; invalid?: boolean }) {
+  const { loading, step } = useGenerateBusy();
+  const label = !online ? "Offline — connect to generate" : loading ? `${step}…` : "Make my trip plan ✨";
+  return <button type="submit" className="generate-btn" data-offline={online ? undefined : "1"} disabled={loading || !online || !!invalid}>{label}</button>;
 }

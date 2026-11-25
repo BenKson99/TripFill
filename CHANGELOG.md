@@ -1,5 +1,28 @@
 # Changelog
 
+## 1.20.2 — No repeated dinners, one beach a day, kid museums, plain Simple-mode words
+
+- **Dinners:** a named dinner is never repeated (brand dedupe, so Zippy's branches count as one). When nearby places run out, the list widens to the farther ones first, then uses varied generic lines, each used once. The “Casual family dinner…” line still shows at most once. With kids, pubs (Wetherspoon, “… Arms”, “… Inn”, pub-tagged) are skipped unless described as family-friendly.
+- **Honolulu:** one beach per day; a second beach moves to a beach-free day (for example the Diamond Head afternoon) instead of being dropped. Rest afternoons vary (“Pool time”, “Nap and pool break”, “Shady picnic in a park”, “Build sandcastles near your hotel”). The beach-safety line sits on the first real beach day, once.
+- **London:** the bus ride and other short add-ons are scheduled once per trip. With kids, adult galleries and libraries in day slots or rain backups give way to unused kid museums. A free curated list covers the Natural History Museum, Science Museum, SEA LIFE London Aquarium, London Transport Museum and Young V&A. Cool-city rest lines vary and never mention a pool.
+- **Under-8 rest rule:** a sight moved out of an afternoon goes to a free morning instead of being lost.
+- **Kid hints:** the generic “(indoor exhibits)” suffix is gone (it was also hitting the Tower of London). Museums get a hint only when it says what’s inside: “dinosaurs and animals”, “hands-on science”, “real planes up close”, “old buses and trains”, “toys and play”.
+- **Simple-mode wording (via T()):** “Check off each thing as it goes in the bag. The most important things are at the top.”, “Showing the N most important things.”, the “Show fewer” link (was “Show the must-pack items first”), and “Your things in groups, with the most important ones at the top…” as the toggle help.
+- **Kid-wording audit find:** “Bag labels are just for organising…” now goes through T(), so US homes see “organizing”. The US-spelling DOM test’s word list now catches organising, organised, neighbourhood, colours and favourite.
+- **Generate progress:** it no longer writes button or label text straight into the DOM (that could leave the button stuck on “Packing your bags…” after an error). The progress label renders outside the form, so it shows when the form is collapsed (Not the right place? / leg regenerate), and errors clear at the start of each Generate. `scripts/profile-generate.mjs` measures a production build with 4x CPU throttle on a cold cache (see docs/PACKING-QA.md).
+- **Generate, after the plan returns:** collapsing the form and mounting the plan are now two commits a frame apart, and the progress store ignores no-op updates (a repeated “end” mid-transition could force React to redo the plan tree synchronously). Measured on a production build, 4x CPU throttle, cold cache, Honolulu, 3 runs each, v1.20.1 → v1.20.2:
+  - first label paint: 32–46 → 24–26 ms
+  - steps visible: ≥2.7 s each, unchanged
+  - long tasks over 200 ms while steps show: 0 → 0
+  - longest post-response task: 168–181 → 171–183 ms
+  - total blocked after the response: 449–483 → 303–379 ms
+  - worst frame gap: 318–337 → 182–197 ms
+
+  `scripts/profile-generate.mjs` now times the first label from the real click (event timestamp plus a MutationObserver) instead of 100 ms sampling, and `PROFILE_ROOT` profiles another checkout for a before/after run.
+- Simple mode: a quantity of 1 no longer shows as a lone “1 ×”.
+- **Spec (not built):** [docs/specs/saved-family.md](docs/specs/saved-family.md), covering a saved family, home habits and “Plan another like this”.
+- Cache keys are now `places|v25` and `eats|v12`. Budget is unchanged.
+
 ## 1.20.1 — Generate progress paints, Simple-mode leftovers, and itinerary contradictions
 
 - Generate progress flushes each timed step so “Checking the weather”, “Finding fun places”, and “Packing your bags” can actually paint. After the plan returns, the client yields a frame, defers map mount and localStorage save, and uses a transition so the main thread is not blocked on one giant commit.
