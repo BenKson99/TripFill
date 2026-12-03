@@ -5,7 +5,7 @@ import { DIAPERS_FLYING_ABROAD, isRemoteForSupplies, needsMosquitoAdvice, needsR
 import { isGrownUpPackingItem, tripHasKids } from "./family.js";
 import { itineraryHasWaterPark } from "./interestVenues.js";
 import { resolveActivities, activitiesFromKits, packingItemsForActivity, ACTIVITY_BY_ID, kitsFromActivities, suitableActivities } from "./activities.js";
-import { precipKind } from "./precip.js";
+import { precipKind, isRainy } from "./precip.js";
 export const BAGS = ["unassigned", "personal", "carry-on", "checked", "day-bag", "car", "cooler"] as const;
 export type Bag = typeof BAGS[number];
 export const FLY_BAGS: Bag[] = ["unassigned", "personal", "carry-on", "checked"];
@@ -413,9 +413,12 @@ export function suggestPacking(plan: any, rawSettings?: Partial<PackingSettings>
   const wetCount = typeof w?.stats?.rainyDays === "number" ? w.stats.rainyDays : 0;
   const coldOrLegRain = (lo != null && lo < 16) || (w?.legs || []).some((l: any) => (l.stats?.rainyDays || 0) > 0 || (l.stats?.minLow != null && l.stats.minLow < 16));
   const hotMostlyDry = !snow && !coldOrLegRain && hi !== null && hi >= 28 && (lo == null || lo >= 16) && wetCount <= 2;
-  if (hotMostlyDry && rain && !snow) {
+  // Warm places where only short showers pass (no rainy day in the data): no poncho, shell or umbrella.
+  const strictRain = wetCount > 0 || usable.some((d: any) => isRainy(d)) || (w?.legs || []).some((l: any) => l.stats?.rainyDays > 0);
+  const showersOnly = hotMostlyDry && !snow && !strictRain;
+  if (hotMostlyDry && rain && !snow && !showersOnly) {
     each(C, "Light rain poncho", `${weatherPrefix(false)}${basis} · handy if a warm shower rolls through${uncertaintyNote}`, 1, { essential: false });
-  } else if ((rain || snow || (kits.includes("hiking") && !desertHot))) {
+  } else if (((rain && !showersOnly) || snow || (kits.includes("hiking") && !desertHot && !showersOnly))) {
     each(C, "Packable waterproof shell", shellReason, 1, { essential: (rainEssential && rain) || (!uncertain && snow && skiTrip) });
   }
   if (snow || (lo !== null && lo <= 0 && rain)) each(C, snow ? "Insulated snow boots" : "Waterproof boots with grip", snow ? (skiTrip ? "Snow underfoot — insulated snow boots; dress warm" : "Snow expected — insulated snow boots, not an umbrella") : `${coldReason} · wet/snow conditions possible; verify locally`, 1, { essential: coldEssential || (!uncertain && snow) });
@@ -478,7 +481,7 @@ export function suggestPacking(plan: any, rawSettings?: Partial<PackingSettings>
     add(X, "Drinking water (~1 gallon per person per day)", `Hot or hiking days — about ${people} gallon${people === 1 ? "" : "s"} per day for this group; refill wherever drinking water is safe`, Math.max(1, people), { essential: true, bag: driving ? "car" : "day-bag" });
   }
   each(X, "Reusable water bottle", driving ? "Refill where drinking water is safe" : "Refill where drinking water is safe; empty before security if required");
-  add(X, "Day bag / tote", "Daily essentials"); if (rain && !snow) add(X, "Compact umbrella", `${basis} · handy for rain and drizzle in town; the shell still covers heavier weather${uncertaintyNote}`, 1);
+  add(X, "Day bag / tote", "Daily essentials"); if (rain && !snow && !showersOnly) add(X, "Compact umbrella", `${basis} · handy for rain and drizzle in town; the shell still covers heavier weather${uncertaintyNote}`, 1);
   add(X, "Laundry / worn-clothes bag", settings.laundryEvery ? "Laundry planned — confirm facilities and drying time" : "Separate worn clothing; no washing facilities assumed");
   if (settings.laundryEvery) add(X, "Laundry supplies (if needed)", `Wash every ${settings.laundryEvery} days — arrange facilities; check product transport rules`);
   if (kits.includes("beach")) { each(A, "Swimwear", "Beach / swimming activity selected", Math.min(2, days)); each(A, "Beach towel / sarong", "Check whether accommodation provides one"); each(A, "Sandals", "Beach / swimming activity selected"); }

@@ -20,7 +20,8 @@ test("v1.20.4: weather header uses plain words, not 'Wet days ~1' or 'not a fore
   const long = "Weather guess from past years (real forecast shows ~2 weeks before) · Usually sunny";
   assert.equal(shortWeatherLine(long), "Weather guess · Usually sunny");
   assert.equal(shortWeatherLine("Open-Meteo forecast · Rain"), "Open-Meteo forecast · Rain");
-  assert.match(app, /i > 0 \? shortWeatherLine\(d\.weather\) : d\.weather/);
+  // v1.20.8: the day heading goes through dayHeadingWeather, which keeps this first-day-only rule.
+  assert.match(app, /dayHeadingWeather\(d\.weather, i === 0\)/);
   // The source note drops archive/model jargon, and typical day cards don't repeat the long guess line under their tag.
   assert.match(kidWeatherNote("typical", "Typical for this season — averages … (Open-Meteo historical archive). Not a forecast."), /^Weather guess: .*about 2 weeks before you go\.$/);
   assert.ok(!/archive|model run|Not a forecast/i.test(["typical", "mixed", "forecast"].map(s => kidWeatherNote(s, "x")).join(" ")));

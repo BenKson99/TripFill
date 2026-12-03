@@ -1,6 +1,7 @@
 import { isLodgingOrStay, isVagueSight, campsiteSetupLine } from "./nationalParks.js";
 import { isFullOrHalfDayAttraction, isMajorAttraction, interestBrands, matchesBrand, kidsRestAfternoon, isRestSlot, splitAddOns, joinAddOns, registerDictionaryNotes } from "./family.js";
-import { preferFamilySights } from "./junkVenues.js";
+import { preferFamilySights, isKnownClosedSight } from "./junkVenues.js";
+import { funPlaceHint } from "./funHints.js";
 /** Curated, free, static interest → famous venue matches, plus keyword hits in place names. */
 
 export type DestRef = { name?: string; country?: string; countryCode?: string; admin1?: string };
@@ -180,11 +181,22 @@ export function curatedIndoorBackups(dest?: DestRef | string): { name: string; t
       m("Young V&A", "Free museum of toys, play and design for children in Bethnal Green."),
     ];
   }
+  if (/honolulu|o[ʻ']?ahu|waik[iī]k[iī]/i.test(place)) {
+    const m = (name: string, description: string, type = "museum") => ({ name, type, indoor: true as const, setting: "indoor" as const, source: "TripFill", description });
+    return [
+      m("Bishop Museum", "Hawaiian history museum with a walk-through volcano, a lava show and a planetarium."),
+      m("Waikiki Aquarium", "Small aquarium by the beach with reef fish, jellies and sharks.", "aquarium"),
+      m("Hawaii Children's Discovery Center", "Hawaii's children's museum in Kakaʻako with hands-on play galleries (open mornings; closed Mondays)."),
+      m("Royal Hawaiian Center", "Covered shopping mall in Waikīkī with free hula, ukulele and lei lessons on set days.", "mall"),
+    ];
+  }
   return [];
 }
 
-const KID_INDOOR = /natural history|science museum|science cent(?:re|er)|aquarium|sea life|\bzoo\b|transport museum|children'?s museum|young v&a|museum of childhood|discovery cent(?:re|er)|planetarium/i;
-const ADULT_INDOOR = /national gallery|portrait gallery|\btate\b|british library|\blibrary\b|museum of art|art museum|contemporary|\bgallery\b|victoria and albert|\bv&a\b/i;
+const KID_INDOOR = /natural history|science museum|science cent(?:re|er)|aquarium|sea life|\bzoo\b|transport museum|children'?s museum|young v&a|museum of childhood|discovery cent(?:re|er)|planetarium|bishop museum/i;
+/** Good enough for a kids' rainy-day backup, but not a museum to swap into a day slot. */
+const KID_OK_BACKUP = /(?:^|[\sʻ'‘])iolani palace|aviation museum|air (?:and|&) space|submarine museum|royal hawaiian center|shopping (?:cent(?:re|er)|village)|\bmall\b/i;
+const ADULT_INDOOR = /national gallery|portrait gallery|\btate\b|british library|\blibrary\b|museum of art|art museum|contemporary|\bgallery\b|victoria and albert|\bv&a\b|mission houses|historic house|house museum/i;
 
 /** With kids, swap adult galleries and libraries (in day slots and rain backups) for an unused kid museum. */
 export function preferKidMuseums<T extends { morning?: string; afternoon?: string; rainyBackup?: string }>(
@@ -195,6 +207,7 @@ export function preferKidMuseums<T extends { morning?: string; afternoon?: strin
   const blob = () => days.map(d => `${d.morning || ""} ${d.afternoon || ""} ${d.rainyBackup || ""}`).join(" | ").toLowerCase();
   const kidPool = () => options.filter(o => o.name && KID_INDOOR.test(o.name) && !blob().includes(o.name.toLowerCase()));
   const adult = (t?: string) => { const n = rainBackupName(t).replace(/\s*\([^)]*\)\s*$/, ""); return !!n && ADULT_INDOOR.test(n) && !KID_INDOOR.test(n); };
+  // Day slots first, so a real kid museum goes where the family will surely go; backups then take what's left.
   for (const d of days) {
     if (isTravel?.(d)) continue;
     for (const slot of ["morning", "afternoon"] as const) {
@@ -202,8 +215,19 @@ export function preferKidMuseums<T extends { morning?: string; afternoon?: strin
       const next = kidPool()[0];
       if (next?.name) d[slot] = next.name;
     }
-    if (d.rainyBackup && adult(d.rainyBackup)) {
-      const next = kidPool()[0];
+  }
+  const backupPool = () => [...kidPool(), ...options.filter(o => o.name && !KID_INDOOR.test(o.name) && KID_OK_BACKUP.test(`${o.name} ${o.type || ""}`) && !isKnownClosedSight(o) && !blob().includes(o.name.toLowerCase()))];
+  for (const d of days) {
+    if (isTravel?.(d)) continue;
+    const named = rainBackupName(d.rainyBackup).replace(/\s*\([^)]*\)\s*$/, "");
+    if (d.rainyBackup && (adult(d.rainyBackup) || isKnownClosedSight(named))) {
+      // When every kid place is taken, reuse one that is only somebody else's backup (it may never be needed).
+      const slotsBlob = days.map(x => `${x.morning || ""} ${x.afternoon || ""}`).join(" | ").toLowerCase();
+      const i = days.indexOf(d);
+      const near = [days[i - 1], days[i + 1]].map(x => (x?.rainyBackup || "").toLowerCase());
+      const reuse = options.find(o => o.name && (KID_INDOOR.test(o.name) || KID_OK_BACKUP.test(`${o.name} ${o.type || ""}`)) && !isKnownClosedSight(o)
+        && !slotsBlob.includes(o.name.toLowerCase()) && !near.some(t => t.includes(o.name!.toLowerCase())) && days.some(x => (x.rainyBackup || "").toLowerCase().includes(o.name!.toLowerCase())));
+      const next = backupPool()[0] || reuse;
       if (next?.name) d.rainyBackup = formatRainBackup(d.rainyBackup, next.name);
     }
   }
@@ -437,6 +461,7 @@ export function isVagueNearby(text?: string) {
 export function isIndoorishBackup(h: { name?: string; type?: string; description?: string; indoor?: boolean; setting?: string }): boolean {
   const blob = `${h.name || ""} ${h.type || ""} ${h.description || ""}`;
   if (h.setting === "outdoor") return false;
+  if (isKnownClosedSight(h)) return false;
   if (/\b(cinema|cinemark|cin[eé]polis|theatre|theater|teatro)\b/i.test(`${h.name || ""} ${h.type || ""}`)) return false;
   if (/\b(palace|castle|bridge|abbey|cathedral|square|tower of london|buckingham)\b/i.test(h.name || "")) return false;
   if (/phantom ranch|inner canyon|canyon floor|bottom of (the )?canyon|hike-?in|hermit'?s? rest|indian garden|plateau point|wildlife from a distance|stargazing|day hike|rim trail|easy walk|viewpoint|overlook/i.test(blob)) return false;
@@ -538,6 +563,8 @@ export function kidPlaceHint(name: string, meta?: { type?: string; description?:
   const bare = (name || "").replace(/\s*\([^)]*\)\s*$/, "").trim();
   if (!bare || HINT_SKIP.test(bare) || /\(/.test(name || "")) return undefined;
   const blob = `${bare} ${meta?.type || ""} ${meta?.description || ""}`;
+  const fun = funPlaceHint(bare);
+  if (fun) return fun;
   // A plain "museum" or "gallery" name explains itself; only add a hint that tells a kid what's inside.
   const hit = KID_HINTS.find(h => h.re.test(h.nameOnly ? bare : blob));
   return hit?.hint;

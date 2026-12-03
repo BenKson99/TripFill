@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.20.8 — No-rain trips say so everywhere, kid rain backups, fun hints
+
+From the live 1.20.7 Honolulu persona QA.
+
+- **Weather agrees with itself:** a short warm shower is no longer called out on each day. Day headings and the header tile now read like “Usually sunny · 72–84°F” and “No rainy days expected”; the Weather card adds one line: “Sometimes a quick shower passes, then it's sunny again — no need to change plans.” Plans saved before 1.20.8 drop the old “quick showers are common but short” phrase when shown.
+- **Packing:** warm trips with only passing showers (no rainy day in the data) no longer pack a rain poncho, umbrella or waterproof shell. Trips with a real rainy day keep them.
+- **Rain backups on a no-rain trip** are labelled “☂️ just in case” instead of “☔ backup”, so they don't contradict “No rainy days expected”. Rainy trips are unchanged.
+- **Kid rain backups:** with kids, libraries, art galleries, historic house museums and closed museums are swapped for places kids want. Honolulu gets Bishop Museum (walk-through volcano, lava show and planetarium), Waikiki Aquarium, Hawaii Children's Discovery Center (open mornings), Royal Hawaiian Center (free hula or lei lessons on some days) and ʻIolani Palace. Day slots get the kid museum first; when the list runs out a backup can repeat a place that is only another day's backup (never two days running). The Contemporary Museum, Honolulu (closed) is never suggested.
+- **Fun hints:** highlights and day slots say why a place is fun — Aliiolani Hale (gold King Kamehameha statue out front), Hawaii State Art Museum (free art made by Hawaii artists), ʻIolani Palace (where Hawaii's kings and queens lived), Honolulu Museum of Art, Washington Place, Punchbowl Crater, Ford Island; plus plain hints for any castle, palace, volcano or art museum. Office towers, banks and courthouses with nothing for kids (e.g. First Hawaiian Center) are hidden from kid trips; towers with a viewing deck stay.
+- **Pace in plain words:** the form asks “How busy should days be?” (Easy — lots of rest / Some busy days, some easy days / Busy — see lots); the plan summary says “Some busy days, some easy days” instead of “Mix pace”. Saved values are unchanged.
+- Budget untouched. Cache keys unchanged (`places|v25`, `eats|v12`): all changes are plan-time.
+- Tests: `test/v208.test.ts`, including a cold-cache Honolulu generate with the live-form inputs.
+
 ## 1.20.7 — Enter no longer starts Generate by accident
 
 From the live 1.20.6 Honolulu QA: pressing Enter to close a traveler-type dropdown submitted the whole trip form, so a plan was built with unnamed travelers and no interests, and a Generate run was used up.

@@ -151,9 +151,16 @@ export function isCoffeeVenue(e: { name?: string; tag?: string; kind?: string; t
   return false;
 }
 
+/** Sights that closed for good but still show up in Wikidata/Wikivoyage lists. */
+const KNOWN_CLOSED_SIGHT = /\b(?:the )?contemporary museum,? honolulu\b|\bspalding house\b/i;
+export function isKnownClosedSight(h: { name?: string } | string): boolean {
+  return KNOWN_CLOSED_SIGHT.test(typeof h === "string" ? h : (h.name || ""));
+}
+
 /** Closed or historic-only venues (Wikidata dissolved / "was a coffee house"), not still-open cafes. */
 export function isDefunctOrHistoricVenue(e: { name?: string; tag?: string; kind?: string; type?: string; description?: string; dissolved?: string | boolean; former?: boolean } | string): boolean {
   if (typeof e !== "string" && (e.dissolved || e.former)) return true;
+  if (isKnownClosedSight(e)) return true;
   const blob = typeof e === "string" ? e : `${e.name || ""} ${e.tag || ""} ${e.kind || ""} ${e.type || ""} ${e.description || ""}`;
   if (/\b(defunct|no longer (?:open|exists|operating)|closed in \d{4}|demolished|now closed)\b/i.test(blob)) return true;
   if (/\bwas a (?:coffee house|coffeehouse|caf[eé]|cafe|restaurant|bakery|pub|tavern)\b/i.test(blob)) return true;

@@ -91,7 +91,8 @@ export function rainChancePhrase(d: PrecipDay, kind = precipKind(d)): string {
   const p = d.precipProb;
   if (d.typical) {
     if (p <= 0) return "";
-    if (isBriefTropicalShower(d)) return "quick showers are common but short";
+    // A passing warm shower is not a rainy day; the trip-level showers line says it once.
+    if (isBriefTropicalShower(d)) return "";
     if (kind === "snow") {
       if (p >= 70) return "it snowed on most of these days in past years";
       return `snowed on about ${rainFractionLabel(p)} of these days in past years`;
@@ -136,10 +137,22 @@ export function itineraryPrecipCopy(kind: PrecipKind, ski: boolean, indoorName?:
   return indoorName ? `If it rains: ${indoorName}` : "If it rains: café, museum or covered market";
 }
 
-export function backupSlotLabel(kind: PrecipKind): string {
+export function backupSlotLabel(kind: PrecipKind, tripHasNoWetDays = false): string {
   if (kind === "snow") return "❄️ snow";
   if (kind === "mixed") return "❄️ mixed";
-  return "☔ backup";
+  return tripHasNoWetDays && kind === "none" ? "☂️ just in case" : "☔ backup";
+}
+
+/** One plain line for warm places where short showers pass but no day is rainy. */
+export const PASSING_SHOWERS_LINE = "Sometimes a quick shower passes, then it's sunny again — no need to change plans.";
+export function passingShowersLine(days: PrecipDay[] = []): string {
+  return days.length && !days.some(isRainy) && !days.some(isSnowy) && days.some(isBriefTropicalShower) ? PASSING_SHOWERS_LINE : "";
+}
+
+/** Day-heading weather text: the long "Weather guess…" line on Day 1 only, and no old "quick showers" phrase (saved plans from ≤1.20.7). */
+export function dayHeadingWeather(text: string | undefined, first: boolean): string {
+  const t = (text || "").replace(/\s*·\s*quick showers are common but short/gi, "").trim();
+  return first ? t : shortWeatherLine(t);
 }
 
 /** Legacy 30% display helper — kept for tests. Packing and the wet-day summary use isRainy. */
@@ -150,7 +163,7 @@ export function maybeWetDay(d: PrecipDay): boolean {
 export function wetDaysSummary(days: PrecipDay[] = []): { count: number; label: string } {
   const count = days.filter(isRainy).length;
   if (count === 0) {
-    if (days.some(isBriefTropicalShower)) return { count: 0, label: "quick showers are common but short" };
+    if (days.some(isBriefTropicalShower)) return { count: 0, label: daysWord(0, "rainy") };
     return { count: 0, label: days.some(d => (d.tmax ?? 0) >= 22) ? "usually sunny" : "usually dry" };
   }
   return { count, label: daysWord(count, "rainy") };

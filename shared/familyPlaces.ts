@@ -2,6 +2,7 @@ import { isHikeInOrInnerCanyon } from "./nationalParks.js";
 import { formatShortDuration } from "./distance.js";
 import { isNightlifeVenue, isRestaurantLike } from "./activities.js";
 import { familyEatScore } from "./familyEats.js";
+import { funHighlightHint } from "./funHints.js";
 
 const KID_GOOD = /\b(playground|play\s*area|kids[_\s-]?area|children'?s?\s*(museum|zoo|garden|theatre|theater|park)|family|zoo|aquarium|theme park|amusement park|water park|splash|legoland|disney|science centre|science center|fairground|carnival|miniature|petting)\b/i;
 const KID_FOOD = /\b(pizza|ice\s*cream|gelato|burger|diner|pancake|waffle|family|kids?\s*menu|breakfast|cafe|café|bakery|sandwich|noodle|taco)\b/i;
@@ -82,6 +83,12 @@ export function highlightReason(h: { name?: string; type?: string; description?:
   else if (/uss arizona/i.test(t)) reason = "Boat ride to the memorial — free timed tickets, book ahead";
   else if (/uss missouri|battleship/i.test(t)) reason = "Battleship you can walk through";
   else if (/uss bowfin|submarine/i.test(t)) reason = "Submarine you can walk through";
+  else if (funHighlightHint(h)) {
+    const f = funHighlightHint(h)!;
+    // "Mixed" places (an island, a palace with grounds) just get the fun hint.
+    const indoor = !isOutdoorFamilyPlace(h) && h.setting !== "mixed" && (h.indoor || h.setting === "indoor");
+    reason = f[0].toUpperCase() + f.slice(1) + (indoor ? " · Indoor — good if it rains" : "");
+  }
   else if (isOutdoorFamilyPlace(h)) reason = "Outdoor — check the weather";
   else if (h.indoor || h.setting === "indoor" || h.setting === "mixed") reason = "Indoor — good if it rains";
   else if (h.setting === "outdoor" || /outdoor|park|garden|trail|beach/i.test(t)) reason = "Outdoor — check the weather";

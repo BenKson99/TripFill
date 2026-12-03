@@ -174,9 +174,10 @@ test("v1.19.0: weather uses plain kid words and does not treat short tropical sh
   const shower = { date: "2027-07-03", tmax: 31, tmin: 24, precipMm: 2, precipHours: 1, precipProb: 55, typical: true, passingShowers: true, summary: "Usually sunny" };
   assert.equal(isBriefTropicalShower(shower), true);
   assert.equal(isWet(shower), false);
-  assert.match(rainChancePhrase(shower), /quick showers are common but short/);
+  // v1.20.8: a passing shower is not a rainy day, so the day line no longer says "quick showers…".
+  assert.equal(rainChancePhrase(shower), "");
   assert.match(formatDayWeather(shower), /Usually sunny/);
-  assert.match(wetDaysSummary([shower, shower, shower]).label, /quick showers are common but short/);
+  assert.equal(wetDaysSummary([shower, shower, shower]).label, "No rainy days expected");
 });
 
 test("v1.19.0: day notes cap at 3 after every source and drop bare interest tokens; beach safety once", () => {

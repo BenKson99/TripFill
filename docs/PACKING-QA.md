@@ -228,3 +228,13 @@ Confirm `/healthz` says **1.20.7**. Fill a full trip form (destination, dates, 5
 ## Clear asks in the app (1.20.6)
 
 Confirm `/healthz` says **1.20.6**. With any saved plan, click **Clear** (bottom actions): an in-app card “Start a new trip?” appears (no browser pop-up). “No, keep my plan”, Escape and clicking outside all keep the plan. “Yes, start a new trip” empties destination, dates, travelers and interests and reopens the form; home city and settings stay; reload keeps it cleared.
+
+## No-rain trips, kid rain backups and fun hints (1.20.8)
+
+Confirm `/healthz` says **1.20.8**. Generate Honolulu with the `test/liveInputs.ts` family (Seattle → Honolulu, Jul 1–8 2027, 5 travelers, volcano, turtles, surfing lessons, luau, beach).
+
+- Weather header: “No rainy days expected” plus one line “Sometimes a quick shower passes, then it's sunny again — no need to change plans.” No day heading or header tile says “quick showers are common but short”.
+- Packing: no “Light rain poncho”, “Compact umbrella” or waterproof shell on this no-rain trip. A London July trip (1 rainy day) still packs the shell and umbrella.
+- Day by day: backup rows are labelled “☂️ just in case” (not “☔ backup”) when the trip has no rainy days; the first one still says “Only if it's raining when you head out”. Backups name kid places (Bishop Museum, Waikiki Aquarium, Hawaii Children's Discovery Center, Pacific Aviation Museum, Royal Hawaiian Center, ʻIolani Palace) — never Hawaii State Library, John Young Museum of Art or The Contemporary Museum, Honolulu (closed).
+- Local highlights: Aliiolani Hale says the gold King Kamehameha statue is out front; Hawaii State Art Museum says free art by Hawaii artists; ʻIolani Palace and Honolulu Museum of Art say why they're fun. First Hawaiian Center (office tower) is hidden on kid trips.
+- Plan summary reads “Some busy days, some easy days · Some walking” (no “Mix pace”); the form asks “How busy should days be?”.
