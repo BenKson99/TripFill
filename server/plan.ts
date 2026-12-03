@@ -8,11 +8,11 @@ import { isRealisticDayTrip } from "../shared/activities.js";
 import type { Highlight } from "./places.js";
 import { preferredHighlights } from "./preferences.js";
 import type { Eat } from "./eats.js";
-import { familyDinnerList, CASUAL_DINNER_FALLBACK, eatBrandKey, FAMILY_GENERIC_DINNERS, ADULT_GENERIC_DINNERS, GENERIC_DINNER_LAST } from "../shared/familyEats.js";
+import { familyDinnerList, dinnerFoodHint, CASUAL_DINNER_FALLBACK, eatBrandKey, FAMILY_GENERIC_DINNERS, ADULT_GENERIC_DINNERS, GENERIC_DINNER_LAST } from "../shared/familyEats.js";
 import { filterDinnerList, filterHighlightList, preferFamilySights, isUnsolicitedReligiousAttraction } from "../shared/junkVenues.js";
 import { hasInfantTraveler, hasSeniorTraveler, preferredFamilyBeaches } from "../shared/travelAdvice.js";
 import { isIndoorishBackup, curatedInterestVenues, curatedIndoorBackups } from "../shared/interestVenues.js";
-import { tripHasKids, hasChildUnder, isMajorAttraction, isCompetitorPark, interestBrands, matchesBrand, farDayTrip, holidayNote, paceItineraryForKids, applyHolidayNotes, KIDS_DRIVE_DAY, overnightDay1Morning, overnightDay2Morning, overnightStopName, isOvernightFlight, jetLagNote, OVERNIGHT_FLY_DAY1, OVERNIGHT_FLY_DAY2, isNatureDestination, sunsetViewpointLine, altitudeNote } from "../shared/family.js";
+import { tripHasKids, hasChildUnder, isMajorAttraction, isCompetitorPark, interestBrands, matchesBrand, farDayTrip, holidayNote, paceItineraryForKids, applyHolidayNotes, OVERNIGHT_FLY_DAY1_AFTERNOON, overnightFlyEvening, KIDS_DRIVE_DAY, overnightDay1Morning, overnightDay2Morning, overnightStopName, isOvernightFlight, jetLagNote, OVERNIGHT_FLY_DAY1, OVERNIGHT_FLY_DAY2, isNatureDestination, sunsetViewpointLine, altitudeNote } from "../shared/family.js";
 import { isDestinationItself, isLodgingOrStay, isVagueSight, isNearBase, visitorCenterName, campsiteSetupLine, curatedParkSights, isHikeInOrInnerCanyon, isOffParkBase } from "../shared/nationalParks.js";
 import { formatShortDuration } from "../shared/distance.js";
 
@@ -99,7 +99,7 @@ export function itinerary(inp: TripInput, w: WeatherResult, hl: Highlight[], foo
   // A named dinner is never repeated. When places run out, each generic line is used at most once.
   const genericLeft = [...(casualDinner || kids ? FAMILY_GENERIC_DINNERS : ADULT_GENERIC_DINNERS)];
   const dinnerLine = (prefix: string, fallback: string) => {
-    const tagOf = (e: { name?: string; tag?: string }) => e.tag && e.tag !== "restaurant" ? ` (${e.tag})` : "";
+    const tagOf = (e: { name?: string; tag?: string; cuisine?: string; description?: string }) => { const h = dinnerFoodHint(e); return h ? ` (${h})` : e.tag && e.tag !== "restaurant" ? ` (${e.tag})` : ""; };
     const e = dinnerPick();
     if (e?.name) return `${prefix}${e.name}${tagOf(e)}`;
     const i = genericLeft.indexOf(fallback);
@@ -164,18 +164,18 @@ export function itinerary(inp: TripInput, w: WeatherResult, hl: Highlight[], foo
         : drivingLong
           ? "Check in & rest — skip the neighbourhood walk today"
           : flyNight
-            ? "Sleep on the plane — you'll arrive tomorrow"
+            ? OVERNIGHT_FLY_DAY1_AFTERNOON
             : (camp ? ( /sunset/i.test(sunset) ? `${camp}; then ${sunset}` : camp ) : sunset);
       const alt = !flyNight && !overnight ? altitudeNote(opts.elevationM ?? w.elevationM) : "";
       const notes = [overnight && !stop ? "Consider an overnight stop around the midpoint" : "", lag, alt, holidayNote(d.date, opts.countryCode) || ""].filter(Boolean).join(" · ");
       const tag = overnight ? "Drive" : flyNight ? "Fly" : "Arrive";
-      return row({ date: d.date, label: `Day 1 · ${fmt(d.date)} · ${tag}`, weather: wx, morning, afternoon, evening: overnight ? `Dinner and an early night in ${overnightStopName(stop)}` : flyNight ? "Overnight on the plane" : dinnerLine("Dinner nearby: ", "Relaxed dinner near your stay"), notes });
+      return row({ date: d.date, label: `Day 1 · ${fmt(d.date)} · ${tag}`, weather: wx, morning, afternoon, evening: overnight ? `Dinner and an early night in ${overnightStopName(stop)}` : flyNight ? overnightFlyEvening(opts.destName || inp.destination) : dinnerLine("Dinner nearby: ", "Relaxed dinner near your stay"), notes });
     }
     if (overnight && i === 1 && days.length > 2) {
       return row({ date: d.date, label: `Day 2 · ${fmt(d.date)} · Arrive`, weather: wx, morning: overnightDay2Morning(driveMin), afternoon: "Check in & rest — skip the neighbourhood walk today", evening: dinnerLine("Dinner nearby: ", "Relaxed dinner near your stay"), notes: [altitudeNote(opts.elevationM ?? w.elevationM), holidayNote(d.date, opts.countryCode) || ""].filter(Boolean).join(" · ") });
     }
     if (flyNight && i === 1 && days.length > 2) {
-      return row({ date: d.date, label: `Day 2 · ${fmt(d.date)} · Arrive`, weather: wx, morning: OVERNIGHT_FLY_DAY2, afternoon: "Check in & rest — keep today light", evening: dinnerLine("Early dinner nearby: ", "Early dinner near your stay"), notes: [lag, altitudeNote(opts.elevationM ?? w.elevationM), holidayNote(d.date, opts.countryCode) || ""].filter(Boolean).join(" · ") });
+      return row({ date: d.date, label: `Day 2 · ${fmt(d.date)} · Arrive`, weather: wx, morning: OVERNIGHT_FLY_DAY2, afternoon: "Check in & rest — keep today light", evening: dinnerLine("Early dinner nearby: ", "Early dinner near your stay"), notes: [altitudeNote(opts.elevationM ?? w.elevationM), holidayNote(d.date, opts.countryCode) || ""].filter(Boolean).join(" · ") });
     }
     if (i === days.length - 1 && days.length > 1) return row({ date: d.date, label: `Day ${i + 1} · ${fmt(d.date)} · Depart`, weather: wx, morning: "Pack & check out", afternoon: departAfternoon(resolveTravelMode(inp)), evening: "Travel home", notes: [isRainy(d) ? "Wet departure — pack a rain layer and allow a little extra time" : "", holidayNote(d.date, opts.countryCode) || ""].filter(Boolean).join(" · ") });
     const unusedPreferred = () => queue.filter(x => interestBrands(inp.interests || "").some(b => matchesBrand(x.name, b)));

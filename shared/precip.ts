@@ -153,5 +153,32 @@ export function wetDaysSummary(days: PrecipDay[] = []): { count: number; label: 
     if (days.some(isBriefTropicalShower)) return { count: 0, label: "quick showers are common but short" };
     return { count: 0, label: days.some(d => (d.tmax ?? 0) >= 22) ? "usually sunny" : "usually dry" };
   }
-  return { count, label: `Wet days ~${count}` };
+  return { count, label: daysWord(count, "rainy") };
+}
+
+/** "About 1 rainy day" / "About 3 snowy days" — plain words instead of "Wet days ~1". */
+export function daysWord(count: number, kind: "rainy" | "snowy"): string {
+  return `About ${count} ${kind} day${count === 1 ? "" : "s"}`;
+}
+
+/** The long "Weather guess from past years (…)" line is shown once; later days just say "Weather guess". */
+export function shortWeatherLine(text?: string): string {
+  return (text || "").replace(/^Weather guess from past years \(real forecast shows ~2 weeks before\)/, "Weather guess");
+}
+
+/** Says when to switch to the rain backup: on every rain-likely day, and once on the first backup of the trip. */
+export function rainSwitchHint(backup: string | undefined, firstBackup: boolean): string {
+  const b = (backup || "").trim();
+  if (!b) return "";
+  if (/^Rain likely/i.test(b)) return "Rain is likely today. If it's raining when you head out, go here instead.";
+  if (/^(If it rains|Mixed rain and snow)/i.test(b) && firstBackup) return "Only if it's raining when you head out. If it's dry, keep the plan above.";
+  return "";
+}
+
+/** The weather source note in words a kid can follow; the technical note stays in the saved plan. */
+export function kidWeatherNote(source: string | undefined, note?: string): string {
+  if (source === "typical") return "Weather guess: what these dates were usually like in past years. The real forecast shows up about 2 weeks before you go.";
+  if (source === "mixed") return "Real forecast for the first days. Later days are a guess from past years — check again closer to the trip.";
+  if (source === "forecast") return "Real weather forecast. It can change, so check again the day before you go.";
+  return note || "";
 }

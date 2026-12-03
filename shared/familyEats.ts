@@ -1,12 +1,14 @@
 /** Prefer casual, family-friendly restaurants when kids are on the trip. */
 
-const FINE = /michelin|fine[_\s-]?dining|haute cuisine|high-?end|tasting menu|gordon ramsay|le gavroche|the dorchester|claridge'?s|the savoy|savoy grill|the ritz\b|le bristol|hôtel plaza|four seasons|mandarin oriental|the connaught|the langham|the peninsula|the berkeley|sketch\b|alain ducasse|helene darroze|core by|dinner by|restaurant gordon|bob bob ricard|the wolseley|the ivy\b|le caprice|hibiscus\b|dinner by heston|alain ducasse|cut at 45|the ledbury|maison fran[cç]ois|wild honey|pollen street|sadi?ler'?s wells restaurant|chop\s*houses?|\bau vin\b|\ble coq\b|white[- ]tablecloth|prix[- ]fixe|steak\s*house|chophouse/i;
+const FINE = /michelin|fine[_\s-]?dining|haute cuisine|high-?end|tasting menu|gordon ramsay|le gavroche|the dorchester|claridge'?s|the savoy|savoy grill|the ritz\b|le bristol|hôtel plaza|four seasons|mandarin oriental|the connaught|the langham|the peninsula|the berkeley|sketch\b|alain ducasse|helene darroze|core by|dinner by|restaurant gordon|bob bob ricard|the wolseley|the ivy\b|le caprice|hibiscus\b|dinner by heston|alain ducasse|cut at 45|the ledbury|maison fran[cç]ois|wild honey|pollen street|sadi?ler'?s wells restaurant|chop\s*houses?|\bau vin\b|\ble coq\b|white[- ]tablecloth|prix[- ]fixe|steak\s*house|chophouse|dress code|posh diners|jacket (?:and|or) tie/i;
 const CASUAL = /fast[_\s-]?food|pizza|burger|diner|cafe|café|coffee|family|fish and chips|fish & chips|ice cream|gelato|pub|pizz|noodle|dumpling|street food|food court|bakery|sandwich|taco|bbq|barbecue/i;
 const HOTEL = /\b(hotel|hilton|marriott|hyatt|sheraton|westin|intercontinental|waldorf|raffles|st\.?\s*regis)\b/i;
 
 export function isFineDining(e: { name?: string; tag?: string; description?: string; cuisineEvidence?: string } | string): boolean {
   const blob = typeof e === "string" ? e : `${e.name || ""} ${e.tag || ""} ${e.description || ""} ${e.cuisineEvidence || ""}`;
   if (FINE.test(blob)) return true;
+  // Famous formal London dining rooms whose names alone don't say "fine dining".
+  if (/^(rules|criterion(?: restaurant)?|the criterion|simpson'?s[- ]in[- ]the[- ]strand)$/i.test((typeof e === "string" ? e : e.name || "").trim())) return true;
   const tag = typeof e === "string" ? "" : (e.tag || "");
   if (/^(fine[_\s-]?dining|high-?end|michelin)$/i.test(tag)) return true;
   // Luxury-hotel restaurants often lack a cuisine tag.
@@ -53,7 +55,7 @@ export function familyDinnerList<T extends { name?: string; tag?: string; kind?:
   if (!list?.length) return [];
   if (!kids) return list;
   const ranked = preferFamilyEats(list);
-  const casual = ranked.filter(e => !isFineDining(e));
+  const casual = ranked.filter(e => !isFineDining(e) && !isAdultScene(e));
   return casual.length ? casual : [];
 }
 
@@ -75,3 +77,71 @@ export const ADULT_GENERIC_DINNERS = [
   "Takeaway and an early night",
 ];
 export const GENERIC_DINNER_LAST = "Dinner near your stay — your pick";
+
+/** Places described as a grown-up scene (singles crowd, cocktail lounge, adults only) — not a kids' dinner. */
+export function isAdultScene(e: { name?: string; description?: string } | string): boolean {
+  const blob = typeof e === "string" ? e : `${e.name || ""} ${e.description || ""}`;
+  return /\b(?:single|singles)\)? clientele|\(often single\)|cocktail (?:lounge|bar)|adults[- ]only|no children|over[- ]18s?\b|21\+|nightclub|hen (?:and|&) stag|strip club/i.test(blob);
+}
+
+/** Well-known local chains whose name alone doesn't say what the food is. */
+const KNOWN_FOOD: [RegExp, string][] = [
+  [/^zippy'?s\b/i, "local diner — plate lunches, chili and noodles"],
+  [/^l&l\b|l & l hawaiian/i, "Hawaiian plate lunches"],
+  [/^rainbow drive-?in/i, "Hawaiian plate lunches"],
+  [/^leonard'?s bakery/i, "malasadas (sugary doughnuts)"],
+  [/^nando'?s\b/i, "peri-peri chicken"],
+  [/^wagamama/i, "noodles and rice bowls"],
+  [/^pizza express|^pizzaexpress/i, "pizza"],
+  [/^honest burgers?/i, "burgers"],
+  [/^dishoom/i, "Indian food"],
+];
+/** Food words a kid knows, read from the listing's tag, cuisine or blurb. First match wins. */
+const FOOD_WORDS: [RegExp, string][] = [
+  [/plate lunch/i, "plate lunches"],
+  [/\bdenny'?s\b|\bdiner\b/i, "diner food"],
+  [/fish (?:and|&) chips/i, "fish & chips"],
+  [/sandwich/i, "sandwiches"],
+  [/pizz/i, "pizza"],
+  [/burger/i, "burgers"],
+  [/noodle|ramen|\bpho\b|lamian/i, "noodles"],
+  [/dumpling|dim sum/i, "dumplings"],
+  [/sushi/i, "sushi"],
+  [/korean/i, "Korean food"],
+  [/\bthai\b/i, "Thai food"],
+  [/chinese|cantonese|sichuan|szechuan/i, "Chinese food"],
+  [/japanese/i, "Japanese food"],
+  [/vietnamese/i, "Vietnamese food"],
+  [/indian|curry/i, "Indian food"],
+  [/italian|pasta|trattoria/i, "Italian food"],
+  [/mexican|\btacos?\b|burrito/i, "Mexican food"],
+  [/egyptian|koshari/i, "Egyptian food"],
+  [/lebanese|middle eastern|falafel|kebab|turkish/i, "Middle Eastern food"],
+  [/greek/i, "Greek food"],
+  [/peruvian/i, "Peruvian food"],
+  [/spanish|tapas/i, "Spanish food"],
+  [/french|bistro|brasserie/i, "French food"],
+  [/hawaiian|\bpoke\b/i, "Hawaiian food"],
+  [/british|pie and mash|sunday roast/i, "British food"],
+  [/american/i, "American food"],
+  [/bbq|barbecue/i, "barbecue"],
+  [/seafood|oyster|lobster/i, "seafood"],
+  [/steak/i, "steak"],
+  [/vegetarian|vegan/i, "veggie food"],
+  [/pancake|waffle/i, "pancakes and waffles"],
+];
+
+/** A short "what kind of food" hint for a named dinner, e.g. "Chequers (sandwiches)", or "" when the name already says it. */
+export function dinnerFoodHint(e: { name?: string; tag?: string; cuisine?: string; description?: string }): string {
+  const name = e.name || "";
+  for (const [re, hint] of KNOWN_FOOD) if (re.test(name)) return hint;
+  const tag = e.tag && !/^(restaurant|cafe|café)$/i.test(e.tag) ? e.tag : "";
+  const blob = `${tag} ${e.cuisine || ""} ${e.description || ""}`;
+  for (const [re, hint] of FOOD_WORDS) {
+    if (!re.test(blob)) continue;
+    const key = hint.replace(/ food$/, "").replace(/(?:es|s)$/, "").toLowerCase();
+    if (name.toLowerCase().includes(key)) return "";
+    return hint;
+  }
+  return "";
+}

@@ -156,7 +156,7 @@ test("v1.18: wet-day summary wording matches the rainy-days stat", () => {
   assert.ok(!isRainy(dry[0]));
   assert.equal(wetDaysSummary(dry).label, "usually dry");
   const wet = [{ precipProb: 60, precipMm: 5, typical: false, summary: "Rain" }, { precipProb: 10, typical: true }];
-  assert.equal(wetDaysSummary(wet).label, "Wet days ~1");
+  assert.equal(wetDaysSummary(wet).label, "About 1 rainy day");
 });
 
 test("v1.18: flying depart day heads to the airport, not the airport/station", () => {

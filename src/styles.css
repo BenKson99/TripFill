@@ -507,3 +507,5 @@ button.generate-btn{font-size:1.15rem;font-weight:800;min-height:48px;padding:.7
 .traveler-fields .packing-member>label:first-child{grid-column:1/-1}
 .traveler-fields .packing-member label{line-height:1.25;overflow-wrap:anywhere}
 .traveler-fields .set-everyone select{min-width:0;width:100%;max-width:16rem;flex:1 1 12rem}
+.slot .rain-switch{flex-basis:100%;margin-left:111px;font-size:.82rem}
+@media (max-width:640px){.slot .rain-switch{margin-left:0}}

@@ -62,7 +62,7 @@ test("v1.20.0: Simple mode shows My stuff by category, hides Whose bag behind Mo
   assert.ok(!/Show people/.test(beforeMore), "Show people is behind More options");
   assert.match(screen.slice(moreIdx), /Whose bag\?/);
   if (packingItems(p).filter(i => !i.skipped).length > SIMPLE_MUST_PACK_LIMIT) {
-    assert.match(screen, /Show everything \(\d+\)/);
+    assert.match(screen, /Show all \d+ things/);
   }
   const ws = renderToStaticMarkup(<PackingWorkspace plan={{ ...plan, packing: p }} readOnly={false} onChange={() => {}} T={s => s} simple />);
   assert.match(ws, /Your things in groups, with the most important ones at the top/);

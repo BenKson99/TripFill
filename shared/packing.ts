@@ -677,10 +677,11 @@ export function groupSimpleRows(rows: SimpleRow[]): { entries: SimpleEntry[]; gr
 export function simpleGroupLabel(g: SimpleGroup): string {
   const n = g.rows.length;
   const names = g.rows.map(r => r.ownerName).filter(Boolean);
-  const who = n > 1 && n <= 4 && names.length ? ` · ${names.join(", ")}` : n > 1 ? ` · ${n} people` : "";
+  // Plain words for kids: "Tops — 8 each for Mom, Dad" or "Tops — 8 each for 5 people", never "8 × Tops · 5 people".
+  const forWho = n <= 4 && names.length === n ? names.join(", ") : `${n} people`;
   if (n <= 1) return `${g.quantity ?? g.rows[0]?.item.quantity ?? 1} × ${g.name}`;
-  if ((g.quantity ?? 1) === 1) return `${g.name} ×${n}${n <= 4 && names.length ? ` · ${names.join(", ")}` : ""}`;
-  return g.quantity != null ? `${g.quantity} × ${g.name}${who}` : `${g.name}${who}`;
+  if (g.quantity == null) return `${g.name} — for ${forWho}`;
+  return `${g.name} — ${g.quantity} each for ${forWho}`;
 }
 export function shouldConfirmMarkAll(g: SimpleGroup): boolean {
   const people = new Set(g.rows.filter(r => !r.item.skipped).map(r => r.item.owner || r.ownerName));

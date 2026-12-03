@@ -91,7 +91,7 @@ export const ACTIVITIES: ActivityDef[] = [
     aliases: /\b(museum|museums|art gallery|galleries|art museum|modern art)\b/i,
     slot: "morning", weather: "any", osm: "museum",
     packing: [
-      { group: "Comfort & Extras", item: "Small bag that meets museum bag rules", reason: "Museums — large bags often go in a cloakroom" },
+      { group: "Comfort & Extras", item: "Small day bag for museums", reason: "Many museums don't let big bags in, or make you leave them at a bag desk" },
     ],
     prep: [
       { task: "Book museum or gallery tickets for timed entry", why: "popular shows often require a slot", daysBefore: 14 },

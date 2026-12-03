@@ -15,7 +15,7 @@ export function isMajorAttraction(h: { name?: string; type?: string; description
 const FULL_OR_HALF_DAY = /warner\s*bros|studio tour|wizarding world|legoland|windsor castle|theme park|amusement park|water park|universal studios|magic kingdom|epcot|animal kingdom|hollywood studios|disneyland|disney\s*world|seaworld|busch gardens|islands of adventure|volcano bay|aquatica|safari park|chich[eé]n\s*itz[aá]|tulum archaeological/i;
 const BIG_SIGHT = /tower of london|buckingham palace|kensington palace|palace of whitehall|british museum|natural history museum|science museum|victoria and albert|\bv&a\b|national gallery|tate modern|tate britain|westminster abbey|st paul'?s cathedral|madame tussauds|london eye|the shard|colosseum|eiffel|louvre|notre-?dame|statue of liberty|met(?:ropolitan)? museum|smithsonian|\bcastles?\b|\bpalaces?\b|cathedral|acropolis/i;
 const LIGHT_ACTIVITY = /platform\s*9|double-?decker|hop-?on hop-?off|playground|play park|hyde park|st\.? james'?s? park|green park|regent'?s park|kensington gardens|short (?:rim |easy )?walk|rim trail|easy walk|market|ice cream|picnic|hotel pool|quiet rest|rest in the shade|set up at (?:your )?camp|sunset at|tower bridge|garden walk|nature trail|boardwalk|tide pools?|paved/i;
-const REST_SLOT = /hotel pool|quiet rest|rest in the shade|long lunch|downtime|check in & rest|keep today light|pool time|nap and pool|shady picnic|slow afternoon at the hotel|quiet sit-down/i;
+const REST_SLOT = /hotel pool|quiet rest|indoor rest|rest in the shade|long lunch|downtime|check in & rest|keep today light|pool time|nap and pool|shady picnic|slow afternoon at the hotel|quiet sit-down/i;
 
 export function slotText(text?: string): string {
   return (text || "").replace(/^[\s\W]*(?:then\s+)?/i, "").trim();
@@ -257,7 +257,7 @@ export function overnightDay2Morning(driveMin: number): string {
 /** Arrive/depart days, long drive days, and the morning after an overnight midpoint. */
 export function isTravelOrLeaveDay(d: { label?: string; morning?: string } | string): boolean {
   const text = typeof d === "string" ? d : `${d.label || ""} ${d.morning || ""}`;
-  return /Arrive|Depart|Finish the drive|Drive day|Fly overnight|land the next morning|Get outside in daylight/i.test(text);
+  return /Arrive|Depart|Finish the drive|Drive day|Fly overnight|land the next morning|You land this morning|Get outside in daylight/i.test(text);
 }
 
 /** Eastbound long-haul overnight flight: 6h+ in the air and the destination is 4h or more ahead. */
@@ -271,11 +271,18 @@ export function jetLagNote(placeName: string | undefined, tzDiffHours: number | 
   const abs = Math.abs(tzDiffHours);
   const n = Number.isInteger(abs) ? String(abs) : abs.toFixed(1).replace(/\.0$/, "");
   const name = (placeName || "Your destination").trim() || "Your destination";
-  return `${name} is ${n} hours ${tzDiffHours > 0 ? "ahead" : "behind"} — you'll feel sleepy at odd times for a day or two`;
+  const ahead = tzDiffHours > 0;
+  return `${name} is ${n} hours ${ahead ? "ahead of" : "behind"} home — your body will want to sleep at the wrong times for a day or two. ${ahead ? `Go to bed at ${name} bedtime, even if you're not sleepy,` : `Try to stay up until ${name} bedtime,`} and get outside in daylight in the morning.`;
 }
 
-export const OVERNIGHT_FLY_DAY1 = "Fly overnight — you land the next morning";
-export const OVERNIGHT_FLY_DAY2 = "Get outside in daylight, early bedtime";
+/** Day 1 of an eastbound overnight flight: say plainly when you leave and when you land. */
+export const OVERNIGHT_FLY_DAY1 = "Travel day — fly overnight";
+export const OVERNIGHT_FLY_DAY1_AFTERNOON = "Head to the airport (overnight flights usually leave in the late afternoon or evening)";
+export function overnightFlyEvening(destName?: string): string {
+  const name = (destName || "").split(",")[0].trim();
+  return `Sleep on the plane — you land${name ? ` in ${name}` : ""} tomorrow morning, ${name ? `${name} time` : "local time"}`;
+}
+export const OVERNIGHT_FLY_DAY2 = "You land this morning — get outside in daylight, early bedtime tonight";
 
 
 export const KIDS_POOL_REST = "🏊 Hotel pool or a quiet rest at the hotel";
@@ -421,6 +428,7 @@ function kidPaceNote(d: { morning: string; afternoon: string }): string {
   if (isBigSight(d.morning) && isRestSlot(d.afternoon)) return "with kids — one main attraction per day";
   if (isBigSight(d.morning) && lightAfternoon) return "with kids — one main attraction and a short add-on";
   if (isBigSight(d.morning) && !isBigSight(d.afternoon)) return "with kids — a big sight and something lighter in the afternoon";
+  if (d.morning && isRestSlot(d.afternoon)) return "with kids — one sight in the morning, then rest";
   return "with kids — keep the day light";
 }
 
@@ -734,5 +742,55 @@ export function placeBeachSafetyNote<T extends { morning?: string; afternoon?: s
   for (const d of days) if ((d.notes || "").includes(note)) d.notes = (d.notes || "").split(/\s*·\s*/).filter(n => n && n !== note).join(" · ");
   const first = days.find(d => !isTravel?.(d) && (isBeachSlot(d.morning) || splitAddOns(d.afternoon).some(isBeachSlot)));
   if (first) first.notes = [note, first.notes].filter(Boolean).join(" · ");
+  return days;
+}
+
+
+const OUTDOOR_REST = /shady picnic|sit-down in a nearby park|nearby park\/playground/i;
+export const RAINY_INDOOR_REST = "Indoor rest at the hotel (rain is likely today)";
+const RAIN_DAY = /^(Rain likely|Mixed rain)/i;
+
+/** On a rain-likely day, an outdoor rest (picnic, park) becomes an indoor rest. */
+export function indoorRestOnRainyDays<T extends { afternoon?: string; rainyBackup?: string }>(days: T[]): T[] {
+  for (const d of days) {
+    if (!RAIN_DAY.test(d.rainyBackup || "")) continue;
+    const parts = splitAddOns(d.afternoon);
+    if (!parts.some(p => isRestSlot(p) && OUTDOOR_REST.test(p))) continue;
+    d.afternoon = joinAddOns(parts.map(p => isRestSlot(p) && OUTDOOR_REST.test(p) ? RAINY_INDOOR_REST : p));
+  }
+  return days;
+}
+
+const noteParts = (n?: string) => (n || "").split(/\s*·\s*/).map(x => x.trim()).filter(Boolean);
+const isAddOnNote = (n: string) => /^Short add-on:/i.test(n);
+
+/** A half- or full-day outing (Warner Bros. Studio Tour) keeps its afternoon light: its short add-on moves to a calmer day with a rest afternoon. */
+export function moveAddOnsOffBigDays<T extends { morning?: string; afternoon?: string; notes?: string; rainyBackup?: string; label?: string }>(days: T[], isTravel: (d: T) => boolean = isTravelOrLeaveDay as any): T[] {
+  const mid = days.filter(d => !isTravel(d));
+  for (const d of mid) {
+    if (!isFullOrHalfDayAttraction(d.morning)) continue;
+    const adds = noteParts(d.notes).filter(isAddOnNote);
+    for (const a of adds) {
+      const host = mid.find(x => x !== d && !isFullOrHalfDayAttraction(x.morning) && !noteParts(x.notes).some(isAddOnNote) && isRestSlot(x.afternoon) && !RAIN_DAY.test(x.rainyBackup || ""))
+        || mid.find(x => x !== d && !isFullOrHalfDayAttraction(x.morning) && !noteParts(x.notes).some(isAddOnNote) && isRestSlot(x.afternoon));
+      if (!host) continue;
+      d.notes = noteParts(d.notes).filter(n => n !== a).join(" · ");
+      host.notes = [...noteParts(host.notes), a].join(" · ");
+    }
+  }
+  return days;
+}
+
+/** Recompute the "with kids — …" pace line from the final slots, and show each line only on the first day it applies. */
+export function refreshKidPaceNotes<T extends { morning?: string; afternoon?: string; notes?: string }>(days: T[]): T[] {
+  const seen = new Set<string>();
+  for (const d of days) {
+    if (!/with kids — /.test(d.notes || "")) continue;
+    const base = kidPaceNote({ morning: d.morning || "", afternoon: d.afternoon || "" });
+    const line = noteParts(d.notes).some(isAddOnNote) && /one main attraction per day|one sight in the morning, then rest/.test(base) ? "with kids — one main sight, a short add-on, then rest" : base;
+    if (seen.has(line)) { d.notes = noteParts(d.notes).filter(n => !/^with kids — /.test(n)).join(" · "); continue; }
+    seen.add(line);
+    d.notes = replaceKidNote(d.notes, line);
+  }
   return days;
 }

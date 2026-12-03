@@ -122,13 +122,14 @@ test("v1.17: eastbound overnight flights get a fly-night Day 1, a light Day 2, a
   assert.ok(!isOvernightFlight({ travelMode: "flying", domestic: true, flightHours: 8, tzDiffHours: 6 }));
   assert.ok(!isOvernightFlight({ travelMode: "flying", domestic: false, flightHours: 8, tzDiffHours: 3 }));
   const note = jetLagNote("London", 6);
-  assert.equal(note, "London is 6 hours ahead — you'll feel sleepy at odd times for a day or two");
+  assert.equal(note, "London is 6 hours ahead of home — your body will want to sleep at the wrong times for a day or two. Go to bed at London bedtime, even if you're not sleepy, and get outside in daylight in the morning.");
   const days = itinerary(family as any, mildWx(), [], [], [], {
     domestic: false, travelMode: "flying", flightHours: 8, tzDiffHours: 6, destName: "London", countryCode: "GB",
   });
   assert.match(days[0].label, /Fly/);
   assert.equal(days[0].morning, OVERNIGHT_FLY_DAY1);
-  assert.match(days[0].afternoon, /Sleep on the plane/);
+  assert.match(days[0].afternoon, /Head to the airport/);
+  assert.match(days[0].evening, /you land in London tomorrow morning, London time/);
   assert.match(days[0].notes, /6 hours ahead/);
   assert.ok(!/currency|SIM/i.test(`${days[0].morning} ${days[0].afternoon} ${days[0].evening}`));
   assert.match(days[1].label, /Arrive/);

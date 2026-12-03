@@ -57,7 +57,7 @@ test("v1.16: grouped rows name people when there are 4 or fewer, and mark-all co
   ];
   const grouped = groupSimpleRows(rows as any);
   const g = grouped.groups[0] as SimpleGroup;
-  assert.match(simpleGroupLabel(g), /8 × Tops · Mom, Dad/);
+  assert.match(simpleGroupLabel(g), /Tops — 8 each for Mom, Dad/);
   assert.ok(!simpleGroupLabel(g).includes("2 people"));
   assert.equal(shouldConfirmMarkAll(g), true);
   const one: SimpleGroup = { ...g, rows: [g.rows[0]], total: 1, packed: 0 };
@@ -98,7 +98,7 @@ test("v1.16: Settings laundry uses simple choices and hides advanced controls", 
   assert.match(html, /Advanced \(for grown-ups\)/);
   assert.match(html, /Adds new suggestions and keeps everything you changed/);
   assert.ok(!/Wash every 1-30 days/.test(html));
-  assert.match(html, />Travelers</);
+  assert.match(html, />Travell?ers</);
   assert.match(html, /Packing details/);
   const simple = renderToStaticMarkup(<SimpleLists p={p.packing as PackingList} readOnly={false} onCheck={() => {}} onCheckMany={() => {}} />);
   assert.match(simple, /My stuff · Me/);

@@ -94,10 +94,10 @@ test("v1.13.0: Simple mode collapses identical items for 16 travelers, marks all
   const g = grouped.groups.find(x => /Passport/.test(x.name))!;
   assert.equal(g.rows.length, 16);
   assert.equal(g.packed, 0); assert.equal(g.total, 16);
-  assert.equal(simpleGroupLabel(g), `${g.name} ×16`);
+  assert.equal(simpleGroupLabel(g), `${g.name} — 1 each for 16 people`);
   assert.equal(grouped.shared.filter(r => r.item.item === "House keys").length, 1);
   const html = renderToStaticMarkup(<SimpleLists p={p.packing} readOnly={false} onCheck={() => {}} onCheckMany={() => {}} />);
-  assert.ok(html.includes(`${g.name} ×16`) || html.includes(`${g.name.replace(/&/g, "&amp;")} ×16`));
+  assert.ok(html.includes(`${g.name} — 1 each for 16 people`) || html.includes(`${g.name.replace(/&/g, "&amp;")} — 1 each for 16 people`));
   assert.ok(html.includes("0/16 packed"));
   assert.ok(html.includes("Mark all packed"));
   const printAt = html.indexOf("simple-print");

@@ -168,6 +168,8 @@ export function isPubVenue(e: { name?: string; tag?: string; kind?: string; type
   const desc = typeof e === "string" ? "" : (e.description || "");
   if (/family[- ]friendly|kids? welcome|children welcome/i.test(`${meta} ${desc}`)) return false;
   if (/\b(pub|gastropub|tavern|alehouse|ale house|biergarten)\b/i.test(meta)) return true;
+  // Wikidata often says it only in the blurb: "pub and dining room at 49 Dean Street".
+  if (/^(?:an? |the )?(?:historic |traditional |famous |old )?(pub|gastropub|tavern|alehouse)\b|\b(pub|tavern) (?:in|on|at|and)\b/i.test(desc)) return true;
   return /wetherspoon|\b(pub|tavern|alehouse|ale house)\b|\b(arms|inn)$/i.test(name);
 }
 

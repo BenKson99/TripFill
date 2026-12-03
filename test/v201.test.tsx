@@ -86,11 +86,11 @@ test("v1.20.1: Simple mode hides Shared and Mark all packed, and the header matc
   assert.match(more, /Mark all packed/);
   assert.match(beforeMore, /data-testid="simple-visible-count"/);
   const total = packingProgress(packingItems(p)).total;
-  const showAll = beforeMore.match(/Show everything \((\d+)\)/);
+  const showAll = beforeMore.match(/Show all (\d+) things/);
   if (showAll) {
     assert.match(beforeMore, new RegExp(`0/${SIMPLE_MUST_PACK_LIMIT} packed`));
     assert.equal(showAll[1], String(total));
-    assert.ok(!new RegExp(`${total} packed`).test(beforeMore.replace(/Show everything \(\d+\)/, "")));
+    assert.ok(!new RegExp(`${total} packed`).test(beforeMore.replace(/Show all \d+ things/, "")));
     assert.ok(!new RegExp(`${total} items`).test(beforeMore), "helper should not say the full count while 25 show");
   } else {
     assert.match(beforeMore, new RegExp(`0/${total} packed`));

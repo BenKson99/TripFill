@@ -234,7 +234,7 @@ test("v1.15: typical weather wet-day summary uses the same rainy-day definition 
   assert.equal(wx().stats.rainyDays, 0);
   assert.equal(wetDaysSummary(days).label.toLowerCase().includes("wet") ? 1 : 0, 0);
   const wet = [{ precipProb: 60, precipMm: 4, typical: false, summary: "Rain" }];
-  assert.equal(wetDaysSummary(wet).label, "Wet days ~1");
+  assert.equal(wetDaysSummary(wet).label, "About 1 rainy day");
 });
 
 test("v1.15: itinerary wrapping class is used so long lines are not clipped", () => {

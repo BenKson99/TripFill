@@ -158,7 +158,7 @@ test("v1.18.1: wet-day labels, notes and rain-jacket wear share the 50% threshol
   assert.equal(typicalPrecipSummary(67, "rain"), "Some rain likely");
   assert.match(precipProbLabel(dry, precipKind(dry)), /usually dry/i);
   assert.match(precipProbLabel(wet, precipKind(wet)), /wet in sampled years/i);
-  assert.equal(wetDaysSummary([dry, dry, wet, dry, dry, dry, dry, wet]).label, "Wet days ~2");
+  assert.equal(wetDaysSummary([dry, dry, wet, dry, dry, dry, dry, wet]).label, "About 2 rainy days");
   assert.ok(!/light rain jacket/i.test(whatToWear(dry)));
   assert.match(whatToWear(wet), /light rain jacket/i);
 });

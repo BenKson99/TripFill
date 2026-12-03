@@ -32,7 +32,7 @@ test("Who's traveling editor renders accessible name + exact type choices per ro
   const ro = renderToStaticMarkup(<TravelerFields idPrefix="x" members={rows} disabled onEdit={() => { throw new Error("no"); }} />);
   assert.ok((ro.match(/disabled=""/g) || []).length >= 4, "name, type, and optional age fields are disabled");
   const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
-  assert.ok(app.indexOf("Who’s traveling?") > app.indexOf(">Travelers<input") && app.indexOf("Who’s traveling?") < app.indexOf("<GenerateButton"));
+  assert.ok(app.indexOf("Who’s travelling?") > app.indexOf(">Travelers<input") && app.indexOf("Who’s travelling?") < app.indexOf("<GenerateButton"));
 });
 test("mixed family from the questionnaire: the first generated lists already use names and types (server path)", () => {
   const members = [{ id: "traveler-1", name: "Ben", profile: "man" }, { id: "traveler-2", name: "Ana", profile: "woman" }, { id: "traveler-3", name: "Ivy", profile: "girl", child: true }, { id: "traveler-4", name: "Tom", profile: "boy", child: true }, { id: "traveler-5", name: "Bo", profile: "infant", child: true }];

@@ -153,8 +153,8 @@ export function PackingSettingsPanel({ plan, p, readOnly, change, setMessage, tr
     {readOnly && <p className="muted small">Shared plan: settings are view-only.</p>}
     <fieldset disabled={readOnly} className="packing-edit">
       <div className="settings-block" data-testid="settings-travelers">
-        <h3 id="packing-settings-title">Travelers</h3>
-        <TravelerFields idPrefix="settings-traveler" members={members} disabled={readOnly} onEdit={(id, patch) => { changeSettings({ members: editTraveler(members, members.length, id, patch) }); if (patch.type !== undefined) setMessage("Type saved. Press Refresh to add items for it — your ticks and edits stay."); }} onEditAll={type => { changeSettings({ members: setAllTypes(members, members.length, type) }); setMessage("Type saved. Press Refresh to add items for it — your ticks and edits stay."); }} />
+        <h3 id="packing-settings-title">{T("Travellers")}</h3>
+        <TravelerFields T={T} idPrefix="settings-traveler" members={members} disabled={readOnly} onEdit={(id, patch) => { changeSettings({ members: editTraveler(members, members.length, id, patch) }); if (patch.type !== undefined) setMessage("Type saved. Press Refresh to add items for it — your ticks and edits stay."); }} onEditAll={type => { changeSettings({ members: setAllTypes(members, members.length, type) }); setMessage("Type saved. Press Refresh to add items for it — your ticks and edits stay."); }} />
         <p className="muted small">Girl, Boy and Infant lists show up under Kids in Simple mode.</p>
       </div>
       <div className="settings-block" data-testid="settings-packing">
@@ -280,7 +280,7 @@ export const SimpleLists = memo(function SimpleLists({ p, readOnly, onCheck, onC
             ? <SimpleSharedRow key={e.row.item.id} row={{ ...e.row, item: { ...e.row.item, item: shortItemName(e.row.item.item) } }} readOnly={readOnly} print={false} onCheck={onCheck} T={T} showShared={false} grownUp="hint" />
             : <SimpleGroupRow key={e.group.key} g={e.group} multi={false} title="My stuff" readOnly={readOnly} print={false} onCheck={onCheck} onCheckMany={checkMany} T={T} showPeople={false} showMarkAll={false} grownUp="hint" />)}</ul>
         </div>) : <p className="muted small">No items on this list yet.</p>}
-        {mustEntries.length > SIMPLE_MUST_PACK_LIMIT && <button type="button" className="ghost simple-show-all" data-testid="simple-show-all" onClick={() => setShowAllMust(v => !v)}>{showAllMust ? T("Show fewer") : T(`Show everything (${mustTotal})`)}</button>}
+        {mustEntries.length > SIMPLE_MUST_PACK_LIMIT && <button type="button" className="ghost simple-show-all" data-testid="simple-show-all" onClick={() => setShowAllMust(v => !v)}>{showAllMust ? T("Show fewer") : T(`Show all ${mustTotal} things`)}</button>}
       </section>
       <details className="simple-more" data-testid="simple-more">
         <summary>More options</summary>
@@ -329,7 +329,7 @@ const SimpleGroupRow = memo(function SimpleGroupRow({ g, multi, title, readOnly,
   const ids = g.rows.filter(r => !r.item.skipped).map(r => r.item.id);
   return <li className={`simple-group${allPacked ? " packed" : ""}`} data-group-key={print ? undefined : g.key}>
     {print ? <span aria-hidden>{allPacked ? "[x]" : some ? "[/]" : "[ ]"}</span>
-      : <input type="checkbox" aria-label={`Pack ${label} for everyone`} checked={allPacked} ref={el => { if (el) el.indeterminate = some; }} disabled={readOnly || !g.total} onChange={() => onCheckMany(ids, !allPacked)} />}
+      : <input type="checkbox" aria-label={`Pack ${label}${/ — /.test(label) ? "" : " for everyone"}`} checked={allPacked} ref={el => { if (el) el.indeterminate = some; }} disabled={readOnly || !g.total} onChange={() => onCheckMany(ids, !allPacked)} />}
     <span className="simple-name">{label}</span>
     <small className="simple-progress">{g.packed}/{g.total} packed</small>
     {!print && !readOnly && showMarkAll && g.total > 0 && <button type="button" className="ghost simple-mark-all" onClick={() => { if (!allPacked && shouldConfirmMarkAll(g) && typeof confirm === "function" && !confirm(`Mark packed for ${g.rows.map(r => r.ownerName).join(", ")}?`)) return; onCheckMany(ids, !allPacked); }}>{allPacked ? "Unpack all" : "Mark all packed"}</button>}
