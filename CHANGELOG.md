@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.20.17 — What you like fills the card, every rain chip has a card, short Pearl Harbor note, Diamond Head ticket made clear
+
+From the live 1.20.16 Honolulu persona QA (which passed with one PARTIAL).
+
+- **What you like fills its card:** the two-across Purpose / How busy / How much walking / Dietary grid had a 52rem cap, so a ~90 px empty strip sat on the right. It now spans the whole card. “How you'll get there” stays a stacked full-width row. Phones: one column.
+- **Every rain chip has a card:** rain backups that had no highlight card (Hawaii Children's Discovery Center on Day 2, Royal Hawaiian Center on Day 3 in Honolulu) now get a small card in “Rainy-day ideas (only if it rains)” with a “🌧 Day N if it rains” tag, an indoor tag and the chip's short hint. Rainy-day cards are listed in day order. Rain backups still never appear under “More ideas (not in your days)”.
+- **No double rain line:** a card with a “Day N if it rains” tag no longer also says “Indoor — good if it rains” (Pacific Aviation Museum).
+- **Day notes one per line:** day notes show each note on its own line, starting with a capital letter, instead of one long line joined with “ · ” (saved the same way, so old plans and share links still work).
+- **Short Pearl Harbor note:** “Optional: the USS Missouri and USS Bowfin ships are here too. You can see them today. Or save them for a rainy day — they are the rainy-day ideas on Day 5 and Day 6.” One-ship versions read “… See it today, or save it for rain.”
+- **Diamond Head booking is clear:** “Diamond Head hike / crater (a grown-up books ahead)” now reads “Diamond Head crater hike (the hike needs a ticket for a set time — a grown-up books it ahead)”. The Big Island volcano note still attaches to that day, and older plans with the old name still match.
+- Budget untouched. No cache key changes. Tests: `test/v2017.test.tsx` (v1.20.0/v1.20.1/v1.20.16 Pearl Harbor tests accept the new wording).
+
 ## 1.20.16 — Rainy-day ideas get their own list, the Pearl Harbor note explains the ships, one entertainment item per child
 
 From the live 1.20.15 Honolulu persona QA (which passed with no FAILs).

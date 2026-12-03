@@ -39,3 +39,39 @@ export function rainBackupHighlightDays(
   }
   return out;
 }
+
+/** Strip the "If it rains:" style prefix from a day's rain backup. */
+function bareBackup(text = ""): string {
+  return text.replace(/^If it rains:\s*/i, "").replace(/^Rain likely — try\s*/i, "")
+    .replace(/^Mixed rain and snow — waterproof layers; indoor option:\s*/i, "").trim();
+}
+
+/** v1.20.17: rain backups named on a day that have no highlight card yet (e.g. a curated
+ * "Hawaii Children's Discovery Center (hands-on play for kids — open mornings)").
+ * Each one gets a small card in "Rainy-day ideas" so every rain chip has something to read. */
+export function rainChipsWithoutCards(
+  itinerary: { label?: string; rainyBackup?: string }[] = [],
+  shownNames: string[] = [],
+): { name: string; hint: string; days: string[] }[] {
+  const out: { name: string; hint: string; days: string[] }[] = [];
+  for (let i = 0; i < itinerary.length; i++) {
+    const d = itinerary[i];
+    const bare = bareBackup(d.rainyBackup);
+    if (!bare) continue;
+    const m = bare.match(/^(.*?)\s*\(([^)]*)\)\s*$/);
+    const name = (m ? m[1] : bare).trim(), hint = (m ? m[2] : "").trim();
+    if (name.length < 4) continue;
+    // Already has a card (in your days or rainy-day ideas)?
+    if (shownNames.some(n => rainBackupHighlightDays(n, [d]).length > 0)) continue;
+    const dayN = `Day ${(d.label || "").match(/Day\s+(\d+)/i)?.[1] || i + 1}`;
+    const same = out.find(o => o.name.toLowerCase() === name.toLowerCase());
+    if (same) { if (!same.days.includes(dayN)) same.days.push(dayN); if (!same.hint && hint) same.hint = hint; continue; }
+    out.push({ name, hint, days: [dayN] });
+  }
+  return out;
+}
+
+/** v1.20.17: the rain tag already says "Day N if it rains", so drop the "Indoor — good if it rains" line. */
+export function dropRainReason(reason: string): string {
+  return (reason || "").split(" · ").filter(p => !/^Indoor — good if it rains$/i.test(p.trim())).join(" · ");
+}

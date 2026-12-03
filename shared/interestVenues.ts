@@ -112,7 +112,7 @@ const ENTRIES: Entry[] = [
     { name: "Beginner surf lesson at Waikiki (a grown-up books a family lesson)", kind: "major" },
   ]},
   { interest: /volcano(?:es)?|volcanic|caldera|crater/i, place: /honolulu|oahu|oʻahu|waikiki/i, slots: [
-    { name: "Diamond Head hike / crater (a grown-up books ahead)", kind: "major", note: "Diamond Head is an old volcano crater. The active volcano park (Hawaiʻi Volcanoes) is on the Big Island, a short flight away" },
+    { name: "Diamond Head crater hike (the hike needs a ticket for a set time — a grown-up books it ahead)", kind: "major", note: "Diamond Head is an old volcano crater. The active volcano park (Hawaiʻi Volcanoes) is on the Big Island, a short flight away" },
   ]},
   { interest: /snorkel/i, place: /\bmaui\b/i, slots: [
     { name: "Snorkel at Molokini or Turtle Town (a grown-up books a calm-water boat trip)", kind: "major" },
@@ -713,7 +713,8 @@ export function attachCuratedInterestNotes<T extends { morning?: string; afterno
     d.notes = cur ? `${cur} · ${note}` : note;
   };
   for (const s of slots) {
-    const host = days.find(d => alreadyUsed([d], s.name) || `${d.morning || ""} ${d.afternoon || ""} ${d.evening || ""}`.toLowerCase().includes(s.name.toLowerCase().replace(/\s*\([^)]*\)\s*$/, "").slice(0, 24)));
+    // v1.20.17: "Diamond Head crater hike" and older "Diamond Head hike / crater" plans both match.
+    const host = days.find(d => { const blob = `${d.morning || ""} ${d.afternoon || ""} ${d.evening || ""}`.toLowerCase(); return alreadyUsed([d], s.name) || blob.includes(s.name.toLowerCase().replace(/\s*\([^)]*\)\s*$/, "").slice(0, 24)) || (/^diamond head\b/i.test(s.name) && /diamond head\b/.test(blob)); });
     if (host) appendNote(host, s.note!);
   }
   return days;
@@ -801,9 +802,10 @@ export function explainPearlOptional<T extends { label?: string; notes?: string;
   const mo = dayOf(/uss missouri/i), bo = dayOf(/uss bowfin/i);
   if (!mo && !bo) return days;
   let note: string;
-  if (mo && bo) note = `Optional: the USS Missouri and USS Bowfin are here too. They are also the rainy-day ideas on ${mo} and ${bo}, so see them now or save them for rain`;
-  else if (mo) note = `Optional: also tour the USS Bowfin here. The USS Missouri is the rainy-day idea on ${mo}, so see it now or save it for rain`;
-  else note = `Optional: also tour the USS Missouri here. The USS Bowfin is the rainy-day idea on ${bo}, so see it now or save it for rain`;
+  // v1.20.17: short sentences a kid can read — see them today, or save them for a rainy day.
+  if (mo && bo) note = `Optional: the USS Missouri and USS Bowfin ships are here too. You can see them today. Or save them for a rainy day — they are the rainy-day ideas on ${mo} and ${bo}`;
+  else if (mo) note = `Optional: you can also see the USS Bowfin here today. The USS Missouri is the rainy-day idea on ${mo}. See it today, or save it for rain`;
+  else note = `Optional: you can also see the USS Missouri here today. The USS Bowfin is the rainy-day idea on ${bo}. See it today, or save it for rain`;
   host.notes = (host.notes || "").replace(PEARL_HARBOR_ALSO, note);
   return days;
 }

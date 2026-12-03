@@ -254,7 +254,7 @@ test("v1.20.1: cold-cache Honolulu generate keeps Pearl Harbor, named dinners, a
     const pearlDays = mid.filter((d: any) => /pearl harbor —|uss arizona/i.test(d.morning || ""));
     assert.equal(pearlDays.length, 1, text);
     assert.equal(pearlDays[0].morning, PEARL_HARBOR_MORNING, text);
-    assert.match(pearlDays[0].notes || "", /Optional: (?:also tour the USS Missouri or USS Bowfin|the USS Missouri and USS Bowfin are here too|also tour the USS (?:Missouri|Bowfin) here)/);
+    assert.match(pearlDays[0].notes || "", /Optional: (?:also tour the USS Missouri or USS Bowfin|the USS Missouri and USS Bowfin (?:ships )?are here too|also tour the USS (?:Missouri|Bowfin) here)/);
     assert.ok(!/Missouri or Bowfin/i.test(pearlDays[0].afternoon || ""), pearlDays[0].afternoon);
     assert.ok(!/luau/i.test(pearlDays[0].evening || "") || mid.filter((d: any) => /luau/i.test(d.evening || "")).length <= 1 && mid.some((d: any) => d !== pearlDays[0] && /luau/i.test(d.evening || "")), text);
     const waikikiElsewhere = mid.some((d: any) => d !== pearlDays[0] && /waik[iī]k[iī]/i.test(`${d.morning} ${d.afternoon}`));

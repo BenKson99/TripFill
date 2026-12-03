@@ -551,8 +551,14 @@ textarea.ed.fit-text{min-height:0}
 .hl-hike-tip{display:block;margin:4px 0 2px;font-weight:600;color:var(--ink)}
 /* v1.20.16: the four "What you like" selects sit in a 2-across grid that fills the card,
    instead of one narrow column on the left half with empty space beside it. */
-.like-selects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;max-width:52rem}
+.like-selects{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 16px;max-width:none;width:100%}
 .like-selects>label{max-width:none;min-width:0}
 .like-selects select{width:100%}
 @media (max-width:560px){.like-selects{grid-template-columns:1fr}}
 .hl-day.hl-rain-day{background:var(--sun-soft);color:var(--ink);font-weight:700}
+/* v1.20.17: the What-you-like grid spans the whole card (no empty strip on the right). */
+.form>.form-step[data-testid=step-like]>.like-selects{max-width:none}
+/* v1.20.17: rain chips without a highlight card get a plain card in Rainy-day ideas. */
+.hl-plain-name{font-weight:600;font-family:var(--font-display);font-size:1.05rem;margin-right:6px}
+[data-testid=hl-rain-extra] .hl-source{display:block}
+.hl-rain-hint{margin:6px 0 4px;color:var(--ink)}

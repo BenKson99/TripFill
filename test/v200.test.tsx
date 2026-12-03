@@ -187,7 +187,7 @@ test("v1.20.0: cold-cache Honolulu generate keeps one Pearl Harbor day, no coffe
     const pearlDays = mid.filter((d: any) => /pearl harbor —|uss arizona|uss missouri|uss bowfin/i.test(`${d.morning} ${d.afternoon} ${d.notes || ""}`));
     assert.equal(pearlDays.length, 1, text);
     assert.equal(pearlDays[0].morning, PEARL_HARBOR_MORNING, text);
-    assert.match(pearlDays[0].notes || "", /Optional: (?:also tour the USS Missouri or USS Bowfin|the USS Missouri and USS Bowfin are here too|also tour the USS (?:Missouri|Bowfin) here)/);
+    assert.match(pearlDays[0].notes || "", /Optional: (?:also tour the USS Missouri or USS Bowfin|the USS Missouri and USS Bowfin (?:ships )?are here too|also tour the USS (?:Missouri|Bowfin) here)/);
     assert.ok(!/Missouri or Bowfin/i.test(pearlDays[0].afternoon || ""), pearlDays[0].afternoon);
   }
   const evenings = mid.map((d: any) => d.evening || "").join(" | ");

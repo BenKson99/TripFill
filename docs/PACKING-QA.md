@@ -322,3 +322,11 @@ Confirm `/healthz` says **1.20.16**. Generate Honolulu with the `test/liveInputs
 4. A kids' choice dinner reads “Kids' choice dinner — pick noodles, tacos or pizza, and a grown-up finds a spot nearby”. The full easy-pace note shows on one day only.
 5. Edit: the four What you like dropdowns sit two across.
 
+## What you like width, rain chip cards, Pearl Harbor note, Diamond Head ticket (1.20.17)
+
+- Edit → What you like: the four dropdowns sit two across and the right column ends at the card's inner edge (no empty strip). How you'll get there stays a full-width stacked row with no tall gap.
+- Honolulu: every opened rain chip (Days 2–7) has a matching card under “Rainy-day ideas (only if it rains)”, in day order, each with “🌧 Day N if it rains”. None of them appear under “More ideas (not in your days)”.
+- Pacific Aviation Museum card: rain tag, no “Indoor — good if it rains” line.
+- Day 2 notes: one note per line; the Pearl Harbor note is short sentences (see them today, or save them for a rainy day — Day 5 and Day 6).
+- Day 5: “Diamond Head crater hike (the hike needs a ticket for a set time — a grown-up books it ahead)” with the Big Island volcano note.
+- Packing totals unchanged from 1.20.16 (full list vs Simple mode explained).

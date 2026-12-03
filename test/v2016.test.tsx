@@ -32,10 +32,10 @@ test("v1.20.16: the Pearl Harbor optional note says the ships are also rainy-day
   const out = explainPearlOptional(days.map(d => ({ ...d })));
   const n = out[1].notes || "";
   assert.doesNotMatch(n, /also tour the USS Missouri or USS Bowfin/);
-  assert.match(n, /^Optional: the USS Missouri and USS Bowfin are here too\. They are also the rainy-day ideas on Day 5 and Day 6/);
+  assert.match(n, /^Optional: the USS Missouri and USS Bowfin ships are here too\. You can see them today\. Or save them for a rainy day — they are the rainy-day ideas on Day 5 and Day 6/);
   assert.doesNotMatch(n.split(" · ")[0], /·/);
   const one = explainPearlOptional(days.map(d => ({ ...d, rainyBackup: /Bowfin/.test(d.rainyBackup || "") ? "If it rains: Bishop Museum" : d.rainyBackup })));
-  assert.match(one[1].notes || "", /also tour the USS Bowfin here\. The USS Missouri is the rainy-day idea on Day 5/);
+  assert.match(one[1].notes || "", /also see the USS Bowfin here today\. The USS Missouri is the rainy-day idea on Day 5\. See it today, or save it for rain/);
   const none = explainPearlOptional([{ ...days[1] }]);
   assert.match(none[0].notes || "", /Optional: also tour the USS Missouri or USS Bowfin/);
 });
