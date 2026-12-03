@@ -239,6 +239,15 @@ Confirm `/healthz` says **1.20.8**. Generate Honolulu with the `test/liveInputs.
 - Local highlights: Aliiolani Hale says the gold King Kamehameha statue is out front; Hawaii State Art Museum says free art by Hawaii artists; ʻIolani Palace and Honolulu Museum of Art say why they're fun. First Hawaiian Center (office tower) is hidden on kid trips.
 - Plan summary reads “Some busy days, some easy days · Some walking” (no “Mix pace”); the form asks “How busy should days be?”.
 
+## One picnic a day, surf icon, Waikiki spelling, kid highlight cards (1.20.10)
+
+Confirm `/healthz` says **1.20.10**. Generate Honolulu with the `test/liveInputs.ts` family (Seattle → Honolulu, Jul 1–8 2027, 5 travelers, volcano, turtles, surfing lessons, luau, beach).
+
+- No day has both a picnic afternoon and a picnic dinner.
+- The Kailua Beach morning shows 🏖, not 🏄; the surf lesson day says “Beginner surf lesson at Waikiki”. Find-in-page “Waikīkī” only matches inside Wikipedia/Wikivoyage blurbs.
+- Highlights: Diamond Head reads “An old volcano crater next to Waikiki…” (no “tuff cone”); Hawaii State Art Museum and Pacific Aviation Museum show no “building in …” / “aviation museum in …” line, but keep their why-it's-fun hint.
+- Packing unchanged from 1.20.9.
+
 ## Busy-day pace line, real highlight hints and unique rain backups (1.20.9)
 
 Confirm `/healthz` says **1.20.9**. Generate Honolulu with the `test/liveInputs.ts` family (Seattle → Honolulu, Jul 1–8 2027, 5 travelers, volcano, turtles, surfing lessons, luau, beach).

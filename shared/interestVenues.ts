@@ -109,7 +109,7 @@ const ENTRIES: Entry[] = [
     { name: "Laniakea Beach on the North Shore — view sea turtles from a respectful distance (10 ft)", kind: "major" },
   ]},
   { interest: /surf(?:ing)? lessons?|learn to surf|beginner surf/i, place: /honolulu|waikiki|oahu|oʻahu|hawaii|hawai[iʻ]i/i, slots: [
-    { name: "Beginner surf lesson at Waikīkī (book a family lesson)", kind: "major" },
+    { name: "Beginner surf lesson at Waikiki (book a family lesson)", kind: "major" },
   ]},
   { interest: /volcano(?:es)?|volcanic|caldera|crater/i, place: /honolulu|oahu|oʻahu|waikiki/i, slots: [
     { name: "Diamond Head hike / crater (book ahead)", kind: "major", note: "Diamond Head is an old volcano crater. The active volcano park (Hawaiʻi Volcanoes) is on the Big Island, a short flight away" },
@@ -187,7 +187,7 @@ export function curatedIndoorBackups(dest?: DestRef | string): { name: string; t
       m("Bishop Museum", "Hawaiian history museum with a walk-through volcano, a lava show and a planetarium."),
       m("Waikiki Aquarium", "Small aquarium by the beach with reef fish, jellies and sharks.", "aquarium"),
       m("Hawaii Children's Discovery Center", "Hawaii's children's museum in Kakaʻako with hands-on play galleries (open mornings; closed Mondays)."),
-      m("Royal Hawaiian Center", "Covered shopping mall in Waikīkī with free hula, ukulele and lei lessons on set days.", "mall"),
+      m("Royal Hawaiian Center", "Covered shopping mall in Waikiki with free hula, ukulele and lei lessons on set days.", "mall"),
     ];
   }
   return [];
@@ -834,7 +834,7 @@ export function unplacedInterestNotes(interests: string, days: { morning?: strin
     const tryThis = hint?.name
       || (/luau/i.test(phrase) ? "a Family luau (book ahead)" : "")
       || (/turtle/i.test(phrase) ? "Laniakea Beach on the North Shore" : "")
-      || (/surf/i.test(phrase) ? "a beginner surf lesson at Waikīkī" : "")
+      || (/surf/i.test(phrase) ? "a beginner surf lesson at Waikiki" : "")
       || (/volcano/i.test(phrase) ? "Diamond Head on Oʻahu, or Hawaiʻi Volcanoes National Park on the Big Island" : "");
     out.push(tryThis ? `We couldn't fit: ${phrase} — try ${tryThis}` : `We couldn't fit: ${phrase}`);
   }

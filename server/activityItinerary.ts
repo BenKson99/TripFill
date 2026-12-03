@@ -13,6 +13,7 @@ import { presetItinerary, type Preset } from "./presets.js";
 import { farDayTrip, paceItineraryForKids, applyKidPaceNotes, indoorRestOnRainyDays, moveAddOnsOffBigDays, refreshKidPaceNotes, fillPreferredParks, ensureParkDayRest, capItineraryNotes, capItinerarySlots, ensureYoungChildRest, unglueRestAddOns, polishBeachDays, placeLuauOnLightDay, luauIsDinner, varyRestAfternoons, dedupeShortAddOns, placeBeachSafetyNote, isTravelOrLeaveDay, tripHasKids, hasChildUnder, softenHikesForKidsAndHeat, EASY_RIM_WALK, EASY_RIM_AFTERNOON, splitAddOns, joinAddOns, stripOrphanHikeContinues, dedupeRestAfternoon } from "../shared/family.js";
 import { isDestinationItself, isLodgingOrStay, isVagueSight, isNearBase, curatedParkSights, visitorCenterName, isHikeInOrInnerCanyon, isOffParkBase } from "../shared/nationalParks.js";
 import { applyInterestVenues, applyInterestAddOns, fillNamedAfternoons, replaceVagueNearbySlots, reassignUsedRainBackups, assignUniqueRainBackups, isIndoorishBackup, curatedInterestVenues, curatedIndoorBackups, applyKidPlaceHints, attachCuratedInterestNotes, clusterPearlHarbor, avoidHeavyEveningOnPearlHarbor, preferKidMuseums } from "../shared/interestVenues.js";
+import { polishDayWording } from "../shared/dayPolish.js";
 import { filterHighlightList, isJunkSight, isUnsolicitedReligiousAttraction, namedIceCream } from "../shared/junkVenues.js";
 import { BEACH_SAFETY_NOTE, NAP_BREAK_NOTE, SENIOR_PACE_NOTE, hasInfantTraveler, hasSeniorTraveler, isOceanBeachDestination, preferredFamilyBeaches } from "../shared/travelAdvice.js";
 
@@ -436,6 +437,7 @@ export function runActivitySchedule(days: ItinDay[], inp: TripInput, w: WeatherR
     moveAddOnsOffBigDays(days, isTravelOrLeaveDay);
     refreshKidPaceNotes(days.filter(d => !isTravelOrLeaveDay(d)));
   }
+  polishDayWording(days);
   capItineraryNotes(days, 3);
 }
 

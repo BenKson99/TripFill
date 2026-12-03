@@ -1,0 +1,59 @@
+/** Last-pass day wording fixes from live family QA (v1.20.10). Pure text; no network. */
+import { FAMILY_GENERIC_DINNERS } from "./familyEats.js";
+
+type Day = { morning?: string; afternoon?: string; evening?: string; rainyBackup?: string; notes?: string };
+const SLOTS = ["morning", "afternoon", "evening", "rainyBackup", "notes"] as const;
+
+/** One spelling for Waikiki in TripFill's own text, so a kid doesn't see "Waikīkī" and "Waikiki" on the same plan. */
+export function oneWaikikiSpelling(s: string): string {
+  return s.replace(/Waik[iī]k[iī]/g, "Waikiki");
+}
+
+const PICNIC = /\bpicnic\b/i;
+
+/** A day never plans two picnics: a picnic afternoon keeps its picnic, the dinner becomes another unused generic line. */
+export function noDoublePicnic<T extends Day>(days: T[]): T[] {
+  const usedText = () => days.map(d => (d.evening || "").toLowerCase()).join(" | ");
+  for (const d of days) {
+    if (!PICNIC.test(d.afternoon || "") || !PICNIC.test(d.evening || "")) continue;
+    const isGeneric = FAMILY_GENERIC_DINNERS.some(g => (d.evening || "").includes(g));
+    if (!isGeneric) { d.afternoon = d.afternoon!.replace(/Shady picnic in a park/i, "Quiet rest at your stay"); continue; }
+    const used = usedText();
+    const next = FAMILY_GENERIC_DINNERS.find(g => !PICNIC.test(g) && !used.includes(g.toLowerCase())) || "Easy dinner at your hotel or rental";
+    d.evening = (d.evening || "").replace(/Takeaway dinner and a picnic back at your stay/i, next);
+    if (PICNIC.test(d.evening)) d.evening = next;
+  }
+  return days;
+}
+
+/** The surfer icon belongs on the surf lesson. When a lesson is on the plan, a plain beach morning gets the beach icon. */
+export function surfIconOnlyOnLesson<T extends Day>(days: T[]): T[] {
+  const hasLesson = days.some(d => /surf lesson|learn to surf/i.test(`${d.morning || ""} ${d.afternoon || ""}`));
+  if (!hasLesson) return days;
+  for (const d of days) {
+    for (const slot of ["morning", "afternoon"] as const) {
+      const v = d[slot] || "";
+      if (v.includes("🏄") && !/surf/i.test(v.replace("🏄", ""))) d[slot] = v.replace(/🏄\uFE0F?/g, "🏖");
+    }
+  }
+  return days;
+}
+
+/** A named beach slot shows the beach icon, not the family-activity icon ("👨‍👩‍👧 Ala Moana Beach"). */
+export function beachIconOnBeaches<T extends Day>(days: T[]): T[] {
+  for (const d of days) {
+    for (const slot of ["morning", "afternoon"] as const) {
+      const v = d[slot] || "";
+      if (/^👨‍👩‍👧(?:‍👦)?\s+[^;·]*\b(?:beach|bay|playa)\b/i.test(v)) d[slot] = v.replace(/^👨‍👩‍👧(?:‍👦)?/, "🏖");
+    }
+  }
+  return days;
+}
+
+export function polishDayWording<T extends Day>(days: T[]): T[] {
+  for (const d of days) for (const s of SLOTS) if (d[s]) (d as any)[s] = oneWaikikiSpelling(d[s]!);
+  surfIconOnlyOnLesson(days);
+  beachIconOnBeaches(days);
+  noDoublePicnic(days);
+  return days;
+}

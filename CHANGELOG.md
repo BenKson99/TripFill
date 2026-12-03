@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.20.10 — One picnic a day, surfer icon on the surf lesson, one Waikiki spelling, kid-sized highlight cards
+
+From the live 1.20.9 Honolulu persona QA (which otherwise passed every check).
+
+- **No double picnic:** a day with a “Shady picnic in a park” afternoon no longer also gets “Takeaway dinner and a picnic back at your stay”. The dinner becomes another unused generic dinner (e.g. “Dinner at the local market or food hall”). If the evening is a named place with “picnic” in it, the afternoon becomes a quiet rest instead.
+- **Surfer icon only on surfing:** when the plan has a surf lesson, a plain beach morning reads “🏖 Kailua Beach” instead of “🏄 Kailua Beach”. Trips with a surf interest but no lesson keep the surfer icon on their surf beach.
+- **One Waikiki spelling:** TripFill's own text now always says “Waikiki” (surf lesson, Royal Hawaiian Center hint, “We couldn't fit” tips, and any day line), matching Waikiki Beach and Waikiki Aquarium. Wikipedia/Wikivoyage blurbs are left as written.
+- **Beach icon on beaches:** a named beach slot that had the family icon (“👨‍👩‍👧 Ala Moana Beach”) now shows 🏖.
+- **Kid-sized highlight cards:** on trips with kids, Diamond Head, USS Arizona Memorial, USS Bowfin, USS Missouri, Pacific Aviation Museum, Ford Island, ʻIolani Palace, Aliiolani Hale, Washington Place, Punchbowl Crater, the National Memorial Cemetery, Honolulu Museum of Art and Hanauma Bay show short kid text instead of the encyclopedia blurb (“An old volcano crater next to Waikiki. A trail with stairs and a tunnel climbs to the top…”). Bare type tags like “building in Honolulu, Hawaii, United States” are hidden; the card keeps its why-it's-fun line (Hawaii State Art Museum: “Free art made by Hawaii artists”; Pacific Aviation Museum: “Real planes up close”). On kids' trips an unscheduled card with no description and no hint is hidden. A description the family typed always wins. Grown-up trips keep the encyclopedia text.
+- Budget untouched. Cache keys unchanged (`places|v25`, `eats|v12`): all changes are plan-time or display-time.
+- Tests: `test/v2010.test.ts`.
+
 ## 1.20.9 — Busy days say so, real highlight hints, no repeat rain backups
 
 From the live 1.20.8 Honolulu persona QA (which otherwise passed).

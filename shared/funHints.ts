@@ -11,6 +11,7 @@ const NAME_HINTS: { re: RegExp; hint: string }[] = [
   { re: /washington place/i, hint: "home of Hawaii's last queen" },
   { re: /punchbowl crater/i, hint: "an old volcano crater with big city views" },
   { re: /^diamond head$/i, hint: "hike up an old volcano crater for big views" },
+  { re: /pacific aviation museum/i, hint: "real planes up close" },
   { re: /^ford island$/i, hint: "the island in Pearl Harbor with the battleship and plane museum" },
 ];
 
@@ -19,6 +20,7 @@ const TYPE_HINTS: { re: RegExp; hint: string }[] = [
   { re: /\bpalace\b/i, hint: "see how kings and queens lived" },
   { re: /volcan|tuff cone|\bcrater\b/i, hint: "a volcano you can see up close" },
   { re: /\bart museum\b/i, hint: "paintings and art to look at" },
+  { re: /\b(?:aviation|aircraft|air and space) museum\b/i, hint: "real planes up close" },
 ];
 
 /** Hint from the place's own name (curated, true facts). */
@@ -87,11 +89,50 @@ export function curatedVenueDescription(name?: string): string {
   return hit ? hit[0].toUpperCase() + hit.slice(1) + "." : "";
 }
 
-/** A highlight's description worth showing: placeholder lines and bare "beach (Wikidata)" tags become a real hint or nothing. */
-export function usefulHighlightDescription(h: { name?: string; description?: string }): string {
+// Kid-sized card text for places whose encyclopedia blurb is too grown-up ("volcanic tuff cone", "Balao-class").
+// No UK/US-variant words, so no T() needed.
+const KID_BLURBS: { re: RegExp; text: string }[] = [
+  { re: /^diamond head$/i, text: "An old volcano crater next to Waikiki. A trail with stairs and a tunnel climbs to the top, where you can see the beach and the whole city." },
+  { re: /^uss bowfin\b/i, text: "A real World War II submarine. You can walk inside and see the tiny beds where the sailors slept." },
+  { re: /^uss missouri\b/i, text: "A giant battleship parked in Pearl Harbor. Walk on the deck and see the huge guns up close." },
+  { re: /^pacific aviation museum/i, text: "Real World War II planes inside old hangars on Ford Island, next to the battleship." },
+  { re: /^uss arizona memorial$/i, text: "A white memorial over a battleship that sank in 1941. A Navy boat takes you out to it — the tickets are free, but book ahead." },
+  { re: /^[ʻ'‘]?iolani palace$/i, text: "The only royal palace in the United States, where Hawaii's last king and queen lived. Walk through the throne room and royal bedrooms." },
+  { re: /^ali[ʻ'‘]?i[ʻ'‘]?[oō]lani hale$/i, text: "An old government building downtown. The gold King Kamehameha statue out front is a great photo spot." },
+  { re: /^washington place$/i, text: "The home of Hawaii's last queen, now a museum house." },
+  { re: /^punchbowl crater$/i, text: "An old volcano crater above the city with big views. It's a quiet military cemetery, so speak softly." },
+  { re: /^national memorial cemetery of the pacific$/i, text: "A quiet military cemetery inside Punchbowl Crater, with views over the city. Speak softly here." },
+  { re: /^ford island$/i, text: "A small island in the middle of Pearl Harbor. A shuttle bus takes you there to see the USS Missouri and the plane museum." },
+  { re: /^honolulu museum of art$/i, text: "Art from all over the world, with quiet open-air courtyards to rest in." },
+  { re: /^hanauma bay\b/i, text: "A calm bay inside an old volcano crater, full of fish. Great for a first snorkel — book a time slot ahead." },
+];
+
+/** A bare encyclopedia type tag like "building in Honolulu, Hawaii, United States" — says nothing a kid can use. */
+export function isThinDescription(d?: string): boolean {
+  const t = (d || "").trim();
+  if (!t) return true;
+  if (/^beach \(wikidata\)$/i.test(t)) return true;
+  // Wikidata shape: lowercase type, then "in Place, Region, Country", no sentence.
+  return t.length < 90 && t.split(/\s+/).length <= 10 && /^[a-z][a-z \-']*\bin [A-Z][\p{L} ,'ʻ.-]*$/u.test(t);
+}
+
+/** A highlight's description worth showing: placeholder lines and bare type tags become a real hint or nothing. With kids, grown-up blurbs for known places become kid-sized text. */
+export function usefulHighlightDescription(h: { name?: string; description?: string; descEdited?: boolean }, opts: { kids?: boolean } = {}): string {
+  if (h.descEdited) return h.description || "";
+  const n = (h.name || "").replace(/\s*\([^)]*\)\s*$/, "").trim();
+  if (opts.kids) {
+    const kid = KID_BLURBS.find(b => b.re.test(n))?.text;
+    if (kid) return kid;
+  }
   const d = (h.description || "").trim();
-  if (!d || d === GENERIC_VENUE_DESCRIPTION || /^beach \(wikidata\)$/i.test(d)) return curatedVenueDescription(h.name);
+  if (!d || d === GENERIC_VENUE_DESCRIPTION || isThinDescription(d)) return curatedVenueDescription(h.name);
   return d;
+}
+
+/** With kids: an unscheduled card with no description and no why-it's-fun hint has nothing to say, so it's hidden. */
+export function isEmptyCardForKids(h: { name?: string; type?: string; description?: string }, scheduled = false): boolean {
+  if (scheduled) return false;
+  return !usefulHighlightDescription(h, { kids: true }) && !funHighlightHint(h);
 }
 
 const normName = (n?: string) => (n || "").toLowerCase().replace(/[ʻ'‘’]/g, "").replace(/\s+/g, " ").trim();
