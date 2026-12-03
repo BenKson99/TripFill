@@ -1,6 +1,6 @@
 {
   "name": "tripfill",
-  "version": "1.20.2",
+  "version": "1.20.3",
   "private": true,
   "type": "module",
   "engines": {
@@ -37,6 +37,7 @@
     "vite": "^6.0.3"
   },
   "devDependencies": {
-    "concurrently": "^9.1.0"
+    "concurrently": "^9.1.0",
+    "playwright-core": "^1.65.2"
   }
 }

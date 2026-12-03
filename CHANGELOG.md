@@ -1,5 +1,19 @@
 # Changelog
 
+## 1.20.3 — Who's traveling is fillable, and date typing stays calm
+
+- **Who's traveling:** the Who step spans two form columns (the whole width at 760 px and below). Each traveler is one card: the name on its own row, then type and age side by side. Cards wrap with `auto-fit` (min 240 px) instead of a fixed 2-up grid inside a quarter-width column.
+  - Before: name boxes about 36 px wide, overlapping labels, unlabeled tiny dropdowns.
+  - Now, with 5 travelers, name / type / age widths are 401 / 315 / 76 px at 1280 px, 288 / 202 / 76 px at 760 px, and stacked at 390 px.
+  - The Settings traveler editor shares the fix. “Set everyone to” no longer forces a 14 rem dropdown.
+  - Form steps size to their own content instead of stretching to the tallest step in the row.
+- **Dates:**
+  - “The end date is before the start date” waits until both dates are complete (a real yyyy-mm-dd with a 4-digit year) and End has lost focus. Half-typed years like `0002-…` no longer flash it.
+  - Start and End take `min`/`max` (1900–2999), so typing can't grow the year past 4 digits (`07/10/202707`).
+  - Generate still refuses a reversed range, and the past-date and over-30-days hints are unchanged except that they also wait for complete dates.
+- **Tests:** a browser layout test (Vite plus system Chrome, skipped without Chrome) checks 5 travelers at 1280 and 760 px: name inputs at least 120 px, no label/field overlap or overflow, no card overlap. It failed on 1.20.2 (36 px). Date tests cover mid-edit values, focus, and typing. `playwright-core` is now a dev dependency.
+- No new wording. Budget is unchanged. Cache keys are unchanged (`places|v25`, `eats|v12`).
+
 ## 1.20.2 — No repeated dinners, one beach a day, kid museums, plain Simple-mode words
 
 - **Dinners:** a named dinner is never repeated (brand dedupe, so Zippy's branches count as one). When nearby places run out, the list widens to the farther ones first, then uses varied generic lines, each used once. The “Casual family dinner…” line still shows at most once. With kids, pubs (Wetherspoon, “… Arms”, “… Inn”, pub-tagged) are skipped unless described as family-friendly.

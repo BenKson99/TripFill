@@ -326,7 +326,8 @@ export default function App() {
 
   const roBodies = readOnly ? Object.fromEntries(Object.entries(bodies).map(([k, v]) => [k, k === "packing" ? v : <fieldset key={k} className="ro" disabled>{v}</fieldset>])) : bodies;
   const tabBodies = (t: TabId) => Object.fromEntries((TABS.find(x => x.id === t)!.secs as readonly string[]).filter(k => roBodies[k]).map(k => [k, roBodies[k]]));
-  const dates = dateWarnings(form.start, form.end, plus(0));
+  const [endEditing, setEndEditing] = useState(false);
+  const dates = dateWarnings(form.start, form.end, plus(0), { endEditing });
   return (
     <div className={"wrap" + (plan ? " compact" : "")}>
       <div className="topbar noprint"><div className="brand"><span className="logo"><Plane size={18} /></span>TripFill</div><SettingsMenu open={settingsOpen} setOpen={setSettingsOpen} unit={unit} setUnit={setUnit} distanceUnit={distanceUnit} setDistanceUnit={chooseDistance} slotRef={setSettingsSlot}>
@@ -348,7 +349,7 @@ export default function App() {
       {seenTabs.plan && (<>
       {!online && <div className="card warn noprint" data-testid="offline">📴 You're offline — showing your last saved plan. Editing works and is saved in this browser; generating a new plan, the map tiles and live rates need a connection.</div>}
       {!readOnly && plan && !editTrip && <div className="card trip-edit-bar noprint" data-testid="trip-edit-bar">{tripEditBar(plan)} — <button type="button" className="linkish" data-testid="edit-trip" onClick={() => setEditTrip(true)}>Edit</button></div>}
-      {!readOnly && (editTrip || !plan) && <form className="card form noprint" onSubmit={e => { e.preventDefault(); if (dates.order) return; if (dates.past && !window.confirm("That day is in the past. Plan it anyway? Weather will be typical for the season, not a forecast.")) return; generate(); }}>
+      {!readOnly && (editTrip || !plan) && <form className="card form noprint" onSubmit={e => { e.preventDefault(); if (dates.order || dateWarnings(form.start, form.end, plus(0)).order) { setEndEditing(false); return; } if (dates.past && !window.confirm("That day is in the past. Plan it anyway? Weather will be typical for the season, not a forecast.")) return; generate(); }}>
         <fieldset className="form-step" data-testid="step-where"><legend>1 Where</legend>
           <p className="step-help muted small">Type the city you're visiting, and home if you know it.</p>
           <label className="wide">Destination<input required placeholder="e.g. Lisbon" value={form.destination} onChange={e => setForm({ ...form, destination: e.target.value })} /></label>
@@ -356,8 +357,8 @@ export default function App() {
         </fieldset>
         <fieldset className="form-step" data-testid="step-when"><legend>2 When</legend>
           <p className="step-help muted small">Pick the first and last day of the trip.</p>
-          <label>Start<input type="date" required value={form.start} onChange={e => setForm({ ...form, start: e.target.value })} />{dates.past && <small className="warn" data-testid="past-warning" role="alert">{dates.past}</small>}</label>
-          <label>End<input type="date" required value={form.end} onChange={e => setForm({ ...form, end: e.target.value })} />{dates.order && <small className="warn" data-testid="end-before-start" role="alert">{dates.order}</small>}</label>
+          <label>Start<input type="date" required min="1900-01-01" max="2999-12-31" value={form.start} onChange={e => setForm({ ...form, start: e.target.value })} />{dates.past && <small className="warn" data-testid="past-warning" role="alert">{dates.past}</small>}</label>
+          <label>End<input type="date" required min="1900-01-01" max="2999-12-31" data-testid="end-date" value={form.end} onFocus={() => setEndEditing(true)} onBlur={() => setEndEditing(false)} onChange={e => setForm({ ...form, end: e.target.value })} />{dates.order && <small className="warn" data-testid="end-before-start" role="alert">{dates.order}</small>}</label>
           {dates.long && <p className="warn small wide" data-testid="trip-too-long" role="alert">{dates.long}</p>}
           {(form.legs || []).length > 0 && <div className="wide legs" data-testid="legs">
             <small className="muted">Leg 1: <b>{form.destination || "first city"}</b> from {form.start}. Each next city starts on its travel day; the trip ends {form.end}.</small>
@@ -369,7 +370,7 @@ export default function App() {
           </div>}
           <button type="button" className="ghost wide addleg" data-testid="add-leg" onClick={() => { const prev = (form.legs || []).at(-1)?.start || form.start; const a = new Date(prev + "T12:00").getTime(), b = new Date(form.end + "T12:00").getTime(); const mid = new Date(a + Math.max(86400000, Math.round((b - a) / 2 / 86400000) * 86400000)).toISOString().slice(0, 10); setForm({ ...form, legs: [...(form.legs || []), { destination: "", start: mid > form.end ? form.end : mid }] }); }}>+ Add another city</button>
         </fieldset>
-        <fieldset className="form-step" data-testid="step-who"><legend>3 Who</legend>
+        <fieldset className="form-step who-step" data-testid="step-who"><legend>3 Who</legend>
           <p className="step-help muted small">How many people are coming? You can add names and ages if you like.</p>
           <label>Travelers<input type="number" min={1} max={20} value={form.travelers} onChange={e => setForm({ ...form, travelers: e.target.value })} /></label>
           <fieldset className="wide travelers-q" data-testid="who-traveling"><legend>Who’s traveling?</legend>

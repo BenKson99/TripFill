@@ -208,3 +208,7 @@ Confirm `/healthz` says **1.20.1**. While Generate runs, the weather / fun place
 ## No repeats, one beach a day, kid museums (1.20.2)
 
 Confirm `/healthz` says **1.20.2**. Honolulu: no named dinner twice, at most one beach per day, rest afternoons that vary, the lifeguard line on the first beach day only, and no “(indoor exhibits)”. London: the double-decker bus once, rain backups that are kid places (Natural History, Science, SEA LIFE, Transport Museum, Young V&A) before adult galleries, and no Wetherspoon. Simple mode reads “The most important things are at the top” and “Show fewer”. Performance: `npm run build`, then `node scripts/profile-generate.mjs` (4x throttle, cold cache). Check that the first label paints within 100 ms, each step shows for at least 600 ms, and there are no long tasks over 200 ms while steps show. Budget is unchanged.
+
+## Who's traveling and dates (1.20.3)
+
+Confirm `/healthz` says **1.20.3**. At a 1280 px desktop and at 760 px, set Travelers to 5. Each traveler should be one card, with a readable name box (well over 120 px), the type dropdown showing “Not set (general)” in full, and Age beside it. No labels should overlap. Type an End date earlier than Start with the keyboard: there's no warning while you type, and it appears after you leave the field. Typing extra year digits must not produce a 6-digit year. Calendar picking still works. Budget is unchanged.

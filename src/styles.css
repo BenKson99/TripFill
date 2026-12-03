@@ -498,3 +498,12 @@ button.generate-btn{font-size:1.15rem;font-weight:800;min-height:48px;padding:.7
 .simple-more{margin:12px 0 18px;border:1px solid var(--line);border-radius:14px;padding:8px 14px 12px;background:var(--surface)}
 .simple-more>summary{cursor:pointer;font-weight:800;padding:6px 0}
 .packing-simple .my-stuff input[type=checkbox]{width:44px;height:44px;min-width:44px;min-height:44px}
+/* v1.20.3: Who's traveling is fillable for 5 people. The Who step spans 2 form columns; each traveler is one
+   card (name on its own row, then type and age), and cards wrap with auto-fit instead of a fixed 2-up grid. */
+.form>.form-step.who-step{grid-column:span 2;min-width:0}
+.form>.form-step{min-width:0;align-self:start}
+.traveler-fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));align-items:start}
+.traveler-fields .packing-member{grid-template-columns:minmax(0,1fr) 76px;gap:8px 10px;padding:10px 12px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.traveler-fields .packing-member>label:first-child{grid-column:1/-1}
+.traveler-fields .packing-member label{line-height:1.25;overflow-wrap:anywhere}
+.traveler-fields .set-everyone select{min-width:0;width:100%;max-width:16rem;flex:1 1 12rem}
