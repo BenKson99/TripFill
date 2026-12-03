@@ -18,7 +18,7 @@ import { InstallButton, useOnline } from "./Pwa";
 import { downloadIcs } from "./ics";
 import { DAY_COLORS, MapView, pinsFor } from "./MapView";
 import { exportPlan, parsePlan, readSaved, savePlan, normalizePreferences, MAX_PLAN_BYTES, safeUrl, weatherLabel } from "../shared/portable";
-import { formatDayWeather, renderTempTokens, precipKind, backupSlotLabel, wetDaysSummary, daysWord, dayHeadingWeather, passingShowersLine, rainSwitchHint, kidWeatherNote } from "../shared/precip";
+import { formatDayWeather, renderTempTokens, precipKind, backupSlotLabel, wetDaysSummary, daysWord, dayHeadingWeather, passingShowersLine, rainSwitchHint, kidWeatherNote, tuckRainBackup, RAIN_TUCK_SUMMARY } from "../shared/precip";
 import { defaultDistanceUnit, isDistanceUnit, type DistanceUnit } from "../shared/distance";
 import { clearShareFromUrl, makeShareLink, readSharedPlan } from "./Share";
 import { HomeCityField, Snapshot, useHomeCity, placeLabel, WrongPlace } from "./Home";
@@ -310,7 +310,7 @@ export default function App() {
           {plan.itinerary.map((d: Any, i: number) => <div key={d.date} className="day"><h3>{d.label}{plan.legs?.length > 1 && d.leg && <span className="legtag"> 📍 {d.leg}</span>} <small className="muted">{T(dayHeadingWeather(d.weather, i === 0))}{!/(forecast|seasonal estimate)/i.test(d.weather) && ` · ${weatherLabel(plan.weather.days.find((w: Any) => w.date === d.date), plan.weather.source)}`}</small></h3>
             {(["morning", "afternoon", "evening"] as const).map(k => <div key={k} className="slot"><span>{k}</span><Editable wrap value={T(d[k])} onChange={v => upd(p => { p.itinerary[i][k] = v; })} /></div>)}
             {(() => { const w = plan.weather?.days?.find((x: Any) => x.date === d.date); if (!w) return null; const line = T(whatToWear(w)); return line ? <p className="wx-wear" data-testid="what-to-wear">What to wear: {line}</p> : null; })()}
-            {d.rainyBackup && <div className="slot"><span>{backupSlotLabel(precipKind(plan.weather.days.find((w: Any) => w.date === d.date) || {}), !plan.weather?.stats?.rainyDays && !plan.weather?.stats?.snowDays)}</span><Editable wrap value={T(d.rainyBackup)} onChange={v => upd(p => { p.itinerary[i].rainyBackup = v; })} />{(() => { const hint = rainSwitchHint(d.rainyBackup, plan.itinerary.findIndex((x: Any) => x.rainyBackup) === i); return hint ? <small className="muted rain-switch" data-testid="rain-switch">{hint}</small> : null; })()}</div>}
+            {d.rainyBackup && (() => { const kind = precipKind(plan.weather.days.find((w: Any) => w.date === d.date) || {}); const dryTrip = !plan.weather?.stats?.rainyDays && !plan.weather?.stats?.snowDays; const hint = rainSwitchHint(d.rainyBackup, plan.itinerary.findIndex((x: Any) => x.rainyBackup) === i); const box = <div className="slot"><span>{backupSlotLabel(kind, dryTrip)}</span><Editable wrap value={T(d.rainyBackup)} onChange={v => upd(p => { p.itinerary[i].rainyBackup = v; })} />{hint ? <small className="muted rain-switch" data-testid="rain-switch">{hint}</small> : null}</div>; return tuckRainBackup(kind, dryTrip) ? <details className="rain-tuck noprint" data-testid="rain-tuck"><summary>{RAIN_TUCK_SUMMARY}</summary>{box}</details> : box; })()}
             <div className="slot"><span>notes</span><Editable wrap value={T(d.notes)} onChange={v => upd(p => { p.itinerary[i].notes = v; })} /></div>
           </div>)}
     </>,

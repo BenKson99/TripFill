@@ -71,14 +71,14 @@ test("v1.20.5: the grandparent pace note is said once (plus hike days), not ever
 
 test("v1.20.5: a luau is the dinner — no second dinner on the same evening", () => {
   const days = [
-    { evening: "Family luau (book ahead); Dinner: Bangkok Chef Nuuana (Thai food)" },
+    { evening: "Family luau (a grown-up books ahead); Dinner: Bangkok Chef Nuuana (Thai food)" },
     { evening: "Early dinner: Zippy's" },
-    { evening: "Family luau (book ahead)" },
+    { evening: "Family luau (a grown-up books ahead)" },
   ];
   luauIsDinner(days);
-  assert.equal(days[0].evening, "Family luau (book ahead) — dinner and a show");
+  assert.equal(days[0].evening, "Family luau (a grown-up books ahead) — dinner and a show");
   assert.equal(days[1].evening, "Early dinner: Zippy's");
-  assert.equal(days[2].evening, "Family luau (book ahead) — dinner and a show");
+  assert.equal(days[2].evening, "Family luau (a grown-up books ahead) — dinner and a show");
   const hInp = honoluluLiveInput();
   const food = [{ name: "Bangkok Chef Nuuana", tag: "thai" }, { name: "Eastern Paradise", tag: "korean" }, { name: "Zippy's", tag: "restaurant" }];
   const hon = itinerary(hInp as any, wx("2027-07-01"), [], food as any, [], { domestic: true, travelMode: "flying", destName: "Honolulu", countryCode: "US" });

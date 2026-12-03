@@ -239,6 +239,18 @@ Confirm `/healthz` says **1.20.8**. Generate Honolulu with the `test/liveInputs.
 - Local highlights: Aliiolani Hale says the gold King Kamehameha statue is out front; Hawaii State Art Museum says free art by Hawaii artists; ʻIolani Palace and Honolulu Museum of Art say why they're fun. First Hawaiian Center (office tower) is hidden on kid trips.
 - Plan summary reads “Some busy days, some easy days · Some walking” (no “Mix pace”); the form asks “How busy should days be?”.
 
+## Tucked rain backups, grown-up booking words, packing tidy-up (1.20.11)
+
+Confirm `/healthz` says **1.20.11**. Generate Honolulu with the `test/liveInputs.ts` family (Seattle → Honolulu, Jul 1–8 2027, 5 travelers, volcano, turtles, surfing lessons, luau, beach). Fill the form by typing: set Travelers to 5 first, then set each row's type.
+
+- Raising Travelers never changes the other rows' types; new rows start “Not set (general)”. “Set everyone to” only changes rows after you press **Use for everyone**.
+- Weather says “No rainy days expected”, and each day shows a closed “☂️ Rainy-day idea — only if it rains (tap to see)” line instead of an open “If it rains” box. Tapping it shows the indoor place. A trip with rainy days keeps the backups open.
+- Day notes say “Go at an easy pace today — find shady spots and benches for rest breaks”, never “plan shade and a place to sit”. Pearl Harbor reads “(free tickets for a set time — a grown-up books them ahead)”, the luau “(a grown-up books ahead)”, the surf lesson “(a grown-up books a family lesson)”.
+- Every named beach slot starts with 🏖 (Kailua, Ala Moana, Laniakea).
+- Local highlights: outdoor cards show the OUTDOOR badge with no “Outdoor — check the weather” line.
+- Packing (flying): no “Surfboard (only if driving) or rental booking”. Sunscreen appears once (“Reef-safe sunscreen”), with a separate “Sunglasses” row; no “Sunscreen & sunglasses”.
+- Budget untouched.
+
 ## One picnic a day, surf icon, Waikiki spelling, kid highlight cards (1.20.10)
 
 Confirm `/healthz` says **1.20.10**. Generate Honolulu with the `test/liveInputs.ts` family (Seattle → Honolulu, Jul 1–8 2027, 5 travelers, volcano, turtles, surfing lessons, luau, beach).

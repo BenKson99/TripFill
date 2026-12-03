@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.20.11 — Rain backups tucked away on sunny trips, “a grown-up books”, packing tidy-up, traveler types stay put
+
+From the live 1.20.10 Honolulu persona QA (which otherwise passed).
+
+- **One plan on a sunny trip:** when the forecast says “No rainy days expected”, each day's rain backup is tucked behind a closed “☂️ Rainy-day idea — only if it rains (tap to see)” line, so a kid sees one plan, not two. Tap it to see (and edit) the indoor place. Trips with rainy or snowy days keep the backup box open as before. Print skips the tucked lines.
+- **Who books:** booking hints now say a grown-up does it — “Family luau (a grown-up books ahead)”, “Beginner surf lesson at Waikiki (a grown-up books a family lesson)”, “Pearl Harbor — USS Arizona Memorial boat ride (free tickets for a set time — a grown-up books them ahead)”, Diamond Head, Hanauma Bay, Molokini, Puerto Morelos, Studio Tour, LEGOLAND, Statue of Liberty, Disneyland Paris and the holiday note. The USS Arizona card says “Tickets are free, but a grown-up books them ahead”.
+- **Plain pace note:** “Take the day at a comfortable pace — plan shade and a place to sit” is now “Go at an easy pace today — find shady spots and benches for rest breaks”.
+- **No surfboard on a flight:** flying trips no longer list “Surfboard (only if driving) or rental booking” (same for bikes, golf clubs and fishing rods). Driving trips still get them.
+- **Sunscreen once:** when “Reef-safe sunscreen” is on the list, “Sunscreen & sunglasses” becomes just “Sunglasses”.
+- **Traveler types stay put:** raising the Travelers count no longer copies a type (e.g. “Woman”) onto the new rows — they start “Not set (general)”. “Set everyone to” now needs a **Use for everyone** button press, so moving through the list with the keyboard can't overwrite every row.
+- **Beach icon on every named beach:** “Ala Moana Beach”, “Laniakea Beach…” and “Playa Langosta” now start with 🏖 like Kailua.
+- **No filler on outdoor cards:** Local highlights no longer add “Outdoor — check the weather” next to the OUTDOOR badge.
+- Budget untouched. Cache keys unchanged (`places|v25`, `eats|v12`): plan-time and display-time changes only.
+- Tests: `test/v2011.test.ts`.
+
 ## 1.20.10 — One picnic a day, surfer icon on the surf lesson, one Waikiki spelling, kid-sized highlight cards
 
 From the live 1.20.9 Honolulu persona QA (which otherwise passed every check).

@@ -101,8 +101,8 @@ test("v1.17: water-park swimwear is packed only when a water park is scheduled",
   const had = names.some(n => /swimwear \(if a water park\)/i.test(n));
   // If the parks kit did not add the item, invent one so the filter can be proven.
   const withItem = had ? list : { ...list, groups: [...list.groups, { group: "Activities", items: [{ id: "swim-wp", item: "Swimwear (if a water park)", quantity: 1, checked: false, owner: "shared" }] }] };
-  assert.equal(itineraryHasWaterPark([{ morning: "Warner Bros. Studio Tour London (book ahead)" }]), false);
-  const dropped = dropUnusedWaterParkSwimwear(withItem, [{ morning: "Warner Bros. Studio Tour London (book ahead)", afternoon: "Hyde Park" }]);
+  assert.equal(itineraryHasWaterPark([{ morning: "Warner Bros. Studio Tour London (a grown-up books ahead)" }]), false);
+  const dropped = dropUnusedWaterParkSwimwear(withItem, [{ morning: "Warner Bros. Studio Tour London (a grown-up books ahead)", afternoon: "Hyde Park" }]);
   assert.ok(!packingItems(dropped as any).some(i => /swimwear \(if a water park\)/i.test(i.item)));
   const kept = dropUnusedWaterParkSwimwear(withItem, [{ morning: "Volcano Bay" }]);
   assert.ok(packingItems(kept as any).some(i => /swimwear \(if a water park\)/i.test(i.item)));

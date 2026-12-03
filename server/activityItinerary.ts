@@ -84,7 +84,7 @@ function activityLabel(id: ActivityId, h?: Highlight) {
     if (h && isRealBeach(h)) return `${def.emoji} ${h.name}`;
     return id === "surf" ? `${def.emoji} Surf time at a nearby beach` : `${def.emoji} Beach time at a nearby beach`;
   }
-  if (id === "dive" && !h) return `${def.emoji} Guided snorkel or dive trip (book an operator)`;
+  if (id === "dive" && !h) return `${def.emoji} Guided snorkel or dive trip (a grown-up books a guide)`;
   if (h) return farDayTrip(h) ? `${def.emoji} ${h.name}${driveLabel(h) ? ` (${driveLabel(h)})` : ""}` : `${def.emoji} ${h.name}`;
   const fallback: Partial<Record<ActivityId, string>> = {
     parks: "Pick a theme park nearby (ask a grown-up)",

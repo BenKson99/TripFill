@@ -147,7 +147,7 @@ test("v1.15: interests that mention Disney prefer Disney parks over Universal wh
 test("v1.15: holiday notes land on Dec 24, 25, 31, Jan 1 and US Thanksgiving", () => {
   assert.equal(isUsThanksgiving("2026-11-26"), true);
   assert.equal(isUsThanksgiving("2026-11-19"), false);
-  assert.match(holidayNote("2026-12-24")!, /Holiday — check opening hours & book ahead/);
+  assert.match(holidayNote("2026-12-24")!, /Holiday — some places close or get busy, so a grown-up checks times and books ahead/);
   assert.match(holidayNote("2026-12-25")!, /Holiday/);
   assert.match(holidayNote("2026-12-31")!, /Holiday/);
   assert.match(holidayNote("2027-01-01")!, /Holiday/);
@@ -157,8 +157,8 @@ test("v1.15: holiday notes land on Dec 24, 25, 31, Jan 1 and US Thanksgiving", (
   applyHolidayNotes(days, "US");
   const xmasEve = days.find(d => d.date === "2026-12-24");
   const xmas = days.find(d => d.date === "2026-12-25");
-  assert.match(xmasEve?.notes || "", /Holiday — check opening hours & book ahead/);
-  assert.match(xmas?.notes || "", /Holiday — check opening hours & book ahead/);
+  assert.match(xmasEve?.notes || "", /Holiday — some places close or get busy, so a grown-up checks times and books ahead/);
+  assert.match(xmas?.notes || "", /Holiday — some places close or get busy, so a grown-up checks times and books ahead/);
 });
 
 test("v1.15: diapers, wipes and baby outfits scale by days with the assumption in the name", () => {

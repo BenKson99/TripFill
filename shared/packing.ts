@@ -220,12 +220,12 @@ export function setAllTravelerTypes(members: PackingMember[], profile: (typeof P
 export function packingMembers(raw: any = {}, travelerCount?: number): PackingMember[] {
   const existing = Array.isArray(raw?.members) ? raw.members.filter((m: any) => m && typeof m.id === "string" && /^traveler-\d+$/.test(m.id) && typeof m.name === "string") : [];
   const n = Math.max(1, Math.min(20, Math.round(Number(travelerCount) || existing.length || 1)));
-  const inherit = inheritProfile(existing);
+  // v1.20.11: a new row starts as "Not set" — it never copies another traveler's type (a family of 5 isn't five "Woman" rows).
   return Array.from({ length: n }, (_, i) => {
     const id = `traveler-${i + 1}`;
     const found = existing.find((m: PackingMember) => m.id === id);
     if (found) return { id, name: (found.name.trim() || `Traveler ${i + 1}`).slice(0, 80), ...(found.child === true ? { child: true } : {}), ...((PROFILES as readonly string[]).includes(found.profile as string) ? { profile: found.profile } : {}), ...(isValidTravelerAge(found.age) ? { age: found.age } : {}) };
-    return { id, name: `Traveler ${i + 1}`, ...(inherit ? { profile: inherit, ...(isChildProfile(inherit) ? { child: true } : {}) } : {}) };
+    return { id, name: `Traveler ${i + 1}` };
   });
 }
 export function packingSettings(raw: any = {}, plan?: any): PackingSettings {
@@ -551,6 +551,13 @@ export function suggestPacking(plan: any, rawSettings?: Partial<PackingSettings>
       seenLicence.add(a);
       return true;
     });
+  }
+  // Sunscreen once: when reef-safe sunscreen is on the list, the general sun row is just sunglasses.
+  if (groups.some(g => g.items.some(i => /^reef-safe sunscreen$/i.test(i.item)))) {
+    for (const g of groups) for (const i of g.items) if (i.item === "Sunscreen & sunglasses") {
+      const id = `suggest-${identity("Sunglasses")}--${i.owner}`;
+      Object.assign(i, { item: "Sunglasses", id, suggestionId: id, reason: "Sunny days — sunscreen is the reef-safe one on this list" });
+    }
   }
   return { modelVersion: 2, settings: { ...settings, activityKits: kits, members: members.map(m => ({ ...m })) }, groups, dismissed: [], leaveAtHome: [] };
 }

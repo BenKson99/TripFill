@@ -33,7 +33,7 @@ test("v1.19.1: a pre-placed Diamond Head still gets the Big Island volcano note"
   assert.equal(diamond!.note, DIAMOND_NOTE);
   const days = [
     { label: "Day 1 · Arrive", morning: "Travel & check in", afternoon: "Rest", evening: "Dinner", notes: "" },
-    { label: "Day 2", morning: "🥾 Diamond Head hike / crater (book ahead)", afternoon: "USS Missouri", evening: "Dinner", notes: "Take the day at a comfortable pace" },
+    { label: "Day 2", morning: "🥾 Diamond Head hike / crater (a grown-up books ahead)", afternoon: "USS Missouri", evening: "Dinner", notes: "Take the day at a comfortable pace" },
     { label: "Day 3 · Depart", morning: "Pack", afternoon: "Airport", evening: "Travel home", notes: "" },
   ];
   attachCuratedInterestNotes(days, "volcano, turtles, luau", dest);
@@ -86,10 +86,10 @@ test("v1.19.1: dinner brand keys treat Zippy's branches as the same chain", () =
 
 test("v1.19.1: hike-continues only stays on a day whose morning is a long hike", () => {
   assert.ok(isLongHikeMorning("🥾 Day hike (start early; driest day in the forecast)"));
-  assert.ok(!isLongHikeMorning("Beginner surf lesson at Waikīkī (book a family lesson)"));
+  assert.ok(!isLongHikeMorning("Beginner surf lesson at Waikīkī (a grown-up books a family lesson)"));
   assert.ok(!isLongHikeMorning("Laniakea Beach on the North Shore — view sea turtles from a respectful distance (10 ft)"));
   const days = [
-    { morning: "Beginner surf lesson at Waikīkī (book a family lesson)", afternoon: "🥾 Hike continues — back by late afternoon; then Explore a market or local street" },
+    { morning: "Beginner surf lesson at Waikīkī (a grown-up books a family lesson)", afternoon: "🥾 Hike continues — back by late afternoon; then Explore a market or local street" },
     { morning: "🥾 Day hike (start early; driest day in the forecast)", afternoon: "🥾 Hike continues — back by late afternoon; then a rim view" },
   ];
   stripOrphanHikeContinues(days, "Honolulu");
@@ -98,7 +98,7 @@ test("v1.19.1: hike-continues only stays on a day whose morning is a long hike",
 });
 
 test("v1.19.1: USS Arizona uses a boat-ticket hint, and Pearl Harbor sites cluster on 1–2 slots", () => {
-  assert.match(withKidHint("USS Arizona Memorial", { type: "memorial" }), /boat ride to the memorial — free timed tickets, book ahead/i);
+  assert.match(withKidHint("USS Arizona Memorial", { type: "memorial" }), /boat ride to the memorial — tickets are free, but a grown-up books them ahead/i);
   assert.ok(!/indoor exhibits/i.test(withKidHint("USS Arizona Memorial", { type: "museum", description: "Pearl Harbor memorial" })));
   assert.match(highlightReason({ name: "USS Arizona Memorial", type: "memorial", indoor: true, setting: "indoor" }, true), /boat ride to the memorial/i);
   const days = [
@@ -123,7 +123,7 @@ test("v1.19.1: a double-decker is a short add-on and is not wiped by a park-day 
   assert.ok(slots.some(s => s.name === name));
   assert.ok(!/route 11 or 15/i.test(slots.map(s => s.name).join(" ")));
   const days = [
-    { label: "Day 2", morning: "Warner Bros. Studio Tour London (book ahead)", afternoon: name, evening: "Dinner", notes: "" },
+    { label: "Day 2", morning: "Warner Bros. Studio Tour London (a grown-up books ahead)", afternoon: name, evening: "Dinner", notes: "" },
     { label: "Day 3", morning: "Natural History Museum", afternoon: "Explore a market or local street", evening: "Dinner", notes: "" },
   ];
   ensureParkDayRest(days as any, "London");
@@ -132,7 +132,7 @@ test("v1.19.1: a double-decker is a short add-on and is not wiped by a park-day 
   assert.match(blob, /Quiet rest at the hotel or a nearby park\/playground/);
   assert.ok(!/; then /.test(days.map(d => d.afternoon).join(" | ")), days.map(d => d.afternoon).join(" | "));
   const empty = [
-    { label: "Day 2", morning: "Warner Bros. Studio Tour London (book ahead)", afternoon: "Explore a market or local street", evening: "Dinner" },
+    { label: "Day 2", morning: "Warner Bros. Studio Tour London (a grown-up books ahead)", afternoon: "Explore a market or local street", evening: "Dinner" },
     { label: "Day 3", morning: "Natural History Museum", afternoon: KIDS_CITY_REST, evening: "Dinner" },
   ];
   applyInterestAddOns(empty, "double-decker bus", "London", [], d => false);
@@ -166,7 +166,7 @@ test("v1.19.1: cool city destinations use a park rest, not a hotel pool", () => 
   assert.equal(kidsRestAfternoon("London"), KIDS_CITY_REST);
   assert.equal(kidsRestAfternoon("Honolulu"), KIDS_POOL_REST);
   const days = [
-    { label: "Day 2", morning: "Warner Bros. Studio Tour London (book ahead)", afternoon: "Explore a market or local street" },
+    { label: "Day 2", morning: "Warner Bros. Studio Tour London (a grown-up books ahead)", afternoon: "Explore a market or local street" },
   ];
   ensureParkDayRest(days as any, "London");
   assert.equal(days[0].afternoon, KIDS_CITY_REST);

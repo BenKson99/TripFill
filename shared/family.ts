@@ -204,11 +204,11 @@ export function isUsThanksgiving(iso: string): boolean {
 export function holidayNote(iso: string, countryCode?: string): string | undefined {
   const [, mo, d] = (iso || "").split("-").map(Number);
   if ((mo === 12 && (d === 24 || d === 25 || d === 31)) || (mo === 1 && d === 1)) {
-    return "Holiday — check opening hours & book ahead";
+    return "Holiday — some places close or get busy, so a grown-up checks times and books ahead";
   }
   const cc = (countryCode || "").toUpperCase();
   if ((cc === "US" || cc === "UM" || !cc) && isUsThanksgiving(iso)) {
-    return "Holiday — check opening hours & book ahead";
+    return "Holiday — some places close or get busy, so a grown-up checks times and books ahead";
   }
   return undefined;
 }

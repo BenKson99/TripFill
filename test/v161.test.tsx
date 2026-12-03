@@ -114,7 +114,7 @@ test("v1.16.1: a central English dictionary uses American words for US homes and
 test("v1.16.1: gardens, parks, zoos and theme parks never get an Indoor reason", () => {
   const leu = { name: "Harry P. Leu Gardens", type: "botanical garden, historic district", description: "Historic gardens", setting: "indoor" as const, indoor: true };
   assert.ok(isOutdoorFamilyPlace(leu));
-  assert.equal(highlightReason(leu, true), "Outdoor — check the weather");
+  assert.equal(highlightReason(leu, true), "");
   assert.ok(!/Indoor/i.test(highlightReason(leu, true)));
   assert.ok(!/Indoor/i.test(highlightReason({ name: "Lake Eola Park", type: "park, urban park", setting: "indoor", indoor: true, description: "City park" }, true)));
   assert.ok(!/Indoor/i.test(highlightReason({ name: "Disney's Animal Kingdom", type: "animal theme park, theme park", setting: "mixed", description: "Park" }, true)));

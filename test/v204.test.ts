@@ -62,7 +62,7 @@ test("v1.20.4: a rain-likely day never keeps a picnic or park rest, and backups 
 
 test("v1.20.4: a half-day outing keeps a light afternoon — its short add-on moves to a calmer day", () => {
   const days = [
-    { label: "Day 3", morning: "Warner Bros. Studio Tour London (book ahead)", afternoon: KIDS_CITY_REST, notes: "with kids — a half-day outing and a light afternoon · Short add-on: Platform 9¾ at King's Cross", rainyBackup: "If it rains: London Transport Museum" },
+    { label: "Day 3", morning: "Warner Bros. Studio Tour London (a grown-up books ahead)", afternoon: KIDS_CITY_REST, notes: "with kids — a half-day outing and a light afternoon · Short add-on: Platform 9¾ at King's Cross", rainyBackup: "If it rains: London Transport Museum" },
     { label: "Day 4", morning: "Tower of London", afternoon: "A quiet sit-down in a nearby park", notes: "with kids — one main attraction per day · Short add-on: Ride the top deck of a red double-decker bus", rainyBackup: "If it rains: Natural History Museum" },
     { label: "Day 6", morning: "London Museum", afternoon: RAINY_INDOOR_REST, notes: "with kids — keep the day light", rainyBackup: "Rain likely — try Young V&A" },
     { label: "Day 7", morning: "London Eye", afternoon: "Nap and a slow afternoon at the hotel", notes: "with kids — a big sight and something lighter in the afternoon", rainyBackup: "If it rains: SEA LIFE London Aquarium" },

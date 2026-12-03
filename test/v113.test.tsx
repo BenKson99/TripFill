@@ -126,7 +126,7 @@ test("v1.13.0: Simple mode collapses identical items for 16 travelers, marks all
   assert.ok(detailed.includes('data-testid="packing-show-only"') && detailed.includes("My stuff"));
 });
 
-test("v1.13.0: Set everyone to a type; new rows inherit the most common / last-chosen type; names stay", () => {
+test("v1.13.0: Set everyone to a type; names stay", () => {
   const names = Array.from({ length: 16 }, (_, i) => ({ id: `traveler-${i + 1}`, name: `Sister ${i + 1}` }));
   const all = setAllTypes(names, 16, "woman");
   assert.equal(all.length, 16);
@@ -136,19 +136,18 @@ test("v1.13.0: Set everyone to a type; new rows inherit the most common / last-c
   assert.ok(html.includes("Choose type…") && html.includes("Woman"));
   const ro = renderToStaticMarkup(<TravelerFields idPrefix="x" members={travelerRows(names, 16)} disabled onEdit={() => {}} onEditAll={() => { throw new Error("no"); }} />);
   assert.ok(ro.includes('aria-label="Set everyone to"') && ro.includes("disabled"));
-  // inherit most common
+  // v1.20.11: new rows no longer inherit a type (QA: raising the count turned every row into "Woman")
   const two = packingMembers({ members: [{ id: "traveler-1", name: "A", profile: "woman" }, { id: "traveler-2", name: "B", profile: "woman" }] }, 4);
   assert.equal(two[0].profile, "woman"); assert.equal(two[1].profile, "woman");
-  assert.equal(two[2].name, "Traveler 3"); assert.equal(two[2].profile, "woman");
-  assert.equal(two[3].profile, "woman");
-  // ties go to last chosen
-  const tied = packingMembers({ members: [{ id: "traveler-1", name: "A", profile: "man" }, { id: "traveler-2", name: "B", profile: "woman" }, { id: "traveler-3", name: "C", profile: "man" }, { id: "traveler-4", name: "D", profile: "woman" }] }, 6);
-  assert.equal(inheritProfile(tied.slice(0, 4)), "woman");
-  assert.equal(tied[4].profile, "woman");
+  assert.equal(two[2].name, "Traveler 3"); assert.equal(two[2].profile, undefined);
+  assert.equal(two[3].profile, undefined);
+  // inheritProfile helper still reports the most common / last chosen type
+  const tied = [{ id: "traveler-1", name: "A", profile: "man" as const }, { id: "traveler-2", name: "B", profile: "woman" as const }, { id: "traveler-3", name: "C", profile: "man" as const }, { id: "traveler-4", name: "D", profile: "woman" as const }];
+  assert.equal(inheritProfile(tied), "woman");
   // existing unset rows are not overwritten
   const keep = packingMembers({ members: [{ id: "traveler-1", name: "A", profile: "woman" }, { id: "traveler-2", name: "B" }] }, 3);
   assert.deepEqual(keep[1], { id: "traveler-2", name: "B" });
-  assert.equal(keep[2].profile, "woman");
+  assert.equal(keep[2].profile, undefined);
   // setAllTravelerTypes preserves names
   const cleared = setAllTravelerTypes(all, "");
   assert.ok(cleared.every(m => m.name.startsWith("Sister") && !m.profile));

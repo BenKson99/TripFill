@@ -423,6 +423,8 @@ export function packingItemsForActivity(def: ActivityDef, ctx: { driving: boolea
   return def.packing.filter(it => {
     const f = new Set(it.flags || []);
     if (f.has("drivingOnly") && !ctx.driving) return false;
+    // Flying: bulky gear (surfboard, bike, golf clubs, fishing rod) stays home — rent it there, so it isn't on the packing list.
+    if (f.has("rentIfFlying") && !ctx.driving) return false;
     if (f.has("warm") && !ctx.warm) return false;
     if (f.has("snow") && !ctx.snow) return false;
     if (f.has("notSnow") && ctx.snow) return false;

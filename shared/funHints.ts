@@ -96,7 +96,7 @@ const KID_BLURBS: { re: RegExp; text: string }[] = [
   { re: /^uss bowfin\b/i, text: "A real World War II submarine. You can walk inside and see the tiny beds where the sailors slept." },
   { re: /^uss missouri\b/i, text: "A giant battleship parked in Pearl Harbor. Walk on the deck and see the huge guns up close." },
   { re: /^pacific aviation museum/i, text: "Real World War II planes inside old hangars on Ford Island, next to the battleship." },
-  { re: /^uss arizona memorial$/i, text: "A white memorial over a battleship that sank in 1941. A Navy boat takes you out to it — the tickets are free, but book ahead." },
+  { re: /^uss arizona memorial$/i, text: "A white memorial over a battleship that sank in 1941. A Navy boat takes you out to it — the tickets are free, but a grown-up has to book them ahead online." },
   { re: /^[ʻ'‘]?iolani palace$/i, text: "The only royal palace in the United States, where Hawaii's last king and queen lived. Walk through the throne room and royal bedrooms." },
   { re: /^ali[ʻ'‘]?i[ʻ'‘]?[oō]lani hale$/i, text: "An old government building downtown. The gold King Kamehameha statue out front is a great photo spot." },
   { re: /^washington place$/i, text: "The home of Hawaii's last queen, now a museum house." },
@@ -104,7 +104,7 @@ const KID_BLURBS: { re: RegExp; text: string }[] = [
   { re: /^national memorial cemetery of the pacific$/i, text: "A quiet military cemetery inside Punchbowl Crater, with views over the city. Speak softly here." },
   { re: /^ford island$/i, text: "A small island in the middle of Pearl Harbor. A shuttle bus takes you there to see the USS Missouri and the plane museum." },
   { re: /^honolulu museum of art$/i, text: "Art from all over the world, with quiet open-air courtyards to rest in." },
-  { re: /^hanauma bay\b/i, text: "A calm bay inside an old volcano crater, full of fish. Great for a first snorkel — book a time slot ahead." },
+  { re: /^hanauma bay\b/i, text: "A calm bay inside an old volcano crater, full of fish. Great for a first snorkel — a grown-up books a time slot ahead." },
 ];
 
 /** A bare encyclopedia type tag like "building in Honolulu, Hawaii, United States" — says nothing a kid can use. */

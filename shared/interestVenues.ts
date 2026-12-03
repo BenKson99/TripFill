@@ -11,7 +11,7 @@ type Entry = { interest: RegExp; place: RegExp; slots: InterestSlot[] };
 
 const ENTRIES: Entry[] = [
   { interest: /harry\s*potter|wizarding world|platform\s*9/i, place: /london|leavesden|hertfordshire|united kingdom|^GB$/i, slots: [
-    { name: "Warner Bros. Studio Tour London (book ahead)", kind: "major" },
+    { name: "Warner Bros. Studio Tour London (a grown-up books ahead)", kind: "major" },
     { name: "Platform 9¾ at King's Cross", kind: "light" },
   ]},
   { interest: /harry\s*potter|wizarding world/i, place: /orlando|florida/i, slots: [
@@ -21,7 +21,7 @@ const ENTRIES: Entry[] = [
     { name: "The Wizarding World of Harry Potter at Universal Studios Japan", kind: "major" },
   ]},
   { interest: /harry\s*potter|wizarding world/i, place: /tokyo|japan|^JP$/i, slots: [
-    { name: "Warner Bros. Studio Tour Tokyo – The Making of Harry Potter (book ahead)", kind: "major" },
+    { name: "Warner Bros. Studio Tour Tokyo – The Making of Harry Potter (a grown-up books ahead)", kind: "major" },
   ]},
   { interest: /double-?decker|hop-?on hop-?off|red bus/i, place: /london|united kingdom|^GB$/i, slots: [
     { name: "Ride the top deck of a red double-decker bus past Big Ben (any London bus, use a contactless card)", kind: "light" },
@@ -56,17 +56,17 @@ const ENTRIES: Entry[] = [
     { name: "ZSL London Zoo", kind: "major" },
   ]},
   { interest: /legoland|\blego\b/i, place: /london|windsor|united kingdom|^GB$/i, slots: [
-    { name: "LEGOLAND Windsor (book ahead)", kind: "major" },
+    { name: "LEGOLAND Windsor (a grown-up books ahead)", kind: "major" },
   ]},
   { interest: /pirates?|cutty sark|ships?|maritime/i, place: /london|greenwich|united kingdom|^GB$/i, slots: [
     { name: "Cutty Sark", kind: "light" },
     { name: "National Maritime Museum", kind: "major" },
   ]},
   { interest: /statue of liberty|ellis island/i, place: /new york|nyc|manhattan/i, slots: [
-    { name: "Statue of Liberty (book ahead)", kind: "major" },
+    { name: "Statue of Liberty (a grown-up books ahead)", kind: "major" },
   ]},
   { interest: /disney/i, place: /paris|marne|france|^FR$/i, slots: [
-    { name: "Disneyland Paris (book ahead)", kind: "major" },
+    { name: "Disneyland Paris (a grown-up books ahead)", kind: "major" },
   ]},
   { interest: /disney/i, place: /orlando|kissimmee|lake buena vista|bay lake|walt disney world/i, slots: [
     { name: "Magic Kingdom", kind: "major" },
@@ -92,30 +92,30 @@ const ENTRIES: Entry[] = [
     { name: "Tulum archaeological zone", kind: "major", far: true, driveHours: 2 },
   ]},
   { interest: /snorkel/i, place: /canc[uú]n|cancun|riviera maya|playa del carmen|isla mujeres|cozumel|puerto morelos|^MX$|mexico/i, slots: [
-    { name: "Snorkel the reef at Puerto Morelos (calm water, book a guide)", kind: "major" },
+    { name: "Snorkel the reef at Puerto Morelos (calm water — a grown-up books a guide)", kind: "major" },
     { name: "Isla Mujeres / Playa Norte — calm snorkeling for little kids", kind: "light" },
   ]},
   { interest: /ice\s*cream|helado|gelato/i, place: /.*/, slots: [
     { name: "Ice cream break", kind: "light" },
   ]},
   { interest: /snorkel|beach|swimming/i, place: /honolulu|waikiki|oahu|oʻahu|hawaii/i, slots: [
-    { name: "Hanauma Bay Nature Preserve (book ahead — calm snorkeling)", kind: "major" },
+    { name: "Hanauma Bay Nature Preserve (calm snorkeling — a grown-up books ahead)", kind: "major" },
     { name: "Waikiki Beach", kind: "light" },
   ]},
   { interest: /luau|l[ūu]ʻ?au|hawaiian feast/i, place: /honolulu|hawaii|hawai[iʻ]i|oahu|oʻahu|maui|kauai|kauaʻi|kona|hilo|big island|waikiki/i, slots: [
-    { name: "Family luau (book ahead)", kind: "evening" },
+    { name: "Family luau (a grown-up books ahead)", kind: "evening" },
   ]},
   { interest: /turtles?|honu\b/i, place: /honolulu|hawaii|hawai[iʻ]i|oahu|oʻahu|waikiki|north shore/i, slots: [
     { name: "Laniakea Beach on the North Shore — view sea turtles from a respectful distance (10 ft)", kind: "major" },
   ]},
   { interest: /surf(?:ing)? lessons?|learn to surf|beginner surf/i, place: /honolulu|waikiki|oahu|oʻahu|hawaii|hawai[iʻ]i/i, slots: [
-    { name: "Beginner surf lesson at Waikiki (book a family lesson)", kind: "major" },
+    { name: "Beginner surf lesson at Waikiki (a grown-up books a family lesson)", kind: "major" },
   ]},
   { interest: /volcano(?:es)?|volcanic|caldera|crater/i, place: /honolulu|oahu|oʻahu|waikiki/i, slots: [
-    { name: "Diamond Head hike / crater (book ahead)", kind: "major", note: "Diamond Head is an old volcano crater. The active volcano park (Hawaiʻi Volcanoes) is on the Big Island, a short flight away" },
+    { name: "Diamond Head hike / crater (a grown-up books ahead)", kind: "major", note: "Diamond Head is an old volcano crater. The active volcano park (Hawaiʻi Volcanoes) is on the Big Island, a short flight away" },
   ]},
   { interest: /snorkel/i, place: /\bmaui\b/i, slots: [
-    { name: "Snorkel at Molokini or Turtle Town (book a calm-water trip)", kind: "major" },
+    { name: "Snorkel at Molokini or Turtle Town (a grown-up books a calm-water boat trip)", kind: "major" },
   ]},
   { interest: /snorkel|beach/i, place: /big island|kailua-kona|hawaii island/i, slots: [
     { name: "Snorkel at Kahaluu Beach Park (calm, family-friendly)", kind: "light" },
@@ -127,7 +127,7 @@ const ENTRIES: Entry[] = [
     { name: "Clearwater Beach", kind: "light" },
   ]},
   { interest: /snorkel|beach/i, place: /key west|florida keys/i, slots: [
-    { name: "Snorkel at Fort Zachary Taylor or a calm reef trip (book ahead)", kind: "major" },
+    { name: "Snorkel at Fort Zachary Taylor or a calm reef trip (a grown-up books ahead)", kind: "major" },
   ]},
   { interest: /snorkel|beach/i, place: /siesta key|sarasota/i, slots: [
     { name: "Siesta Key Beach", kind: "light" },
@@ -142,7 +142,7 @@ const ENTRIES: Entry[] = [
     { name: "Bávaro Beach — swim where lifeguards are", kind: "light" },
   ]},
   { interest: /snorkel|beach/i, place: /san juan|puerto rico/i, slots: [
-    { name: "Condado Beach or a calm reef snorkel (book a guide)", kind: "light" },
+    { name: "Condado Beach or a calm reef snorkel (a grown-up books a guide)", kind: "light" },
   ]},
   { interest: /snorkel|beach/i, place: /aruba/i, slots: [
     { name: "Eagle Beach or Palm Beach — calm family swimming", kind: "light" },
@@ -550,7 +550,7 @@ export function assignUniqueRainBackups<T extends { morning?: string; afternoon?
 
 
 const KID_HINTS: { re: RegExp; hint: string; nameOnly?: boolean }[] = [
-  { re: /uss arizona/i, hint: "boat ride to the memorial — free timed tickets, book ahead" },
+  { re: /uss arizona/i, hint: "boat ride to the memorial — tickets are free, but a grown-up books them ahead" },
   { re: /uss missouri|battleship/i, hint: "battleship you can walk through" },
   { re: /uss bowfin|submarine/i, hint: "submarine you can walk through" },
   { re: /aquarium/i, hint: "see sea animals indoors" },
@@ -721,7 +721,7 @@ export function attachCuratedInterestNotes<T extends { morning?: string; afterno
 
 const PEARL_HARBOR = /uss arizona|uss missouri|uss bowfin|pacific aviation museum|pearl harbor national memorial|ford island|pearl harbor/i;
 
-export const PEARL_HARBOR_MORNING = "Pearl Harbor — USS Arizona Memorial boat ride (free timed tickets, book ahead)";
+export const PEARL_HARBOR_MORNING = "Pearl Harbor — USS Arizona Memorial boat ride (free tickets for a set time — a grown-up books them ahead)";
 export const PEARL_HARBOR_ALSO = "Optional: also tour the USS Missouri or USS Bowfin";
 
 function pearlPiece(text?: string): string | undefined {
@@ -832,7 +832,7 @@ export function unplacedInterestNotes(interests: string, days: { morning?: strin
       || /surf/i.test(phrase) && /surf/i.test(blob);
     if (placed) continue;
     const tryThis = hint?.name
-      || (/luau/i.test(phrase) ? "a Family luau (book ahead)" : "")
+      || (/luau/i.test(phrase) ? "a Family luau (a grown-up books ahead)" : "")
       || (/turtle/i.test(phrase) ? "Laniakea Beach on the North Shore" : "")
       || (/surf/i.test(phrase) ? "a beginner surf lesson at Waikiki" : "")
       || (/volcano/i.test(phrase) ? "Diamond Head on Oʻahu, or Hawaiʻi Volcanoes National Park on the Big Island" : "");

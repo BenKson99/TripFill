@@ -53,7 +53,7 @@ test("v1.20.2: one beach per day — a second beach moves to a beach-free day", 
   const days = [
     { label: "Day 1 · Arrive", morning: "Travel & check in", afternoon: "Easy walk" },
     { label: "Day 2", morning: "🏄 Kailua Beach", afternoon: "🏖 Waikiki Beach" },
-    { label: "Day 3", morning: "Diamond Head hike / crater (book ahead)", afternoon: KIDS_POOL_REST },
+    { label: "Day 3", morning: "Diamond Head hike / crater (a grown-up books ahead)", afternoon: KIDS_POOL_REST },
     { label: "Day 4 · Depart", morning: "Pack & check out", afternoon: "Airport" },
   ];
   polishBeachDays(days, "Honolulu", d => /Arrive|Depart/.test(d.label));

@@ -7,7 +7,7 @@ import { honoluluLiveInput } from "./liveInputs.js";
 
 test("v1.20.9: a hike morning plus an aquarium afternoon is not called a light day", () => {
   const days: any[] = [
-    { label: "Day 5", morning: "Diamond Head hike / crater (book ahead)", afternoon: "Waikiki Aquarium (see sea animals indoors)", notes: "Diamond Head is an old volcano crater. The active volcano park (Hawaiʻi Volcanoes) is on the Big Island, a short flight away · with kids — keep the day light" },
+    { label: "Day 5", morning: "Diamond Head hike / crater (a grown-up books ahead)", afternoon: "Waikiki Aquarium (see sea animals indoors)", notes: "Diamond Head is an old volcano crater. The active volcano park (Hawaiʻi Volcanoes) is on the Big Island, a short flight away · with kids — keep the day light" },
     { label: "Day 6", morning: "Ala Moana Beach", afternoon: "Pool time", notes: "with kids — keep the day light" },
   ];
   applyKidPaceNotes(days, honoluluLiveInput());
@@ -28,8 +28,8 @@ test("v1.20.9: every curated interest venue gets a real why-it's-fun line, never
       assert.doesNotMatch(d, /colour|centre|theatre|favourite|neighbour/i);
     }
   }
-  assert.equal(curatedVenueDescription("Family luau (book ahead)"), "Hawaiian food, music and hula dancing.");
-  assert.match(curatedVenueDescription("Beginner surf lesson at Waikīkī (book a family lesson)"), /surfboard/);
+  assert.equal(curatedVenueDescription("Family luau (a grown-up books ahead)"), "Hawaiian food, music and hula dancing.");
+  assert.match(curatedVenueDescription("Beginner surf lesson at Waikīkī (a grown-up books a family lesson)"), /surfboard/);
   // Saved plans from before 1.20.9 still carry the placeholder; the card shows the hint instead.
   assert.match(usefulHighlightDescription({ name: "Kailua Beach", description: GENERIC_VENUE_DESCRIPTION }), /lifeguards/);
   assert.match(usefulHighlightDescription({ name: "Lanikuhonua Beach", description: "beach (Wikidata)" }), /lifeguards/);
@@ -38,9 +38,9 @@ test("v1.20.9: every curated interest venue gets a real why-it's-fun line, never
 
 test("v1.20.9: highlight cards that say nothing useful, or repeat a real card, are hidden", () => {
   const real = { name: "Diamond Head", source: "Wikipedia/Wikidata", description: "Diamond Head is a volcanic tuff cone." };
-  const curated = { name: "Diamond Head hike / crater (book ahead)", source: "TripFill", description: GENERIC_VENUE_DESCRIPTION };
+  const curated = { name: "Diamond Head hike / crater (a grown-up books ahead)", source: "TripFill", description: GENERIC_VENUE_DESCRIPTION };
   const empty = { name: "Mystery spot", source: "TripFill", description: GENERIC_VENUE_DESCRIPTION };
-  const luau = { name: "Family luau (book ahead)", source: "TripFill", description: GENERIC_VENUE_DESCRIPTION };
+  const luau = { name: "Family luau (a grown-up books ahead)", source: "TripFill", description: GENERIC_VENUE_DESCRIPTION };
   const all = [real, curated, empty, luau];
   assert.equal(isRedundantHighlightCard(curated, all, true), true);
   assert.equal(isRedundantHighlightCard(real, all, true), false);
@@ -60,7 +60,7 @@ test("v1.20.9: Bishop Museum is not the rain backup on two days; an adult art-mu
     { label: "Day 3", morning: "Kailua Beach", afternoon: "Pool time", rainyBackup: "If it rains: Bishop Museum" },
     { label: "Day 4", morning: "Ala Moana Beach", afternoon: "Nap and pool break", rainyBackup: "If it rains: Pacific Aviation Museum Pearl Harbor" },
     { label: "Day 5", morning: "Laniakea Beach", afternoon: "Shady picnic in a park", rainyBackup: "If it rains: Royal Hawaiian Center" },
-    { label: "Day 6", morning: "Diamond Head hike / crater (book ahead)", afternoon: "Waikiki Aquarium", rainyBackup: "If it rains: ʻIolani Palace" },
+    { label: "Day 6", morning: "Diamond Head hike / crater (a grown-up books ahead)", afternoon: "Waikiki Aquarium", rainyBackup: "If it rains: ʻIolani Palace" },
     { label: "Day 7", morning: "Beginner surf lesson at Waikīkī", afternoon: "Honolulu Museum of Art", rainyBackup: "If it rains: Bishop Museum" },
   ];
   preferKidMuseums(days, opts);

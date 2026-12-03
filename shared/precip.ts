@@ -143,6 +143,12 @@ export function backupSlotLabel(kind: PrecipKind, tripHasNoWetDays = false): str
   return tripHasNoWetDays && kind === "none" ? "☂️ just in case" : "☔ backup";
 }
 
+/** On a trip with no rainy or snowy days, a dry day's rain backup is tucked away (closed) so a kid sees one plan, not two. */
+export function tuckRainBackup(kind: PrecipKind, tripHasNoWetDays: boolean): boolean {
+  return tripHasNoWetDays && kind === "none";
+}
+export const RAIN_TUCK_SUMMARY = "☂️ Rainy-day idea — only if it rains (tap to see)";
+
 /** One plain line for warm places where short showers pass but no day is rainy. */
 export const PASSING_SHOWERS_LINE = "Sometimes a quick shower passes, then it's sunny again — no need to change plans.";
 export function passingShowersLine(days: PrecipDay[] = []): string {

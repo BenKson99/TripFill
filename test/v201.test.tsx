@@ -100,7 +100,7 @@ test("v1.20.1: Simple mode hides Shared and Mark all packed, and the header matc
 test("v1.20.1: Pearl Harbor optional sites are a note, slots stay at 2, and the luau moves off that day", () => {
   const days = [
     { label: "Day 1 · Arrive", morning: "Travel", afternoon: "Rest", evening: "Dinner", notes: "" },
-    { label: "Day 2", morning: PEARL_HARBOR_MORNING, afternoon: `${KIDS_POOL_REST}; then also: USS Missouri or Bowfin; then 🏖 Waikiki Beach`, evening: "Family luau (book ahead)", notes: "" },
+    { label: "Day 2", morning: PEARL_HARBOR_MORNING, afternoon: `${KIDS_POOL_REST}; then also: USS Missouri or Bowfin; then 🏖 Waikiki Beach`, evening: "Family luau (a grown-up books ahead)", notes: "" },
     { label: "Day 3", morning: "Free morning — wander a new neighbourhood", afternoon: KIDS_CITY_REST, evening: "Dinner near your stay", notes: "" },
     { label: "Day 4 · Depart", morning: "Pack", afternoon: "Airport", evening: "Travel", notes: "" },
   ];
@@ -120,7 +120,7 @@ test("v1.20.1: Pearl Harbor optional sites are a note, slots stay at 2, and the 
 
 test("v1.20.1: London placed interests are not listed as we couldn't fit them", () => {
   const days = [
-    { label: "Day 2", morning: "Warner Bros. Studio Tour London (book ahead)", afternoon: "Quiet rest at the hotel", evening: "Dinner", notes: "" },
+    { label: "Day 2", morning: "Warner Bros. Studio Tour London (a grown-up books ahead)", afternoon: "Quiet rest at the hotel", evening: "Dinner", notes: "" },
     { label: "Day 3", morning: "Windsor Castle", afternoon: "Hyde Park", evening: "Dinner", notes: "" },
     { label: "Day 4", morning: "Tower of London", afternoon: "Madame Tussauds", evening: "Dinner", notes: "" },
     { label: "Day 5", morning: "Natural History Museum", afternoon: "Science Museum", evening: "Dinner", notes: "Short add-on: Ride the top deck of a red double-decker bus past Big Ben (any London bus, use a contactless card)" },
@@ -136,7 +136,7 @@ test("v1.20.1: London placed interests are not listed as we couldn't fit them", 
 test("v1.20.1: a bus ride is not glued onto a rest afternoon, and under-8 days keep a rest", () => {
   const name = "Ride the top deck of a red double-decker bus past Big Ben (any London bus, use a contactless card)";
   const restDays = [
-    { label: "Day 2", morning: "Warner Bros. Studio Tour London (book ahead)", afternoon: KIDS_CITY_REST, evening: "Dinner", notes: "" },
+    { label: "Day 2", morning: "Warner Bros. Studio Tour London (a grown-up books ahead)", afternoon: KIDS_CITY_REST, evening: "Dinner", notes: "" },
     { label: "Day 3", morning: "Tower of London", afternoon: KIDS_CITY_REST, evening: "Dinner", notes: "" },
   ];
   applyInterestAddOns(restDays, "double-decker bus", { name: "London", countryCode: "GB" }, [], undefined, { maxAddOns: 1, youngChild: true });
@@ -145,7 +145,7 @@ test("v1.20.1: a bus ride is not glued onto a rest afternoon, and under-8 days k
   assert.ok(restDays.every(d => isRestSlot(d.afternoon)), restBlob);
   assert.match(restDays.map(d => d.notes || "").join(" | "), /Short add-on:.*double-decker/i);
   const days = [
-    { label: "Day 2", morning: "Warner Bros. Studio Tour London (book ahead)", afternoon: KIDS_CITY_REST, evening: "Dinner", notes: "" },
+    { label: "Day 2", morning: "Warner Bros. Studio Tour London (a grown-up books ahead)", afternoon: KIDS_CITY_REST, evening: "Dinner", notes: "" },
     { label: "Day 3", morning: "Natural History Museum", afternoon: "Museum of Richmond", evening: "Dinner", notes: "" },
     { label: "Day 4", morning: "Science Museum", afternoon: "Pitzhanger Manor", evening: "Dinner", notes: "" },
   ];

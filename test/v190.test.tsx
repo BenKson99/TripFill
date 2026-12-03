@@ -85,7 +85,7 @@ test("v1.19.0: Hawaiʻi interest dictionary covers luau, turtles, surf lessons a
   const dest = { name: "Honolulu", admin1: "Hawaii", country: "United States", countryCode: "US" };
   const slots = curatedInterestVenues("volcano, turtles, surfing lessons, luau, beach", dest);
   const names = slots.map(s => s.name).join("\n");
-  assert.match(names, /Family luau \(book ahead\)/);
+  assert.match(names, /Family luau \(a grown-up books ahead\)/);
   assert.match(names, /Laniakea Beach on the North Shore/);
   assert.match(names, /respectful distance \(10 ft\)/);
   assert.match(names, /Beginner surf lesson at Waik[iī]k[iī]/);
@@ -107,7 +107,7 @@ test("v1.19.0: unplaced interests are listed plainly instead of disappearing", (
   assert.match(blob, /We couldn't fit: luau — try /i);
   assert.match(blob, /We couldn't fit: knitingxyz/);
   const placed = unplacedInterestNotes("luau, turtles", [
-    { morning: "Laniakea Beach on the North Shore — view sea turtles from a respectful distance (10 ft)", afternoon: "Waikiki Beach", evening: "Family luau (book ahead)", notes: "" },
+    { morning: "Laniakea Beach on the North Shore — view sea turtles from a respectful distance (10 ft)", afternoon: "Waikiki Beach", evening: "Family luau (a grown-up books ahead)", notes: "" },
   ], { name: "Honolulu" });
   assert.equal(placed.length, 0, placed.join("\n"));
 });

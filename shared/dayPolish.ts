@@ -39,12 +39,17 @@ export function surfIconOnlyOnLesson<T extends Day>(days: T[]): T[] {
   return days;
 }
 
+/** Starts with a capitalised place name whose first part (before ; · — or a bracket) says Beach/Playa, and no leading icon. */
+const NAMED_BEACH_NO_ICON = /^(?!\p{Extended_Pictographic}|Beach time)(?=[A-Z\u02BB])[^;·—(]*\b(?:Beach|Playa)\b/u;
+
 /** A named beach slot shows the beach icon, not the family-activity icon ("👨‍👩‍👧 Ala Moana Beach"). */
 export function beachIconOnBeaches<T extends Day>(days: T[]): T[] {
   for (const d of days) {
     for (const slot of ["morning", "afternoon"] as const) {
       const v = d[slot] || "";
       if (/^👨‍👩‍👧(?:‍👦)?\s+[^;·]*\b(?:beach|bay|playa)\b/i.test(v)) d[slot] = v.replace(/^👨‍👩‍👧(?:‍👦)?/, "🏖");
+      // A named beach with no icon at all ("Ala Moana Beach") gets the same 🏖 as Kailua (v1.20.11).
+      else if (NAMED_BEACH_NO_ICON.test(v) && !/surf lesson|snorkel/i.test(v)) d[slot] = `🏖 ${v}`;
     }
   }
   return days;

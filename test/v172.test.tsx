@@ -77,7 +77,7 @@ function gcWx() {
 }
 
 test("v1.17.2: a half-day attraction is not stacked with several afternoon add-ons", () => {
-  assert.ok(isFullOrHalfDayAttraction("Warner Bros. Studio Tour London (book ahead)"));
+  assert.ok(isFullOrHalfDayAttraction("Warner Bros. Studio Tour London (a grown-up books ahead)"));
   assert.ok(isFullOrHalfDayAttraction("Windsor Castle"));
   assert.ok(isBigSight("Tower of London"));
   assert.ok(isBigSight("Victoria and Albert Museum"));

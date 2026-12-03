@@ -7,7 +7,7 @@ import { curatedInterestVenues, unplacedInterestNotes } from "../shared/interest
 test("v1.20.10: a day never plans two picnics", () => {
   const days: any[] = [
     { morning: "Ala Moana Beach", afternoon: "Shady picnic in a park", evening: "Takeaway dinner and a picnic back at your stay" },
-    { morning: "Diamond Head hike / crater (book ahead)", afternoon: "Pool time", evening: "Food trucks or a food court near your stay" },
+    { morning: "Diamond Head hike / crater (a grown-up books ahead)", afternoon: "Pool time", evening: "Food trucks or a food court near your stay" },
   ];
   noDoublePicnic(days);
   assert.equal(days[0].afternoon, "Shady picnic in a park");
@@ -23,7 +23,7 @@ test("v1.20.10: a day never plans two picnics", () => {
 test("v1.20.10: the surfer icon is only on the surf lesson when one is planned", () => {
   const days: any[] = [
     { morning: "🏄 Kailua Beach", afternoon: "Pool time" },
-    { morning: "Beginner surf lesson at Waikiki (book a family lesson)", afternoon: "Bishop Museum" },
+    { morning: "Beginner surf lesson at Waikiki (a grown-up books a family lesson)", afternoon: "Bishop Museum" },
   ];
   surfIconOnlyOnLesson(days);
   assert.equal(days[0].morning, "🏖 Kailua Beach");
@@ -36,7 +36,7 @@ test("v1.20.10: the surfer icon is only on the surf lesson when one is planned",
 
 test("v1.20.10: Waikiki is spelled one way in TripFill's own text", () => {
   assert.equal(oneWaikikiSpelling("Beginner surf lesson at Waikīkī"), "Beginner surf lesson at Waikiki");
-  const days: any[] = [{ morning: "Beginner surf lesson at Waikīkī (book a family lesson)", afternoon: "Waikiki Aquarium", rainyBackup: "If it rains: Royal Hawaiian Center (covered shops in Waikīkī)" }];
+  const days: any[] = [{ morning: "Beginner surf lesson at Waikīkī (a grown-up books a family lesson)", afternoon: "Waikiki Aquarium", rainyBackup: "If it rains: Royal Hawaiian Center (covered shops in Waikīkī)" }];
   polishDayWording(days);
   assert.ok(!JSON.stringify(days).includes("Waikīkī"));
   for (const v of curatedInterestVenues("surfing lessons, beach, luau, turtles", "Honolulu")) assert.ok(!v.name.includes("Waikīkī"), v.name);

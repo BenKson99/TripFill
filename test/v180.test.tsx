@@ -302,5 +302,5 @@ test("v1.18: a Cancún itinerary names family beaches or ruins, not a cinema, an
   const mid = days.filter(d => !isTravelOrLeaveDay(d));
   assert.ok(mid.some(d => /lifeguards|beach flag/i.test(d.notes || "")), text);
   assert.ok(mid.some(d => /nap break back at the hotel/i.test(d.notes || "")), text);
-  assert.ok(mid.some(d => /comfortable pace|shade and a place to sit/i.test(d.notes || "")), text);
+  assert.ok(mid.some(d => /easy pace today|shady spots and benches/i.test(d.notes || "")), text);
 });

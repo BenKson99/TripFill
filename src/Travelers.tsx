@@ -41,16 +41,23 @@ export function setAllTypes(all: PackingMember[] | undefined, count: unknown, ty
 
 /** One traveler editor used by both the Plan questionnaire and ⚙ Settings → Packing. */
 export function TravelerFields({ members, onEdit, onEditAll, disabled, idPrefix, T = (s: string) => s }: { members: PackingMember[]; onEdit: (id: string, patch: { name?: string; type?: string; age?: number | null }) => void; onEditAll?: (type: string) => void; disabled?: boolean; idPrefix: string; T?: (s: string) => string }) {
-  return <div className="packing-members traveler-fields">{members.length >= 2 && onEditAll && <div className="set-everyone" data-testid={`${idPrefix}-set-everyone`}>
-    <label>Set everyone to<select aria-label="Set everyone to" defaultValue="" disabled={disabled} onChange={e => { const v = e.target.value; if (v !== "") onEditAll(v === "unset" ? "" : v); e.target.selectedIndex = 0; }}>
-      <option value="">Choose type…</option>{PROFILES.map(k => <option key={k} value={k}>{PROFILE_LABELS[k]}</option>)}<option value="unset">Not set (general)</option>
-    </select></label>
-  </div>}{members.map((m, i) => { const val = typeValue(m); return <div key={m.id} className="packing-member" data-testid={`${idPrefix}-${m.id}`}>
+  return <div className="packing-members traveler-fields">{members.length >= 2 && onEditAll && <SetEveryone idPrefix={idPrefix} disabled={disabled} onEditAll={onEditAll} />}{members.map((m, i) => { const val = typeValue(m); return <div key={m.id} className="packing-member" data-testid={`${idPrefix}-${m.id}`}>
     <label>{T(`Traveller ${i + 1} name`)}<NameInput index={i} name={m.name} disabled={disabled} onCommit={name => onEdit(m.id, { name })} /></label>
     <label>{T("Traveller type")}<select aria-label={`Traveler type for traveler ${i + 1}`} value={val} disabled={disabled} onChange={e => onEdit(m.id, { type: e.target.value })}>
       <option value="">Not set (general)</option>{PROFILES.map(k => <option key={k} value={k}>{PROFILE_LABELS[k]}</option>)}{val === "child" && <option value="child">Child (unspecified)</option>}</select></label>
     <label>Age <small className="muted">(optional)</small><input data-testid={`${idPrefix}-${m.id}-age`} aria-label={`Age for traveler ${i + 1}`} type="number" min={0} max={MAX_TRAVELER_AGE} inputMode="numeric" value={m.age ?? ""} disabled={disabled} onChange={e => { const raw = e.target.value; onEdit(m.id, { age: raw === "" ? null : Math.max(0, Math.min(MAX_TRAVELER_AGE, Math.round(Number(raw)))) }); }} /></label>
   </div>; })}</div>;
+}
+
+/** "Set everyone to" only changes rows when you press Use for everyone — moving through the list with the keyboard never overwrites types (v1.20.11). */
+function SetEveryone({ idPrefix, disabled, onEditAll }: { idPrefix: string; disabled?: boolean; onEditAll: (type: string) => void }) {
+  const [pick, setPick] = useState("");
+  return <div className="set-everyone" data-testid={`${idPrefix}-set-everyone`}>
+    <label>Set everyone to<select aria-label="Set everyone to" value={pick} disabled={disabled} onChange={e => setPick(e.target.value)}>
+      <option value="">Choose type…</option>{PROFILES.map(k => <option key={k} value={k}>{PROFILE_LABELS[k]}</option>)}<option value="unset">Not set (general)</option>
+    </select></label>
+    <button type="button" className="ghost small set-everyone-apply" data-testid={`${idPrefix}-set-everyone-apply`} disabled={disabled} onClick={() => { if (!pick) return; onEditAll(pick === "unset" ? "" : pick); setPick(""); }}>Use for everyone</button>
+  </div>;
 }
 
 type Any = any;

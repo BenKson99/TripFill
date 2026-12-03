@@ -40,7 +40,7 @@ test("v1.14.2: Waterfront is not a museum; aquarium is not a snorkel spot", () =
   assert.match(blob, /🖼 (Zeitz|Iziko)/, blob);
   assert.doesNotMatch(blob, /🖼 V&A Waterfront/, blob);
   assert.doesNotMatch(blob, /🤿 Two Oceans Aquarium/, blob);
-  assert.match(blob, /🤿 Guided snorkel or dive trip \(book an operator\)/, blob);
+  assert.match(blob, /🤿 Guided snorkel or dive trip \(a grown-up books a guide\)/, blob);
   assert.match(blob, /🏖 (Camps Bay Beach|Clifton Beach|Muizenberg Beach)/, blob);
   assert.doesNotMatch(blob, /Beach time at a nearby beach/, blob);
   assert.ok(mid.some(d => /🍷 Groot Constantia/.test(d.afternoon)), `tasting should stay in the afternoon:\n${blob}`);

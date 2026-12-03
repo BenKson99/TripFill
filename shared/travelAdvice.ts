@@ -32,7 +32,7 @@ function countryMeta(cc?: string): { cur: string; lang: string; known: boolean }
 
 export const BEACH_SAFETY_NOTE = "Swim only where lifeguards are; check the beach flag colors; hold little hands in the waves";
 export const NAP_BREAK_NOTE = "Plan a nap break back at the hotel";
-export const SENIOR_PACE_NOTE = "Take the day at a comfortable pace — plan shade and a place to sit";
+export const SENIOR_PACE_NOTE = "Go at an easy pace today — find shady spots and benches for rest breaks";
 export const SENIOR_MEDS_NOTE = "Bring your usual medicines (grown-up reminder)";
 export const INFANT_PASSPORT_TASK = "Baby needs their own passport (grown-up task)";
 export const CONSENT_LETTER_TASK = "If a child is travelling without both parents, a grown-up should carry a consent letter";
