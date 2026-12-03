@@ -257,7 +257,7 @@ export function overnightDay2Morning(driveMin: number): string {
 /** Arrive/depart days, long drive days, and the morning after an overnight midpoint. */
 export function isTravelOrLeaveDay(d: { label?: string; morning?: string } | string): boolean {
   const text = typeof d === "string" ? d : `${d.label || ""} ${d.morning || ""}`;
-  return /Arrive|Depart|Finish the drive|Drive day|Fly overnight|land the next morning|You land this morning|Get outside in daylight/i.test(text);
+  return /Arrive|Depart|Finish the drive|Drive day|Fly overnight|you fly tonight|land the next morning|You land this morning|Get outside in daylight/i.test(text);
 }
 
 /** Eastbound long-haul overnight flight: 6h+ in the air and the destination is 4h or more ahead. */
@@ -276,11 +276,12 @@ export function jetLagNote(placeName: string | undefined, tzDiffHours: number | 
 }
 
 /** Day 1 of an eastbound overnight flight: say plainly when you leave and when you land. */
-export const OVERNIGHT_FLY_DAY1 = "Travel day — fly overnight";
-export const OVERNIGHT_FLY_DAY1_AFTERNOON = "Head to the airport (overnight flights usually leave in the late afternoon or evening)";
+/** Order a kid can follow: still home in the morning → airport in the afternoon → on the plane at night. */
+export const OVERNIGHT_FLY_DAY1 = "Pack and get ready at home — you fly tonight";
+export const OVERNIGHT_FLY_DAY1_AFTERNOON = "Go to the airport (overnight flights usually leave in the late afternoon or evening)";
 export function overnightFlyEvening(destName?: string): string {
   const name = (destName || "").split(",")[0].trim();
-  return `Sleep on the plane — you land${name ? ` in ${name}` : ""} tomorrow morning, ${name ? `${name} time` : "local time"}`;
+  return `On the plane — try to sleep. You land${name ? ` in ${name}` : ""} tomorrow morning, ${name ? `${name} time` : "local time"}`;
 }
 export const OVERNIGHT_FLY_DAY2 = "You land this morning — get outside in daylight, early bedtime tonight";
 
@@ -392,6 +393,21 @@ export function placeLuauOnLightDay<T extends { morning?: string; afternoon?: st
   const swap = lighter.evening;
   lighter.evening = host.evening;
   host.evening = swap && !/luau/i.test(swap) ? swap : "Early dinner near your stay";
+  return days;
+}
+
+/** A luau is dinner and a show: never stack a second dinner on the same evening. */
+export const LUAU_DINNER_NOTE = "dinner and a show";
+export function luauIsDinner<T extends { evening?: string }>(days: T[]): T[] {
+  for (const d of days) {
+    const ev = d.evening || "";
+    if (!/luau|l[ūu]ʻ?au/i.test(ev)) continue;
+    const parts = ev.split(/\s*;\s*/).filter(Boolean);
+    const luau = parts.find(p => /luau|l[ūu]ʻ?au/i.test(p)) || ev;
+    const others = parts.filter(p => p !== luau && !/dinner|eat|food/i.test(p));
+    const main = /dinner/i.test(luau) ? luau : `${luau} — ${LUAU_DINNER_NOTE}`;
+    d.evening = [main, ...others].join("; ");
+  }
   return days;
 }
 

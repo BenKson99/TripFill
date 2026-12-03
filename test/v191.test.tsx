@@ -139,9 +139,8 @@ test("v1.19.1: a double-decker is a short add-on and is not wiped by a park-day 
   assert.ok(empty.some(d => /double-decker bus past Big Ben/i.test(d.afternoon)), empty.map(d => d.afternoon).join(" | "));
 });
 
-test("v1.19.1: family dinner fallback prefers a named place and says family-friendly pub", () => {
-  assert.match(CASUAL_DINNER_FALLBACK, /family-friendly pub/);
-  assert.ok(!/\ba pub\b/.test(CASUAL_DINNER_FALLBACK.replace("family-friendly pub", "")));
+test("v1.19.1: family dinner fallback prefers a named place and never says pub (1.20.5: kids-only line)", () => {
+  assert.ok(!/\bpub\b/i.test(CASUAL_DINNER_FALLBACK));
   const inp = londonLiveInput();
   const wx = {
     days: Array.from({ length: 8 }, (_, i) => ({ date: `2027-07-${String(10 + i).padStart(2, "0")}`, tmax: 22, tmin: 14, precipProb: 30, precipMm: 1, typical: true, summary: "Some rain likely" })),

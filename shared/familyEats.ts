@@ -59,7 +59,8 @@ export function familyDinnerList<T extends { name?: string; tag?: string; kind?:
   return casual.length ? casual : [];
 }
 
-export const CASUAL_DINNER_FALLBACK = "Casual family dinner near your stay (pizza, a family-friendly pub or a cafe)";
+/** Only used when kids are on the trip, so no pubs here. */
+export const CASUAL_DINNER_FALLBACK = "Casual family dinner near your stay (pizza, pasta or a cafe)";
 /** Varied generic dinners, each used at most once per trip, after named places run out. */
 export const FAMILY_GENERIC_DINNERS = [
   CASUAL_DINNER_FALLBACK,
@@ -79,6 +80,17 @@ export const ADULT_GENERIC_DINNERS = [
 export const GENERIC_DINNER_LAST = "Dinner near your stay — your pick";
 
 /** Places described as a grown-up scene (singles crowd, cocktail lounge, adults only) — not a kids' dinner. */
+/** With kids under 8: a grown-up "dining experience" (gallery rooftop rooms, "spectacular food") with no kid food on the listing. */
+export function isUpscaleForLittleKids(e: { name?: string; tag?: string; kind?: string; description?: string; cuisine?: string; cuisineEvidence?: string } | string): boolean {
+  if (isFineDining(e)) return true;
+  if (typeof e === "string") return false;
+  const blob = `${e.name || ""} ${e.description || ""}`;
+  if (/kids'? menu|children'?s menu|family[- ]friendly/i.test(blob)) return false;
+  const grownUp = /dining experience|spectacular (?:food|views|cuisine)|elegant|refined|sophisticated|champagne|wine list|sommelier|rooftop (?:restaurant|dining)|\b\d+(?:st|nd|rd|th) floor of (?:the )?[\w' ]*(?:gallery|museum)|(?:gallery|museum)'?s? (?:restaurant|dining room)/i.test(blob);
+  if (!grownUp) return false;
+  return !isCasualFamilyEat(e) && !dinnerFoodHint(e);
+}
+
 export function isAdultScene(e: { name?: string; description?: string } | string): boolean {
   const blob = typeof e === "string" ? e : `${e.name || ""} ${e.description || ""}`;
   return /\b(?:single|singles)\)? clientele|\(often single\)|cocktail (?:lounge|bar)|adults[- ]only|no children|over[- ]18s?\b|21\+|nightclub|hen (?:and|&) stag|strip club/i.test(blob);

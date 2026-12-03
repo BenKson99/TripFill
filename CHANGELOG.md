@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.20.5 — No "About 0", Clear starts fresh, kid-safe dinners, clearer flight day
+
+From the live 1.20.4 London and Honolulu persona QA.
+
+- **Weather words:** zero rainy days reads “No rainy days expected” (was “About 0 rainy days”); same for snowy days.
+- **Clear:** the Clear button now asks “Clear this plan and start a new trip?” and resets the whole form (destination, dates, travelers, interests) and reopens it, not just the plan. Home city and settings stay. The reset survives a reload.
+- **Dinners with kids under 8:** grown-up “dining experience” rooms with no kid food on the listing (e.g. The Portrait Restaurant, “spectacular food … 5th floor of the National Portrait Gallery. A must-do dining experience.”) are skipped. Places with a kids' menu or a food hint stay.
+- **Overnight flight Day 1** now reads in order: “Pack and get ready at home — you fly tonight” / “Go to the airport (overnight flights usually leave in the late afternoon or evening)” / “On the plane — try to sleep. You land in London tomorrow morning, London time”.
+- **Grandparent pace note:** “Take the day at a comfortable pace — plan shade and a place to sit” shows once (first full day with room for notes) and again only on hike or climb days, instead of every day.
+- **Luau:** a luau evening is the dinner (“Family luau (book ahead) — dinner and a show”); it no longer stacks a second named dinner on the same line.
+- **Family dinner line:** “Casual family dinner near your stay (pizza, pasta or a cafe)” — no pub when kids are along.
+- **Dev:** `scripts/profile-typing.mjs` (Event Timing profile of typing into the Edit form; showed the 1.20.4 Destination lag was the QA computer, not the app).
+- **Tests:** 300 (7 new in `test/v205.test.ts`; older tests updated for the new wording). Clear checked in a production build with Playwright (Orlando saved plan → Clear → blank Destination, 2 default travelers, no plan; still blank after reload).
+- Budget is unchanged. Cache keys are unchanged (`places|v25`, `eats|v12`): the dinner change is a plan-time filter.
+
 ## 1.20.4 — Plain weather words, clear flight days, rain-aware afternoons, food hints
 
 From the live 1.20.3 London persona QA.

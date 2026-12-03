@@ -8,7 +8,7 @@ import { isRealisticDayTrip } from "../shared/activities.js";
 import type { Highlight } from "./places.js";
 import { preferredHighlights } from "./preferences.js";
 import type { Eat } from "./eats.js";
-import { familyDinnerList, dinnerFoodHint, CASUAL_DINNER_FALLBACK, eatBrandKey, FAMILY_GENERIC_DINNERS, ADULT_GENERIC_DINNERS, GENERIC_DINNER_LAST } from "../shared/familyEats.js";
+import { familyDinnerList, isUpscaleForLittleKids, dinnerFoodHint, CASUAL_DINNER_FALLBACK, eatBrandKey, FAMILY_GENERIC_DINNERS, ADULT_GENERIC_DINNERS, GENERIC_DINNER_LAST } from "../shared/familyEats.js";
 import { filterDinnerList, filterHighlightList, preferFamilySights, isUnsolicitedReligiousAttraction } from "../shared/junkVenues.js";
 import { hasInfantTraveler, hasSeniorTraveler, preferredFamilyBeaches } from "../shared/travelAdvice.js";
 import { isIndoorishBackup, curatedInterestVenues, curatedIndoorBackups } from "../shared/interestVenues.js";
@@ -73,9 +73,10 @@ export function itinerary(inp: TripInput, w: WeatherResult, hl: Highlight[], foo
   const nearFood = food.filter(e => isNearBase(e as any, { smallChild: youngDrive }) && !isOffParkBase(e?.name, destName));
   const abroad = opts.domestic === false;
   const dinnerOpts = { kids: casualDinner, infant: hasInfantTraveler(inp), senior: hasSeniorTraveler(inp), abroad };
-  const dinnerFilter = (list: Eat[]) => casualDinner || dinnerOpts.senior || abroad
+  const under8 = hasChildUnder(8, inp);
+  const dinnerFilter = (list: Eat[]) => (casualDinner || dinnerOpts.senior || abroad
     ? filterDinnerList(familyDinnerList(list, casualDinner), dinnerOpts)
-    : filterDinnerList(list, dinnerOpts);
+    : filterDinnerList(list, dinnerOpts)).filter(e => !(under8 && isUpscaleForLittleKids(e)));
   const brandCount = (list: Eat[]) => new Set(list.filter(e => e.name).map(e => eatBrandKey(e))).size;
   const nearDinners = dinnerFilter(nearFood.length ? nearFood : food);
   // Widen the radius before falling back to generic lines: keep near places first, then add farther ones.

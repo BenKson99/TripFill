@@ -128,8 +128,8 @@ test("v1.17: eastbound overnight flights get a fly-night Day 1, a light Day 2, a
   });
   assert.match(days[0].label, /Fly/);
   assert.equal(days[0].morning, OVERNIGHT_FLY_DAY1);
-  assert.match(days[0].afternoon, /Head to the airport/);
-  assert.match(days[0].evening, /you land in London tomorrow morning, London time/);
+  assert.match(days[0].afternoon, /Go to the airport/);
+  assert.match(days[0].evening, /You land in London tomorrow morning, London time/);
   assert.match(days[0].notes, /6 hours ahead/);
   assert.ok(!/currency|SIM/i.test(`${days[0].morning} ${days[0].afternoon} ${days[0].evening}`));
   assert.match(days[1].label, /Arrive/);

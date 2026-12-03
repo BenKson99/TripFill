@@ -10,7 +10,7 @@ import {
 import { driveLabel } from "./plan.js";
 import { dedupeItineraryPlaces, releasePlaceFromOtherSlots } from "./itineraryPlaces.js";
 import { presetItinerary, type Preset } from "./presets.js";
-import { farDayTrip, paceItineraryForKids, applyKidPaceNotes, indoorRestOnRainyDays, moveAddOnsOffBigDays, refreshKidPaceNotes, fillPreferredParks, ensureParkDayRest, capItineraryNotes, capItinerarySlots, ensureYoungChildRest, unglueRestAddOns, polishBeachDays, placeLuauOnLightDay, varyRestAfternoons, dedupeShortAddOns, placeBeachSafetyNote, isTravelOrLeaveDay, tripHasKids, hasChildUnder, softenHikesForKidsAndHeat, EASY_RIM_WALK, EASY_RIM_AFTERNOON, splitAddOns, joinAddOns, stripOrphanHikeContinues, dedupeRestAfternoon } from "../shared/family.js";
+import { farDayTrip, paceItineraryForKids, applyKidPaceNotes, indoorRestOnRainyDays, moveAddOnsOffBigDays, refreshKidPaceNotes, fillPreferredParks, ensureParkDayRest, capItineraryNotes, capItinerarySlots, ensureYoungChildRest, unglueRestAddOns, polishBeachDays, placeLuauOnLightDay, luauIsDinner, varyRestAfternoons, dedupeShortAddOns, placeBeachSafetyNote, isTravelOrLeaveDay, tripHasKids, hasChildUnder, softenHikesForKidsAndHeat, EASY_RIM_WALK, EASY_RIM_AFTERNOON, splitAddOns, joinAddOns, stripOrphanHikeContinues, dedupeRestAfternoon } from "../shared/family.js";
 import { isDestinationItself, isLodgingOrStay, isVagueSight, isNearBase, curatedParkSights, visitorCenterName, isHikeInOrInnerCanyon, isOffParkBase } from "../shared/nationalParks.js";
 import { applyInterestVenues, applyInterestAddOns, fillNamedAfternoons, replaceVagueNearbySlots, reassignUsedRainBackups, assignUniqueRainBackups, isIndoorishBackup, curatedInterestVenues, curatedIndoorBackups, applyKidPlaceHints, attachCuratedInterestNotes, clusterPearlHarbor, avoidHeavyEveningOnPearlHarbor, preferKidMuseums } from "../shared/interestVenues.js";
 import { filterHighlightList, isJunkSight, isUnsolicitedReligiousAttraction, namedIceCream } from "../shared/junkVenues.js";
@@ -386,9 +386,16 @@ export function runActivitySchedule(days: ItinDay[], inp: TripInput, w: WeatherR
     }
   }
   if (hasSeniorTraveler(inp)) {
+    // Said once on the first full day, then again only on a hike or climb day, where it still helps.
+    let said = false;
     for (const d of days) {
       if (isTravelOrLeaveDay(d)) continue;
+      const hard = /\b(hike|hiking|climb|crater|trail|summit|steps)\b/i.test(`${d.morning} ${d.afternoon}`);
+      if (said && !hard) continue;
+      // Notes are capped at 3 later; put the one-time note on a day with room so it isn't cut.
+      if (!said && (d.notes || "").split(" · ").filter(Boolean).length >= 3 && days.some(o => o !== d && !isTravelOrLeaveDay(o) && (o.notes || "").split(" · ").filter(Boolean).length < 3)) continue;
       if (!d.notes?.includes(SENIOR_PACE_NOTE)) d.notes = [d.notes, SENIOR_PACE_NOTE].filter(Boolean).join(" · ");
+      said = true;
     }
   }
   for (const d of days) {
@@ -412,6 +419,7 @@ export function runActivitySchedule(days: ItinDay[], inp: TripInput, w: WeatherR
   polishBeachDays(days, placeName, isTravelOrLeaveDay);
   avoidHeavyEveningOnPearlHarbor(days, isTravelOrLeaveDay);
   placeLuauOnLightDay(days, isTravelOrLeaveDay);
+  luauIsDinner(days);
   stripOrphanHikeContinues(days, placeName);
   dedupeRestAfternoon(days, placeName);
   ensureYoungChildRest(days, inp, usable);

@@ -112,11 +112,12 @@ function DeferredMapView(props: any) {
 export default function App() {
   const [saved] = useState(() => { try { return readSaved(localStorage); } catch (e: Any) { return { form: null, plan: null, error: friendlyError(e.message) + " Your original browser data has not been overwritten." }; } });
   const recoveryPending = useRef(!!(saved && "error" in saved));
-  const [form, setForm] = useState<Any>(() => {
-    const f = withMembers(saved?.form || { ...normalizePreferences(), destination: "", start: plus(10), end: plus(16), travelers: 2, purpose: "Leisure", style: "Mix", interests: "" }, saved?.plan);
-    const travelMode = f.travelMode || resolveTravelMode(saved?.plan?.input, saved?.plan?.trip?.distanceKm);
+  const startForm = (savedForm: Any, savedPlan: Any) => {
+    const f = withMembers(savedForm || { ...normalizePreferences(), destination: "", start: plus(10), end: plus(16), travelers: 2, purpose: "Leisure", style: "Mix", interests: "" }, savedPlan);
+    const travelMode = f.travelMode || resolveTravelMode(savedPlan?.input, savedPlan?.trip?.distanceKm);
     return syncActivityInput({ ...f, travelMode });
-  });
+  };
+  const [form, setForm] = useState<Any>(() => startForm(saved?.form, saved?.plan));
   const [plan, setPlan] = useState<Any>(saved?.plan || null);
   const [matches, setMatches] = useState<Any[] | null>(null);
   const [unit, setUnit] = useState<"C" | "F">(() => (localStorage.getItem(KEY + ":unit") as "C" | "F") || defaultUnit());
@@ -448,7 +449,7 @@ export default function App() {
             <button onClick={download}><Download size={16} />Export JSON</button>
             <InstallButton />
             <button data-testid="ics" onClick={() => downloadIcs(plan, T)} title="All-day events for each itinerary day + open checklist items. Imports into Google Calendar (Settings → Import), Apple Calendar and Outlook."><CalendarPlus size={16} />Calendar (.ics)</button>
-            {!readOnly && <button className="ghost" onClick={() => { if (confirm("Clear this plan?")) setPlan(null); }}>Clear</button>}
+            {!readOnly && <button className="ghost" onClick={() => { if (confirm("Clear this plan and start a new trip?")) { setPlan(null); setForm(startForm(null, null)); setMatches(null); setErr(""); setShareMsg(""); setShareUrl(""); setEditTrip(true); setTab("plan"); window.scrollTo?.(0, 0); } }}>Clear</button>}
           </>}
         </div>
           {plan && shareMsg && !readOnly && <div className="card noprint small" data-testid="share-msg">{shareMsg}{shareUrl && <input id="share-url" readOnly value={shareUrl} onFocus={e => e.target.select()} />}<span className="muted"> Anyone with the full link can read this snapshot, including custom notes. Avoid sensitive details. Edits are not synced.</span></div>}

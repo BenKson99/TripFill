@@ -28,9 +28,9 @@ test("v1.20.4: weather header uses plain words, not 'Wet days ~1' or 'not a fore
 });
 
 test("v1.20.4: overnight-flight days say when you land, and the jet-lag note says what to do about sleep", () => {
-  assert.match(OVERNIGHT_FLY_DAY1, /fly overnight/i);
+  assert.match(OVERNIGHT_FLY_DAY1, /you fly tonight/i);
   assert.match(OVERNIGHT_FLY_DAY1_AFTERNOON, /airport/);
-  assert.equal(overnightFlyEvening("London, England"), "Sleep on the plane — you land in London tomorrow morning, London time");
+  assert.equal(overnightFlyEvening("London, England"), "On the plane — try to sleep. You land in London tomorrow morning, London time");
   assert.match(OVERNIGHT_FLY_DAY2, /You land this morning/);
   assert.ok(isTravelOrLeaveDay({ label: "Day 1 · Fly", morning: OVERNIGHT_FLY_DAY1 }));
   assert.ok(isTravelOrLeaveDay({ label: "Day 2", morning: OVERNIGHT_FLY_DAY2 }));

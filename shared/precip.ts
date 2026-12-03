@@ -156,8 +156,9 @@ export function wetDaysSummary(days: PrecipDay[] = []): { count: number; label: 
   return { count, label: daysWord(count, "rainy") };
 }
 
-/** "About 1 rainy day" / "About 3 snowy days" — plain words instead of "Wet days ~1". */
+/** "About 1 rainy day" / "About 3 snowy days" / "No rainy days expected" — plain words instead of "Wet days ~1" or "About 0". */
 export function daysWord(count: number, kind: "rainy" | "snowy"): string {
+  if (!count) return `No ${kind} days expected`;
   return `About ${count} ${kind} day${count === 1 ? "" : "s"}`;
 }
 
