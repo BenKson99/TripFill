@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.20.14 — Packing totals explained, swimwear once, no empty gap beside “Who's traveling?”
+
+From the live 1.20.13 Honolulu persona QA (which passed with no FAILs).
+
+- **Packing totals explained:** with Simple mode off, the big “0 of 121 packed” is the full list, where each person's things are their own row. A line under it now says: “This full list counts each person's things one by one (5 toothbrushes count as 5). Simple mode puts the same things together, so it shows 34 things.” — the same number as Simple mode's “Show all 34 things”. Nothing is hidden; the line only shows when the two numbers differ.
+- **Swimwear once:** a beach + surfing trip no longer lists both “Swimwear & rash guard” and “Swimwear — 2 each”. Each person gets one “Swimwear & rash guard” row with 2 sets (“Beach days and surfing — 2 sets so one can dry…”). Beach-only trips still pack plain Swimwear.
+- **No empty gap in the form:** 1 Where and 2 When now sit side by side on the first row (Where got wider, so “Seattle, Washington…” fits), and 3 Who has its own full-width row below with traveler cards three across. The tall traveler list no longer leaves a big empty cream space beside it. The Travelers number box is a sensible width. Phones: one column as before.
+- **Highlight cards without blank boxes:** the editable description now fits its text (one line for a one-line blurb) instead of a 3-row box with empty space and a resize handle. You can still tap it to edit; an empty one says “Tap to write about this place”.
+- **Restaurant branches grouped:** Zippy's, Zippy's Nimitz, Zippy's Makiki and Zippy's Dillingham show as one Zippy's card with “4 places with this name around town — go to the closest one.” (same chain key the dinner picker already uses).
+- **Map:** highlight pins now match their day the same way the highlight cards do (a card name with a “(a grown-up books ahead)” note still pins its day). Places with no coordinates still get no pin; a line under the map now names the middle days with no pin (“No pin for Day 3, Day 4, Day 5 and Day 7 — we don't have exact map spots for those places yet.”). Fly/arrive/depart days are not listed.
+- Budget untouched. No cache key changes. Tests: `test/v2014.test.tsx`.
+
 ## 1.20.13 — No empty tan box on the form, typed interests show as picked, honest packing counts
 
 From the live 1.20.12 Honolulu persona QA (which passed with no FAILs).

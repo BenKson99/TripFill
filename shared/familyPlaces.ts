@@ -1,7 +1,7 @@
 import { isHikeInOrInnerCanyon } from "./nationalParks.js";
 import { formatShortDuration } from "./distance.js";
 import { isNightlifeVenue, isRestaurantLike } from "./activities.js";
-import { familyEatScore } from "./familyEats.js";
+import { eatBrandKey, familyEatScore } from "./familyEats.js";
 import { funHighlightHint } from "./funHints.js";
 
 const KID_GOOD = /\b(playground|play\s*area|kids[_\s-]?area|children'?s?\s*(museum|zoo|garden|theatre|theater|park)|family|zoo|aquarium|theme park|amusement park|water park|splash|legoland|disney|science centre|science center|fairground|carnival|miniature|petting)\b/i;
@@ -95,3 +95,17 @@ export function highlightReason(h: { name?: string; type?: string; description?:
   return [caveat, reason].filter(Boolean).join(" · ");
 }
 
+
+/** v1.20.14: branches of one local chain ("Zippy's", "Zippy's Nimitz") share the same key the dinner picker uses. */
+/** Keep the first card of each chain; return how many branches each kept card stands for. */
+export function groupBranches<T extends { name?: string }>(list: T[]): { list: T[]; branches: Map<T, number> } {
+  const firstByKey = new Map<string, T>(), branches = new Map<T, number>(), out: T[] = [];
+  for (const e of list || []) {
+    const k = eatBrandKey(e as any);
+    const first = k ? firstByKey.get(k) : undefined;
+    if (first) { branches.set(first, (branches.get(first) || 1) + 1); continue; }
+    if (k) firstByKey.set(k, e);
+    out.push(e);
+  }
+  return { list: out, branches };
+}

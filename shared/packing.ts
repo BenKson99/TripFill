@@ -559,6 +559,18 @@ export function suggestPacking(plan: any, rawSettings?: Partial<PackingSettings>
       Object.assign(i, { item: "Sunglasses", id, suggestionId: id, reason: "Sunny days — sunscreen is the reef-safe one on this list" });
     }
   }
+  // v1.20.14: swimwear once. A beach + surfing trip keeps one "Swimwear & rash guard" row (with the beach row's count).
+  for (const m of members) {
+    const all = groups.flatMap(g => g.items.map(i => ({ g, i }))).filter(x => x.i.owner === m.id);
+    const plain = all.find(x => /^swimwear$/i.test(x.i.item.trim()));
+    const rash = all.find(x => /^swimwear & rash guard$/i.test(x.i.item.trim()));
+    if (!plain || !rash) continue;
+    rash.i.quantity = quantity(Math.max(plain.i.quantity, rash.i.quantity));
+    rash.i.reason = "Beach days and surfing — 2 sets so one can dry; the rash guard top helps with sun and board rub";
+    rash.i.essential = rash.i.essential || plain.i.essential;
+    plain.g.items = plain.g.items.filter(i => i !== plain.i);
+  }
+  for (let k = groups.length - 1; k >= 0; k--) if (!groups[k].items.length) groups.splice(k, 1);
   return { modelVersion: 2, settings: { ...settings, activityKits: kits, members: members.map(m => ({ ...m })) }, groups, dismissed: [], leaveAtHome: [] };
 }
 /** Explicit refresh: update unedited suggestions only, preserve checks/skips; never delete or resurrect removals. */
@@ -724,6 +736,15 @@ export function itemCategory(list: PackingList, id: string): string {
 }
 
 /** Simple-mode My stuff: essentials first, grouped by category. */
+/** v1.20.14: how many rows Simple mode shows ("Toothbrush — 1 each for 5 people" is one thing). */
+export function simpleThingsCount(list: PackingList): number {
+  return simpleMustPackGroups(list).reduce((n, g) => n + g.entries.length, 0);
+}
+/** v1.20.14: the full list counts each person's things one by one; say so, and give the Simple-mode number too. */
+export function fullListCountNote(total: number, things: number): string {
+  if (!total || things >= total) return "";
+  return `This full list counts each person's things one by one (5 toothbrushes count as 5). Simple mode puts the same things together, so it shows ${things} things.`;
+}
 export function simpleMustPackGroups(list: PackingList): { group: string; entries: SimpleEntry[]; rows: SimpleRow[] }[] {
   const { adults, kids } = simpleLists(list);
   const rows = [...adults, ...(kids || [])].filter(r => !r.item.skipped);

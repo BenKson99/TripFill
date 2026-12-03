@@ -9,7 +9,7 @@ import { ActivityPicker } from "./Activities";
 
 import { Settings } from "lucide-react";
 import { ChecklistCheckbox, ChecklistText } from "./Checklist";
-import { ACTIVITY_KITS, SHARED, TEMPLATE_KEY, addPackingItem, applyEssentials, filterPacking, inferActivityKits, makeEssentials, mergeSuggestions, movePackingItem, ownerLabel, packingItems, simpleLists, groupSimpleRows, simpleGroupLabel, updatePackingItems, bagLabel, bagsFor, type SimpleRow, type SimpleGroup, packingProgress, packingEncouragement, startHereItems, simpleMustPackGroups, SIMPLE_MUST_PACK_LIMIT, laundryChoice, laundryEveryFromChoice, midTripLaundryDay, shouldConfirmMarkAll, parseEssentials, quantity, removePackingItem, suggestPacking, tripDays, undoPackingRemoval, updatePackingItem, type ActivityKit, type PackingItem, type PackingList, type Stage, type LaundryChoice } from "../shared/packing";
+import { ACTIVITY_KITS, SHARED, TEMPLATE_KEY, addPackingItem, applyEssentials, filterPacking, inferActivityKits, makeEssentials, mergeSuggestions, movePackingItem, ownerLabel, packingItems, simpleLists, groupSimpleRows, simpleGroupLabel, updatePackingItems, bagLabel, bagsFor, type SimpleRow, type SimpleGroup, packingProgress, packingEncouragement, startHereItems, simpleMustPackGroups, simpleThingsCount, fullListCountNote, SIMPLE_MUST_PACK_LIMIT, laundryChoice, laundryEveryFromChoice, midTripLaundryDay, shouldConfirmMarkAll, parseEssentials, quantity, removePackingItem, suggestPacking, tripDays, undoPackingRemoval, updatePackingItem, type ActivityKit, type PackingItem, type PackingList, type Stage, type LaundryChoice } from "../shared/packing";
 import { GrownUpBadge, GrownUpHint } from "./GrownUp";
 
 const KIT_LABELS: Record<ActivityKit, string> = {
@@ -76,7 +76,7 @@ const DetailedPane = memo(function DetailedPane({ plan, p, readOnly, travelMode,
   const [search, setSearch] = useState(""), [category, setCategory] = useState("all"), [status, setStatus] = useState("all"), [bag, setBag] = useState("all");
   const [owner, setOwner] = useState("all");
   const [name, setName] = useState(""), [newGroup, setNewGroup] = useState("Clothing"), [newQty, setNewQty] = useState(1), [newOwner, setNewOwner] = useState(SHARED);
-  const all = packingItems(p), progress = packingProgress(all), pending = all.filter(i => i.essential && !i.checked && !i.skipped).length;
+  const all = packingItems(p), progress = packingProgress(all), countNote = useMemo(() => fullListCountNote(progress.total, simpleThingsCount(p)), [p, progress.total]), pending = all.filter(i => i.essential && !i.checked && !i.skipped).length;
   const toBuy = all.filter(i => !i.skipped && i.stage === "need-to-buy").length;
   const readyN = all.filter(i => !i.skipped && (i.stage || "ready") === "ready" && !i.checked).length;
   const departure = all.filter(i => !i.skipped && i.lastMinute && !i.checked).length;
@@ -111,8 +111,9 @@ const DetailedPane = memo(function DetailedPane({ plan, p, readOnly, travelMode,
 
     <div className="packing-overview">
       <div><span className="eyebrow">A little less to remember</span><h2>Your bags, in order.</h2><p>{tripDays(plan.input)} days · personal items are listed for each of {plan.input.travelers || members.length} traveler(s), with a separate shared list. Clothing quantities are for that traveler and include what they wear in transit.</p></div>
-      <div className="packing-score"><b>{progress.percent}%</b><span>{progress.packed} of {progress.total} packed</span><progress aria-label="Packing progress" value={progress.packed} max={Math.max(1, progress.total)} /></div>
+      <div className="packing-score"><b>{progress.percent}%</b><span data-testid="full-packed-count">{progress.packed} of {progress.total} packed</span><progress aria-label="Packing progress" value={progress.packed} max={Math.max(1, progress.total)} /></div>
     </div>
+    {countNote && <p className="muted small full-count-note" data-testid="full-count-note">{T(countNote)}</p>}
     <div className="packing-readiness" aria-live="polite" data-testid="packing-readiness">{packingEncouragement(p)}{progress.total && progress.packed !== progress.total ? <span className="muted"> {toBuy ? `${toBuy} to buy. ` : ""}{pending ? `${pending} essential items still open.` : ""}</span> : null}</div>
     <p className="muted small">Suggestions use available weather only ({plan.weather.source === "forecast" ? "forecast, not guaranteed" : plan.weather.source === "typical" ? "seasonal estimates, not a forecast" : "mixed / unknown basis"}). Weather-dependent items are marked Essential only when the forecast clearly supports them; otherwise they stay Optional because the weather is uncertain. Check the latest forecast for every stop. {plan.capped || tripDays(plan.input) > (plan.weather.days?.length || 0) ? "Weather may cover only part of this trip; quantities still use the full date range. Later legs may have no weather data." : ""}</p>
     <div className="packing-people noprint" role="tablist" aria-label="Packing lists">{owners.map(o => { const tabItems = o.id === "all" ? all : all.filter(i => (i.owner || SHARED) === o.id); const tab = packingProgress(tabItems); return <button key={o.id} type="button" role="tab" aria-selected={owner === o.id} className={owner === o.id ? "" : "ghost"} onClick={() => { setOwner(o.id); if (o.id !== "all") setNewOwner(o.id); }}>{o.name}<span className="muted"> {tab.packed}/{tab.total}</span></button>; })}</div>

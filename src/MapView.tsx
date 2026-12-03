@@ -12,10 +12,20 @@ export function pinsFor(highlights: Any[], itinerary: Any[]): Pin[] {
     let day: number | null = null, slot: string | undefined, dayLabel: string | undefined;
     itinerary.forEach((d: Any, i: number) => {
       if (day != null) return;
-      for (const s of ["morning", "afternoon", "evening"]) if ((d[s] || "").includes(h.name)) { day = i; slot = s; dayLabel = d.label; return; }
+      // v1.20.14: match like the highlight cards do — "Diamond Head hike (a grown-up books ahead)" still pins its day.
+      const stem = (h.name || "").replace(/\s*\([^)]*\)\s*$/, "").trim();
+      for (const s of ["morning", "afternoon", "evening"]) { const t = d[s] || ""; if (t.includes(h.name) || (stem.length >= 5 && t.includes(stem))) { day = i; slot = s; dayLabel = d.label; return; } }
     });
     return { name: h.name, lat: h.lat, lon: h.lon, day, slot, dayLabel, url: h.url, type: h.type };
   });
+}
+
+/** v1.20.14: middle days (not arrive/depart) that have no pin, so the map can say why instead of looking broken. */
+export function daysWithoutPins(pins: Pin[], itinerary: Any[]): string[] {
+  const pinned = new Set(pins.filter(p => p.day != null).map(p => p.day));
+  return (itinerary || []).map((d: Any, i: number) => ({ d, i }))
+    .filter(({ d, i }) => !pinned.has(i) && !/\b(arrive|depart|fly)\b/i.test(d?.label || ""))
+    .map(({ d, i }) => (d?.label || "").match(/Day\s+\d+/i)?.[0] || `Day ${i + 1}`);
 }
 
 export function MapView({ pins, center, legend, route }: { pins: Pin[]; center: { lat: number; lon: number; name?: string }[]; route?: boolean; legend: { label: string; color: string }[] }) {

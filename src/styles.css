@@ -533,3 +533,13 @@ button.generate-btn{font-size:1.15rem;font-weight:800;min-height:48px;padding:.7
 .typed-chip{cursor:pointer}
 .typed-chip .typed-x{margin-left:.25rem;opacity:.7}
 button.add-note{display:inline-block;margin:.2rem 0 .1rem;font-size:.85rem}
+/* v1.20.14: Where and When sit side by side on the first row; Who gets its own full-width row below,
+   so the tall traveler list no longer leaves an empty cream gap under Where/When. */
+.form>.form-step[data-testid=step-where],.form>.form-step[data-testid=step-when]{grid-column:span 2}
+.form>.form-step.who-step{grid-column:1/-1}
+@media (max-width:420px){.form>.form-step[data-testid=step-where],.form>.form-step[data-testid=step-when]{grid-column:1/-1}}
+/* v1.20.14: editable highlight blurbs fit their text instead of showing blank rows */
+textarea.ed.fit-text{min-height:0}
+@supports (field-sizing:content){textarea.ed.fit-text{field-sizing:content;resize:none}}
+.full-count-note{margin:-4px 0 10px}
+.form>.who-step>label{max-width:14rem}

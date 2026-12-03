@@ -291,3 +291,14 @@ Confirm `/healthz` says **1.20.13**. Generate Honolulu with the `test/liveInputs
 - Packing (Simple mode): Start here says “Start with the 7 must-haves below…” with no full-list number; My stuff says “0/25 packed” and “Show all N things” where N is the number of rows that appear.
 - Days with no note show “+ Add a note”, not an empty box.
 - Restaurants: no Tiki's Grill & Bar; Leonard's Bakery under “Coffee shops & treats”; Zippy's blurb has no Denny's comparison.
+
+## Packing totals explained, swimwear once, form gap fixed (1.20.14)
+
+Confirm `/healthz` says **1.20.14**. Generate Honolulu with the `test/liveInputs.ts` family (Seattle → Honolulu, Jul 1–8 2027, 5 travelers, volcano, turtles, surfing lessons, luau, beach).
+
+- Packing (Simple off): under “0 of N packed” a line explains the full list counts each person's things one by one and that Simple mode shows M things; M matches Simple mode's “Show all M things”.
+- Packing: one “Swimwear & rash guard” row per person (2 sets), no separate “Swimwear — 2 each”.
+- Edit form: Where and When side by side; Who full width below with traveler cards three across; no empty cream gap.
+- Local highlights: description boxes fit their text, no blank rows under one-line blurbs.
+- Restaurants: one Zippy's card with “4 places with this name around town — go to the closest one.”
+- Map: a line under the map names middle days with no pin.

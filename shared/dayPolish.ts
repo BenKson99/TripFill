@@ -79,3 +79,11 @@ export function tidyBlurb(text?: string): string {
   text = text.replace(/^(?:the|an?)\s+(?:island|local|hawaiian|city)\s+(?:equivalent|version|answer)\s+(?:of|to)\s+(?:denny'?s|ihop|waffle house|a diner)\b[^.…]*[.…]?\s*/i, "A local family diner that people who live here love. ");
   return text.replace(/\b(among|with|by|for)((?:\s+[A-Z][\w'-]*)*\s+)(resident|local|visitor|tourist|student)'s(?=[\s,.;:!?…]|$)/g, (_m, pre, mid, w) => `${pre}${mid}${w}s`);
 }
+
+/** v1.20.14: rows for an editable highlight blurb — one row per ~60 characters, never extra blank rows (min 1, max 6). */
+export function highlightDescRows(text: string): number {
+  const t = (text || "").trim();
+  if (!t) return 1;
+  const lines = t.split("\n").reduce((n, line) => n + Math.max(1, Math.ceil(line.length / 60)), 0);
+  return Math.min(6, Math.max(1, lines));
+}
