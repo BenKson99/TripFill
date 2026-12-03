@@ -220,3 +220,7 @@ Confirm `/healthz` says **1.20.4**. London (Chicago home, Jul 10–17 2027, 2 ad
 ## No "About 0", Clear starts fresh, kid-safe dinners, clearer flight day (1.20.5)
 
 Confirm `/healthz` says **1.20.5**. Honolulu (Seattle home, Jul 1–8 2027, Mom/Dad/Girl 10/Boy 8/Grandparent, interests “volcano, turtles, surfing lessons, luau, beach”): the weather says “No rainy days expected”, not “About 0 rainy days”; the luau evening reads “Family luau (book ahead) — dinner and a show” with no second dinner; the comfortable-pace note shows once (plus the Diamond Head day), not every day; no dinner line says pub. London (Chicago home, Jul 10–17 2027, kids 10/7/7): Day 1 reads home → airport → plane in order; The Portrait Restaurant is not a dinner. Press Clear and accept: the form is blank (no destination, 2 travelers, no interests) and stays blank after reload. Budget is unchanged.
+
+## Clear asks in the app (1.20.6)
+
+Confirm `/healthz` says **1.20.6**. With any saved plan, click **Clear** (bottom actions): an in-app card “Start a new trip?” appears (no browser pop-up). “No, keep my plan”, Escape and clicking outside all keep the plan. “Yes, start a new trip” empties destination, dates, travelers and interests and reopens the form; home city and settings stay; reload keeps it cleared.

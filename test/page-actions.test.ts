@@ -15,7 +15,7 @@ test("v1.9.1: trip actions render once, after the tab panels, in a non-sticky fo
   const pos = order.map(o => block.indexOf(o)); assert.ok(pos.every(p => p >= 0), String(pos));
   assert.deepEqual([...pos].sort((a, b) => a - b), pos, "toolbar order preserved");
   assert.ok(block.indexOf("{plan && <>") < block.indexOf("Copy share link") && block.indexOf("Import trip JSON") < block.indexOf("{plan && <>"), "import works without a plan; plan actions need a plan");
-  assert.match(block, /\{!readOnly && <button data-testid="share"/); assert.match(block, /\{!readOnly && <button className="ghost" onClick=\{\(\) => \{ if \(confirm\("Clear/);
+  assert.match(block, /\{!readOnly && <button data-testid="share"/); assert.match(block, /\{!readOnly && <button className="ghost" data-testid="clear-trip"[^>]*onClick=\{\(\) => setAskClear\(true\)\}>Clear</); // 1.20.6: in-app dialog, not confirm()
   const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8"), rule = css.slice(css.indexOf(".page-actions{"));
   assert.ok(!/\.page-actions\{[^}]*position:\s*(fixed|sticky)/.test(rule));
 });

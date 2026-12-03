@@ -23,8 +23,9 @@ test("v1.20.5: zero rainy days reads 'No rainy days expected', not 'About 0'", (
 
 test("v1.20.5: Clear resets the trip form, not just the plan", () => {
   const app = readFileSync("src/App.tsx", "utf8");
-  const btn = app.match(/<button className="ghost" onClick=\{\(\) => \{ if \(confirm\("Clear[^]*?>Clear<\/button>/)?.[0] || "";
-  assert.ok(btn, "Clear button found");
+  // 1.20.6 moved the reset into clearTrip(), run from the in-app confirm dialog.
+  const btn = app.match(/const clearTrip = \(\) => \{[^\n]*/)?.[0] || "";
+  assert.ok(btn, "clearTrip found");
   assert.match(btn, /setPlan\(null\)/);
   assert.match(btn, /setForm\(startForm\(null, null\)\)/);
   assert.match(btn, /setEditTrip\(true\)/);

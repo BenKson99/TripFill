@@ -4,6 +4,7 @@ import { ChecklistCheckbox, ChecklistText } from "./Checklist";
 import { startTransition, useCallback, useEffect, useRef, useState } from "react";
 import { CalendarDays, Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Droplets, MapPin, Link2, Printer, Download, CalendarPlus, Upload, Plane, Sun, Thermometer, Users, Wallet } from "lucide-react";
 import { SettingsMenu } from "./SettingsMenu";
+import { ConfirmDialog, CLEAR_TRIP_TEXT } from "./ConfirmDialog";
 import { TravelerFields, travelerRows, editTraveler, setAllTypes, withMembers, syncFormMembers } from "./Travelers";
 import { TravelModeField } from "./TravelMode";
 import { resolveTravelMode, type TravelMode } from "../shared/travel";
@@ -161,6 +162,10 @@ export default function App() {
     return () => window.removeEventListener("beforeprint", all);
   }, []);
   const [editTrip, setEditTrip] = useState(() => !saved?.plan);
+  const [askClear, setAskClear] = useState(false);
+  const cancelClear = useCallback(() => setAskClear(false), []);
+  /** Clear: reset destination, dates, travelers and interests and reopen the form. Home city and settings stay. */
+  const clearTrip = () => { setAskClear(false); setPlan(null); setForm(startForm(null, null)); setMatches(null); setErr(""); setShareMsg(""); setShareUrl(""); setEditTrip(true); setTab("plan"); window.scrollTo?.(0, 0); };
   const scrollPlan = useRef(false);
   const [err, setErr] = useState(saved && "error" in saved ? saved.error || "" : "");
 
@@ -449,11 +454,12 @@ export default function App() {
             <button onClick={download}><Download size={16} />Export JSON</button>
             <InstallButton />
             <button data-testid="ics" onClick={() => downloadIcs(plan, T)} title="All-day events for each itinerary day + open checklist items. Imports into Google Calendar (Settings → Import), Apple Calendar and Outlook."><CalendarPlus size={16} />Calendar (.ics)</button>
-            {!readOnly && <button className="ghost" onClick={() => { if (confirm("Clear this plan and start a new trip?")) { setPlan(null); setForm(startForm(null, null)); setMatches(null); setErr(""); setShareMsg(""); setShareUrl(""); setEditTrip(true); setTab("plan"); window.scrollTo?.(0, 0); } }}>Clear</button>}
+            {!readOnly && <button className="ghost" data-testid="clear-trip" aria-haspopup="dialog" onClick={() => setAskClear(true)}>Clear</button>}
           </>}
         </div>
           {plan && shareMsg && !readOnly && <div className="card noprint small" data-testid="share-msg">{shareMsg}{shareUrl && <input id="share-url" readOnly value={shareUrl} onFocus={e => e.target.select()} />}<span className="muted"> Anyone with the full link can read this snapshot, including custom notes. Avoid sensitive details. Edits are not synced.</span></div>}
       </footer>
+      <ConfirmDialog open={askClear} testId="clear-confirm" title={T(CLEAR_TRIP_TEXT.title)} cancelLabel={T(CLEAR_TRIP_TEXT.cancel)} confirmLabel={T(CLEAR_TRIP_TEXT.confirm)} onCancel={cancelClear} onConfirm={clearTrip}>{T(CLEAR_TRIP_TEXT.body)}</ConfirmDialog>
     </div>
   );
 }

@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.20.6 — Clear asks in the app, not in a browser pop-up
+
+From the live 1.20.5 London QA: clicking Clear showed no box and did nothing in browsers that block pop-ups (box and automated browsers suppress `window.confirm`, which then answers “no”).
+
+- **Clear** now opens an in-app card: “Start a new trip?” / “This clears your plan, where you're going, your dates, your travellers and what you like to do. Your home city and settings stay.” with “No, keep my plan” and “Yes, start a new trip”. US homes see “travelers”.
+- “No, keep my plan” is focused first, so a stray Enter keeps the plan; Escape or clicking outside also keeps it. Tab stays inside the card, and focus goes back to Clear when it closes. Screen readers hear it as an alert dialog with its title and message.
+- “Yes, start a new trip” keeps the 1.20.5 reset: destination, dates, travelers and interests are cleared, the form reopens on the Plan tab at the top, share and error messages go away, and home city and settings stay.
+- Boho card styling (warm backdrop, rounded surface fading to the accent tint); buttons stack full-width on narrow phones; hidden when printing.
+- Tests (`test/v206.test.ts`) drive the real app in Chrome with no native dialog handler — any `alert`/`confirm`/`prompt` fails the test — covering Cancel, Escape, backdrop, focus trap, confirm reset and reload.
+- Budget untouched.
+
 ## 1.20.5 — No "About 0", Clear starts fresh, kid-safe dinners, clearer flight day
 
 From the live 1.20.4 London and Honolulu persona QA.
