@@ -436,6 +436,8 @@ function stripAlsoNearbyMajor(text: string): string {
   return (text || "").replace(/\s*Also nearby: [\s\S]*$/i, "").trim();
 }
 
+export const TWO_OUTINGS_PACE_NOTE = "with kids — a busy day with two stops, so take a snack and rest break in between";
+
 function kidPaceNote(d: { morning: string; afternoon: string }): string {
   const parts = splitAddOns(d.afternoon);
   const lightAfternoon = !d.afternoon || isRestSlot(d.afternoon) || (parts.length <= 1 && isLightActivity(d.afternoon));
@@ -445,6 +447,9 @@ function kidPaceNote(d: { morning: string; afternoon: string }): string {
   if (isBigSight(d.morning) && lightAfternoon) return "with kids — one main attraction and a short add-on";
   if (isBigSight(d.morning) && !isBigSight(d.afternoon)) return "with kids — a big sight and something lighter in the afternoon";
   if (d.morning && isRestSlot(d.afternoon)) return "with kids — one sight in the morning, then rest";
+  // Two real outings (a hike, then an aquarium) is not a light day — say so and plan a break.
+  const outing = (t?: string) => !!slotText(t) && !isRestSlot(t) && !isLightActivity(t) && !/easy walk|free morning|long lunch|explore a market/i.test(t || "");
+  if (outing(d.morning) && outing(d.afternoon)) return TWO_OUTINGS_PACE_NOTE;
   return "with kids — keep the day light";
 }
 

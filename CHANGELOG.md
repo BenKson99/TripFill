@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.20.9 — Busy days say so, real highlight hints, no repeat rain backups
+
+From the live 1.20.8 Honolulu persona QA (which otherwise passed).
+
+- **Pace line matches the day:** a day with two real outings (Diamond Head hike in the morning, Waikiki Aquarium in the afternoon) now says “with kids — a busy day with two stops, so take a snack and rest break in between” instead of “keep the day light”. The line is still worked out from the final day and shown once per trip. The Diamond Head / Big Island volcano note is unchanged.
+- **Highlight cards say why they're fun:** the placeholder “A well-known place that matches your interests.” is gone. Curated interest places get a short plain line (luau: “Hawaiian food, music and hula dancing.”; surf lesson: “A teacher helps you stand up on a surfboard.”; Laniakea: “Watch real sea turtles resting on the sand.”; snorkel spots, castles, the Studio Tour, Platform 9¾, the double-decker bus, Disney parks, Mayan ruins and more). Bare “beach (Wikidata)” lines get “Sand and waves — swim where lifeguards are.” Plans saved before 1.20.9 show the new line too. A curated card that repeats a real one (“Diamond Head hike / crater” next to “Diamond Head”) is hidden, and so is any unscheduled curated card with nothing useful to say.
+- **Rain backups don't repeat:** with kids, a place is the rain backup on only one day when another kid place is left (USS Missouri, USS Bowfin and other Pearl Harbor museums now count as kid backups). If an art-museum afternoon has no unused kid museum, it borrows one that was only a backup (Honolulu Day 7: surf lesson, then Bishop Museum with its walk-through volcano), and that day's backup moves on to another place.
+- Budget untouched. Cache keys unchanged (`places|v25`, `eats|v12`): all changes are plan-time.
+- Tests: `test/v209.test.ts`.
+
 ## 1.20.8 — No-rain trips say so everywhere, kid rain backups, fun hints
 
 From the live 1.20.7 Honolulu persona QA.

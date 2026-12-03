@@ -10,6 +10,7 @@ import { runActivitySchedule, activityNotes } from "./activityItinerary.js";
 import { resolveActivities } from "../shared/activities.js";
 import { tripHasKids } from "../shared/family.js";
 import { curatedInterestVenues } from "../shared/interestVenues.js";
+import { curatedVenueDescription } from "../shared/funHints.js";
 import { preferFamilyEats } from "../shared/familyEats.js";
 import { dropUnusedWaterParkSwimwear } from "../shared/packing.js";
 import { tripFacts, haversineKm } from "./trip.js";
@@ -54,7 +55,7 @@ export async function buildMulti(inp: TripInput, first: Place, extra: LegIn[], h
     }
     const extraVenues = curatedInterestVenues(inp.interests || "", l.place)
       .filter(v => !pl.highlights.some((h: any) => (h.name || "").toLowerCase() === v.name.toLowerCase()))
-      .map(v => ({ name: v.name, description: "A well-known place that matches your interests.", source: "TripFill", indoor: true, setting: "indoor" as const, type: "attraction" as const }));
+      .map(v => ({ name: v.name, description: curatedVenueDescription(v.name), source: "TripFill", indoor: true, setting: "indoor" as const, type: "attraction" as const }));
     if (extraVenues.length) pl.highlights = [...extraVenues, ...pl.highlights];
     pl.highlights.forEach(h => (h as any).leg = l.place.name); pl.eats.restaurants.forEach(f => f.leg = l.place.name); pl.eats.cafes.forEach(f => f.leg = l.place.name);
     // Each city has an independent cached source pool; rotate only its own dinner list.

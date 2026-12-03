@@ -238,3 +238,12 @@ Confirm `/healthz` says **1.20.8**. Generate Honolulu with the `test/liveInputs.
 - Day by day: backup rows are labelled “☂️ just in case” (not “☔ backup”) when the trip has no rainy days; the first one still says “Only if it's raining when you head out”. Backups name kid places (Bishop Museum, Waikiki Aquarium, Hawaii Children's Discovery Center, Pacific Aviation Museum, Royal Hawaiian Center, ʻIolani Palace) — never Hawaii State Library, John Young Museum of Art or The Contemporary Museum, Honolulu (closed).
 - Local highlights: Aliiolani Hale says the gold King Kamehameha statue is out front; Hawaii State Art Museum says free art by Hawaii artists; ʻIolani Palace and Honolulu Museum of Art say why they're fun. First Hawaiian Center (office tower) is hidden on kid trips.
 - Plan summary reads “Some busy days, some easy days · Some walking” (no “Mix pace”); the form asks “How busy should days be?”.
+
+## Busy-day pace line, real highlight hints and unique rain backups (1.20.9)
+
+Confirm `/healthz` says **1.20.9**. Generate Honolulu with the `test/liveInputs.ts` family (Seattle → Honolulu, Jul 1–8 2027, 5 travelers, volcano, turtles, surfing lessons, luau, beach).
+
+- The Diamond Head day (hike morning + Waikiki Aquarium afternoon) says “with kids — a busy day with two stops, so take a snack and rest break in between”, never “keep the day light”. The Big Island volcano note is still there.
+- Local highlights: no card says “A well-known place that matches your interests”. Curated cards say why they're fun (luau: “Hawaiian food, music and hula dancing.”; surf lesson: “A teacher helps you stand up on a surfboard.”; Laniakea: “Watch real sea turtles resting on the sand.”; beaches: “Sand and waves — swim where lifeguards are.”). Bare “beach (Wikidata)” lines get the beach hint. The curated “Diamond Head hike / crater” card is hidden because the real Diamond Head card is shown.
+- Rain backups: every day names a different place. Bishop Museum is not a backup on two days; when the surf-lesson day had an art-museum afternoon, Bishop Museum takes that afternoon and the backups use USS Missouri / USS Bowfin / ʻIolani Palace instead.
+- London (`londonLiveInput`): rain backups still unique; Windsor, the Studio Tour, the bus add-on and Platform 9¾ unchanged.

@@ -24,6 +24,7 @@ import { tripAdviceNotes } from "../shared/travelAdvice.js";
 import { resolveActivities, syncActivityInput } from "../shared/activities.js";
 import { tripHasKids, hasChildUnder, capItineraryNotes } from "../shared/family.js";
 import { curatedInterestVenues, unplacedInterestNotes } from "../shared/interestVenues.js";
+import { curatedVenueDescription } from "../shared/funHints.js";
 import { curatedParkSights, isNearBase, preferredParkBase, isOffParkBase } from "../shared/nationalParks.js";
 import { preferFamilyEats, familyDinnerList } from "../shared/familyEats.js";
 import { dropUnusedWaterParkSwimwear } from "../shared/packing.js";
@@ -131,7 +132,7 @@ app.post("/api/generate", async (req, res) => {
       .map(v => {
         const indoor = /studio tour|museum|gallery|visitor (?:centre|center)|junior ranger|library|platform\s*9/i.test(v.name)
           && !/stargaz|wildlife from a distance|double-decker|sunset|day hike/i.test(v.name);
-        return { name: v.name, description: "A well-known place that matches your interests.", source: "TripFill", indoor, setting: (indoor ? "indoor" : "outdoor") as "indoor" | "outdoor", type: "attraction" as const };
+        return { name: v.name, description: curatedVenueDescription(v.name), source: "TripFill", indoor, setting: (indoor ? "indoor" : "outdoor") as "indoor" | "outdoor", type: "attraction" as const };
       });
     if (extraVenues.length) places.highlights = [...extraVenues, ...places.highlights];
     for (const s of curatedParkSights(place)) {

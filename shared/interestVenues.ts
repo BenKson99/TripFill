@@ -195,7 +195,7 @@ export function curatedIndoorBackups(dest?: DestRef | string): { name: string; t
 
 const KID_INDOOR = /natural history|science museum|science cent(?:re|er)|aquarium|sea life|\bzoo\b|transport museum|children'?s museum|young v&a|museum of childhood|discovery cent(?:re|er)|planetarium|bishop museum/i;
 /** Good enough for a kids' rainy-day backup, but not a museum to swap into a day slot. */
-const KID_OK_BACKUP = /(?:^|[\sʻ'‘])iolani palace|aviation museum|air (?:and|&) space|submarine museum|royal hawaiian center|shopping (?:cent(?:re|er)|village)|\bmall\b/i;
+const KID_OK_BACKUP = /(?:^|[\sʻ'‘])iolani palace|aviation museum|air (?:and|&) space|submarine museum|uss missouri|uss bowfin|battleship|royal hawaiian center|shopping (?:cent(?:re|er)|village)|\bmall\b/i;
 const ADULT_INDOOR = /national gallery|portrait gallery|\btate\b|british library|\blibrary\b|museum of art|art museum|contemporary|\bgallery\b|victoria and albert|\bv&a\b|mission houses|historic house|house museum/i;
 
 /** With kids, swap adult galleries and libraries (in day slots and rain backups) for an unused kid museum. */
@@ -207,29 +207,40 @@ export function preferKidMuseums<T extends { morning?: string; afternoon?: strin
   const blob = () => days.map(d => `${d.morning || ""} ${d.afternoon || ""} ${d.rainyBackup || ""}`).join(" | ").toLowerCase();
   const kidPool = () => options.filter(o => o.name && KID_INDOOR.test(o.name) && !blob().includes(o.name.toLowerCase()));
   const adult = (t?: string) => { const n = rainBackupName(t).replace(/\s*\([^)]*\)\s*$/, ""); return !!n && ADULT_INDOOR.test(n) && !KID_INDOOR.test(n); };
+  const slotsBlob = () => days.map(x => `${x.morning || ""} ${x.afternoon || ""}`).join(" | ").toLowerCase();
+  const backupKey = (t?: string) => rainBackupName(t).replace(/\s*\([^)]*\)\s*$/, "").trim().toLowerCase();
   // Day slots first, so a real kid museum goes where the family will surely go; backups then take what's left.
   for (const d of days) {
     if (isTravel?.(d)) continue;
     for (const slot of ["morning", "afternoon"] as const) {
       if (splitAddOns(d[slot]).length !== 1 || !adult(d[slot])) continue;
-      const next = kidPool()[0];
+      // No unused kid museum? Borrow one that is only a rain backup somewhere — its day gets another backup below.
+      const next = kidPool()[0] || options.find(o => o.name && KID_INDOOR.test(o.name) && !isKnownClosedSight(o) && !slotsBlob().includes(o.name.toLowerCase()));
       if (next?.name) d[slot] = next.name;
     }
   }
   const backupPool = () => [...kidPool(), ...options.filter(o => o.name && !KID_INDOOR.test(o.name) && KID_OK_BACKUP.test(`${o.name} ${o.type || ""}`) && !isKnownClosedSight(o) && !blob().includes(o.name.toLowerCase()))];
+  const seenBackup = new Set<string>();
   for (const d of days) {
     if (isTravel?.(d)) continue;
     const named = rainBackupName(d.rainyBackup).replace(/\s*\([^)]*\)\s*$/, "");
-    if (d.rainyBackup && (adult(d.rainyBackup) || isKnownClosedSight(named))) {
+    const key = backupKey(d.rainyBackup);
+    // A backup that is now a day slot (borrowed above), or the same place as an earlier day's backup, gets swapped too.
+    const taken = !!key && slotsBlob().includes(key);
+    const repeat = !!key && seenBackup.has(key);
+    if (d.rainyBackup && (adult(d.rainyBackup) || isKnownClosedSight(named) || taken || repeat)) {
       // When every kid place is taken, reuse one that is only somebody else's backup (it may never be needed).
-      const slotsBlob = days.map(x => `${x.morning || ""} ${x.afternoon || ""}`).join(" | ").toLowerCase();
       const i = days.indexOf(d);
       const near = [days[i - 1], days[i + 1]].map(x => (x?.rainyBackup || "").toLowerCase());
       const reuse = options.find(o => o.name && (KID_INDOOR.test(o.name) || KID_OK_BACKUP.test(`${o.name} ${o.type || ""}`)) && !isKnownClosedSight(o)
-        && !slotsBlob.includes(o.name.toLowerCase()) && !near.some(t => t.includes(o.name!.toLowerCase())) && days.some(x => (x.rainyBackup || "").toLowerCase().includes(o.name!.toLowerCase())));
-      const next = backupPool()[0] || reuse;
+        && !slotsBlob().includes(o.name.toLowerCase()) && !near.some(t => t.includes(o.name!.toLowerCase())) && days.some(x => (x.rainyBackup || "").toLowerCase().includes(o.name!.toLowerCase())));
+      const fresh = backupPool()[0];
+      // A plain repeat is only swapped for a fresh place; reuse is for adult, closed or borrowed backups.
+      const next = fresh || (repeat && !taken && !adult(d.rainyBackup) ? undefined : reuse);
       if (next?.name) d.rainyBackup = formatRainBackup(d.rainyBackup, next.name);
     }
+    const k = backupKey(d.rainyBackup);
+    if (k) seenBackup.add(k);
   }
   return days;
 }
