@@ -75,6 +75,6 @@ test("v1.20.12: a named dinner pushed out by the luau moves to a later vague din
 test("v1.20.12: generic dinner lines say what to eat and who picks", () => {
   assert.ok(!FAMILY_GENERIC_DINNERS.includes("Food trucks or a food court near your stay"));
   assert.ok(!FAMILY_GENERIC_DINNERS.includes("Dinner at the local market or food hall"));
-  assert.ok(FAMILY_GENERIC_DINNERS.includes("Kids pick dinner tonight: noodles, tacos or pizza"));
+  assert.ok(FAMILY_GENERIC_DINNERS.includes("Kids' choice dinner — pick noodles, tacos or pizza, and a grown-up finds a spot nearby"));
   assert.equal(new Set(FAMILY_GENERIC_DINNERS).size, FAMILY_GENERIC_DINNERS.length);
 });

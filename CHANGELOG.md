@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.20.16 — Rainy-day ideas get their own list, the Pearl Harbor note explains the ships, one entertainment item per child
+
+From the live 1.20.15 Honolulu persona QA (which passed with no FAILs).
+
+- **Rainy-day ideas aren't "unused":** places that are only a day's rain backup (USS Missouri, USS Bowfin, Pacific Aviation Museum, ʻIolani Palace in Honolulu) moved out of “More ideas (not in your days)” into a new “Rainy-day ideas (only if it rains)” list. Each card has a tag like “🌧 Day 5 if it rains”.
+- **Pearl Harbor note matches the rain plan:** when the USS Missouri or USS Bowfin is also another day's rainy-day idea, the Day 2 note now reads “Optional: the USS Missouri and USS Bowfin are here too. They are also the rainy-day ideas on Day 5 and Day 6, so see them now or save them for rain” (or names just the one ship that is a backup). With no ship backups it stays “Optional: also tour the USS Missouri or USS Bowfin”.
+- **One entertainment item per child:** a flying family no longer packs a shared “Kids' entertainment for the flight” (or the Family-kit “Children's entertainment / comfort item”) on top of each child's own “Entertainment / comfort item for transit”. On flying trips the child's item says “For the flight and quiet time — books, downloaded shows or a small game; ask a grown-up about screen rules”. Trips with no child travelers set keep the shared row.
+- **Kids' choice dinner:** “Kids pick dinner tonight: noodles, tacos or pizza” now reads “Kids' choice dinner — pick noodles, tacos or pizza, and a grown-up finds a spot nearby”, so it doesn't sound like a second casual family dinner. No restaurant invented.
+- **Easy-pace line said once:** with a grandparent on the trip, the full “Go at an easy pace today — find shady spots and benches…” note is on the first full day only; a later hike day gets the short “Take the climb slowly and rest in the shade”.
+- **What you like fills its card:** the Purpose, How busy, How much walking and Dietary dropdowns sit two across, filling the card instead of one narrow column on the left. Phones: one column.
+- Budget untouched. No cache key changes. Tests: `test/v2016.test.tsx` (v1.20.0/v1.20.1 Pearl Harbor and v1.17 flight-entertainment tests accept the new wording).
+
 ## 1.20.15 — No empty gap beside “How you'll get there”, picnic and food court say where, a kid tip on hike cards
 
 From the live 1.20.14 Honolulu persona QA (which passed with no FAILs).

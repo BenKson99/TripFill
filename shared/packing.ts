@@ -455,7 +455,8 @@ export function suggestPacking(plan: any, rawSettings?: Partial<PackingSettings>
   if (!driving) {
     add(X, "Neck pillow", "For the flight — especially a long one", 1, { bag: "personal" });
     each(X, "Headphones", "For the flight and quiet time", 1, { bag: "personal" }, "notInfant");
-    if (tripHasKids(input, members)) add(X, "Kids' entertainment for the flight", "Books, downloaded shows or a small game — ask a grown-up about screen rules", 1, { bag: "personal" });
+    // v1.20.16: each child already packs their own entertainment item (below), so the shared flight one would say the same thing twice.
+    if (tripHasKids(input, members) && !members.some(m => memberKind(m) === "child")) add(X, "Kids' entertainment for the flight", "Books, downloaded shows or a small game — ask a grown-up about screen rules", 1, { bag: "personal" });
   }
   if (kits.includes("photography")) add(E, "Camera, battery & memory card", driving ? "Photography interest — keep spares from heat and view when parked" : "Photography interest — verify spare battery transport rules");
   if (kits.includes("business")) { each(C, "Business outfit", "Business plans — adjust to meetings and dress code", Math.min(3, cycle), {}, "adults"); each(E, "Laptop & charger", driving ? "Business plans; keep it out of sight when the car is parked" : "Business plans; check security and carrier rules", 1, { bag: "personal" }, "adults"); }
@@ -468,6 +469,8 @@ export function suggestPacking(plan: any, rawSettings?: Partial<PackingSettings>
     const def = ACTIVITY_BY_ID[aid];
     if (!def) continue;
     for (const it of packingItemsForActivity(def, { driving, snow, warm: packWarm, cycle })) {
+      // v1.20.16: each child already packs their own entertainment / comfort item, so skip the shared family-kit one.
+      if (it.item === "Children's entertainment / comfort item" && members.some(m => memberKind(m) === "child")) continue;
       const opts: Partial<PackingItem> = {};
       if (it.essential != null) opts.essential = it.essential;
       if (it.bag) opts.bag = it.bag;
@@ -487,7 +490,7 @@ export function suggestPacking(plan: any, rawSettings?: Partial<PackingSettings>
   if (kits.includes("beach")) { each(A, "Swimwear", "Beach / swimming activity selected", Math.min(2, days)); each(A, "Beach towel / sarong", "Check whether accommodation provides one"); each(A, "Sandals", "Beach / swimming activity selected"); }
   if (kits.includes("hiking")) { each(A, "Hiking shoes / trail layers", "Hiking activity — choose gear for the actual route and check conditions"); each(A, "Daypack, trail snacks & water capacity", "Hiking activity — tailor water and supplies to the route, not a fixed universal amount"); add(A, "Offline trail map & headlamp", "Hiking activity — know your route and daylight limits"); }
   if (kits.includes("ski")) { each(A, "Ski jacket & pants", "Ski activity — weather-appropriate layers"); each(A, "Ski socks", "Ski activity — dry spare pairs", Math.min(3, cycle + 1)); each(A, "Goggles & helmet / rental booking", "Ski activity — confirm fit and rentals"); }
-  if (kits.includes("kids")) { add(A, "Children's spare outfit, wipes & snacks", "Family plans — tailor to age and individual needs"); add(A, "Children's entertainment / comfort item", "Family plans — transit and downtime"); }
+  if (kits.includes("kids")) { add(A, "Children's spare outfit, wipes & snacks", "Family plans — tailor to age and individual needs"); if (!members.some(m => memberKind(m) === "child")) add(A, "Children's entertainment / comfort item", "Family plans — transit and downtime"); }
   if (kits.includes("roadtrip")) { if (!driving) add(A, "Driving licence & rental documents", "Road-trip activity — check official licence/permit and insurance rules", 1, { bag: "personal", essential: true }); if (!driving) add(A, "Car charger / phone mount", "Road-trip activity — navigation"); }
   if (driving) {
     add(D, "Driving licence & vehicle documents", "Check official licence, insurance and any rental or permit rules", 1, { essential: true, bag: "personal" });
@@ -531,7 +534,7 @@ export function suggestPacking(plan: any, rawSettings?: Partial<PackingSettings>
   }
 
   each(X, "Comfort item / small toys", "Familiar items for transit and sleep", 1, { lastMinute: true }, "infants");
-  each(X, "Entertainment / comfort item for transit", "Books, games or a favourite item; tailor to this child", 1, {}, "children");
+  each(X, "Entertainment / comfort item for transit", driving ? "Books, games or a favourite item; tailor to this child" : "For the flight and quiet time — books, downloaded shows or a small game; ask a grown-up about screen rules", 1, {}, "children");
   if (input.walkingTolerance === "low") each(X, "Usual mobility aids & accessibility notes", "Adjust to your own needs; verify route access, not medical advice", 1, {}, "all");
   if (input.walkingTolerance === "high") each(H, "Spare walking socks / foot care", "Longer outings selected — adjust to your needs");
   if (input.dietaryNeeds && input.dietaryNeeds !== "none") add(X, "Dietary translation card & backup snacks", "Confirm ingredients and cross-contact directly; not an allergy-safety guarantee");

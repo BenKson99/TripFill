@@ -12,10 +12,10 @@ import { dedupeItineraryPlaces, releasePlaceFromOtherSlots } from "./itineraryPl
 import { presetItinerary, type Preset } from "./presets.js";
 import { farDayTrip, paceItineraryForKids, applyKidPaceNotes, indoorRestOnRainyDays, moveAddOnsOffBigDays, refreshKidPaceNotes, fillPreferredParks, ensureParkDayRest, capItineraryNotes, capItinerarySlots, ensureYoungChildRest, unglueRestAddOns, polishBeachDays, placeLuauOnLightDay, luauIsDinner, varyRestAfternoons, dedupeShortAddOns, placeBeachSafetyNote, isTravelOrLeaveDay, tripHasKids, hasChildUnder, softenHikesForKidsAndHeat, EASY_RIM_WALK, EASY_RIM_AFTERNOON, splitAddOns, joinAddOns, stripOrphanHikeContinues, dedupeRestAfternoon } from "../shared/family.js";
 import { isDestinationItself, isLodgingOrStay, isVagueSight, isNearBase, curatedParkSights, visitorCenterName, isHikeInOrInnerCanyon, isOffParkBase } from "../shared/nationalParks.js";
-import { applyInterestVenues, applyInterestAddOns, fillNamedAfternoons, replaceVagueNearbySlots, reassignUsedRainBackups, assignUniqueRainBackups, isIndoorishBackup, curatedInterestVenues, curatedIndoorBackups, applyKidPlaceHints, attachCuratedInterestNotes, clusterPearlHarbor, avoidHeavyEveningOnPearlHarbor, preferKidMuseums } from "../shared/interestVenues.js";
+import { explainPearlOptional, applyInterestVenues, applyInterestAddOns, fillNamedAfternoons, replaceVagueNearbySlots, reassignUsedRainBackups, assignUniqueRainBackups, isIndoorishBackup, curatedInterestVenues, curatedIndoorBackups, applyKidPlaceHints, attachCuratedInterestNotes, clusterPearlHarbor, avoidHeavyEveningOnPearlHarbor, preferKidMuseums } from "../shared/interestVenues.js";
 import { polishDayWording } from "../shared/dayPolish.js";
 import { filterHighlightList, isJunkSight, isUnsolicitedReligiousAttraction, namedIceCream } from "../shared/junkVenues.js";
-import { BEACH_SAFETY_NOTE, NAP_BREAK_NOTE, SENIOR_PACE_NOTE, hasInfantTraveler, hasSeniorTraveler, isOceanBeachDestination, preferredFamilyBeaches } from "../shared/travelAdvice.js";
+import { BEACH_SAFETY_NOTE, NAP_BREAK_NOTE, SENIOR_PACE_NOTE, SENIOR_PACE_HIKE_NOTE, hasInfantTraveler, hasSeniorTraveler, isOceanBeachDestination, preferredFamilyBeaches } from "../shared/travelAdvice.js";
 
 export function fitContext(w: WeatherResult, placeName?: string): FitCtx {
   return fitContextFromWeather(w, placeName);
@@ -395,7 +395,8 @@ export function runActivitySchedule(days: ItinDay[], inp: TripInput, w: WeatherR
       if (said && !hard) continue;
       // Notes are capped at 3 later; put the one-time note on a day with room so it isn't cut.
       if (!said && (d.notes || "").split(" · ").filter(Boolean).length >= 3 && days.some(o => o !== d && !isTravelOrLeaveDay(o) && (o.notes || "").split(" · ").filter(Boolean).length < 3)) continue;
-      if (!d.notes?.includes(SENIOR_PACE_NOTE)) d.notes = [d.notes, SENIOR_PACE_NOTE].filter(Boolean).join(" · ");
+      const line = said ? SENIOR_PACE_HIKE_NOTE : SENIOR_PACE_NOTE;
+      if (!d.notes?.includes(line)) d.notes = [d.notes, line].filter(Boolean).join(" · ");
       said = true;
     }
   }
@@ -438,6 +439,7 @@ export function runActivitySchedule(days: ItinDay[], inp: TripInput, w: WeatherR
     refreshKidPaceNotes(days.filter(d => !isTravelOrLeaveDay(d)));
   }
   polishDayWording(days);
+  explainPearlOptional(days);
   capItineraryNotes(days, 3);
 }
 

@@ -785,6 +785,29 @@ export function clusterPearlHarbor<T extends { morning?: string; afternoon?: str
   return days;
 }
 
+/** v1.20.16: when the USS Missouri or USS Bowfin is also another day's rainy-day idea, the Pearl Harbor
+ * "Optional:" note says so, so a kid can see it is one place used two ways (now, or save it for rain). */
+export function explainPearlOptional<T extends { label?: string; notes?: string; rainyBackup?: string }>(days: T[]): T[] {
+  const host = days.find(d => (d.notes || "").includes(PEARL_HARBOR_ALSO));
+  if (!host) return days;
+  const dayOf = (re: RegExp) => {
+    for (let i = 0; i < days.length; i++) {
+      const d = days[i];
+      if (d === host || !re.test(d.rainyBackup || "")) continue;
+      return `Day ${(d.label || "").match(/Day\s+(\d+)/i)?.[1] || i + 1}`;
+    }
+    return undefined;
+  };
+  const mo = dayOf(/uss missouri/i), bo = dayOf(/uss bowfin/i);
+  if (!mo && !bo) return days;
+  let note: string;
+  if (mo && bo) note = `Optional: the USS Missouri and USS Bowfin are here too. They are also the rainy-day ideas on ${mo} and ${bo}, so see them now or save them for rain`;
+  else if (mo) note = `Optional: also tour the USS Bowfin here. The USS Missouri is the rainy-day idea on ${mo}, so see it now or save it for rain`;
+  else note = `Optional: also tour the USS Missouri here. The USS Bowfin is the rainy-day idea on ${bo}, so see it now or save it for rain`;
+  host.notes = (host.notes || "").replace(PEARL_HARBOR_ALSO, note);
+  return days;
+}
+
 /** Don't pair a luau evening with a full Pearl Harbor day when a lighter day exists. */
 export function avoidHeavyEveningOnPearlHarbor<T extends { morning?: string; afternoon?: string; evening?: string; label?: string }>(
   days: T[],

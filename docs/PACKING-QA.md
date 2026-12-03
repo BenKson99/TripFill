@@ -311,3 +311,14 @@ Confirm `/healthz` says **1.20.15**. Generate Honolulu with the `test/liveInputs
 2. Any picnic afternoon reads “Shady picnic in a park near your stay — pick up sandwiches…”; a food court dinner says “at a nearby shopping mall”.
 3. Local highlights: the Diamond Head card shows “🥾 Hike tip for kids: steep and hot…”; Waikiki Aquarium has its own card tagged with its day when it's on the plan.
 4. Restaurants with a short list say “We only found N restaurants…”. Packing unchanged from 1.20.14.
+
+## Rainy-day ideas list, Pearl Harbor note, one entertainment item per child (1.20.16)
+
+Confirm `/healthz` says **1.20.16**. Generate Honolulu with the `test/liveInputs.ts` family (Seattle → Honolulu, Jul 1–8 2027, 5 travelers, volcano, turtles, surfing lessons, luau, beach).
+
+1. Local highlights: USS Missouri, USS Bowfin, Pacific Aviation Museum and ʻIolani Palace sit under “Rainy-day ideas (only if it rains)” with a “🌧 Day N if it rains” tag, not under “More ideas (not in your days)”.
+2. The Pearl Harbor day note says the USS Missouri and USS Bowfin are also the rainy-day ideas on their days.
+3. Packing: each child has one “Entertainment / comfort item for transit” (for the flight); no “Kids' entertainment for the flight” or “Children's entertainment / comfort item” row.
+4. A kids' choice dinner reads “Kids' choice dinner — pick noodles, tacos or pizza, and a grown-up finds a spot nearby”. The full easy-pace note shows on one day only.
+5. Edit: the four What you like dropdowns sit two across.
+

@@ -33,6 +33,8 @@ function countryMeta(cc?: string): { cur: string; lang: string; known: boolean }
 export const BEACH_SAFETY_NOTE = "Swim only where lifeguards are; check the beach flag colors; hold little hands in the waves";
 export const NAP_BREAK_NOTE = "Plan a nap break back at the hotel";
 export const SENIOR_PACE_NOTE = "Go at an easy pace today — find shady spots and benches for rest breaks";
+/** v1.20.16: the full line is said once per trip; a later hike day gets this short form instead of the same sentence again. */
+export const SENIOR_PACE_HIKE_NOTE = "Take the climb slowly and rest in the shade";
 /** The plan-level tip has no day attached, so it doesn't say "today" (v1.20.12). Day notes keep SENIOR_PACE_NOTE. */
 export const SENIOR_PACE_TIP = "Go at an easy pace — find shady spots and benches for rest breaks";
 /** Plan-level tip text; also fixes plans saved before 1.20.12 that carried the day wording. */

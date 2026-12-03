@@ -199,7 +199,8 @@ test("v1.17: flying with kids packs a neck pillow, headphones and flight enterta
   const names = packingItems(suggestPacking(p, { laundryEvery: null, luggage: "all", members: family.members } as any)).map(i => i.item);
   assert.ok(names.some(n => /neck pillow/i.test(n)));
   assert.ok(names.some(n => /headphones/i.test(n)));
-  assert.ok(names.some(n => /entertainment for the flight/i.test(n)));
+  // v1.20.16: with children in the list, each child packs their own flight entertainment instead of a second shared row.
+  assert.ok(names.some(n => /entertainment for the flight|Entertainment \/ comfort item for transit/i.test(n)));
 });
 
 test("v1.17: narrow-screen CSS keeps the tab bar and long words from overflowing 390–512px", () => {
