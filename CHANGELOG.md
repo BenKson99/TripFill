@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.20.15 — No empty gap beside “How you'll get there”, picnic and food court say where, a kid tip on hike cards
+
+From the live 1.20.14 Honolulu persona QA (which passed with no FAILs).
+
+- **No empty gap in Edit:** “4 How you'll get there” (short) and “5 What you like” (tall) shared one grid row, so a tall empty space sat under How you'll get there. Each now has its own full-width row. The dropdowns in What you like stay a readable width. Phones: one column as before.
+- **Picnic and food court say where:** “Shady picnic in a park” now reads “Shady picnic in a park near your stay — pick up sandwiches and fruit on the way and sit under a tree”, and the food court dinner reads “Food court dinner at a nearby shopping mall — everyone picks their own plate”. We don't have a named park or food court in the free data, so we didn't make one up. Rainy days still swap the picnic for an indoor rest, and a day still never gets two picnics.
+- **Kid tip on hike cards:** with kids on the trip, the Diamond Head highlight card (and other hike or trail cards) shows “🥾 Hike tip for kids: steep and hot with little shade — go early, bring lots of water and take rest stops on the way up” (plain trails get a shorter version). Museums, beaches and Punchbowl Crater don't get it.
+- **Waikiki Aquarium card:** a TripFill indoor place that ends up in a day (Waikiki Aquarium on Day 5) now also gets a Local highlights card tagged with its day. Places only used as rain backups don't.
+- **Short restaurant list warning in plain words:** “Limited source coverage: 3 restaurant(s)… No results added to pad the lists” now reads “We only found 3 restaurants and 1 coffee shop for this place, so these lists are short. We didn't add made-up places to fill them. For more, a grown-up can check the city guide.”
+- Budget untouched. No cache key changes. Tests: `test/v2015.test.tsx`.
+
 ## 1.20.14 — Packing totals explained, swimwear once, no empty gap beside “Who's traveling?”
 
 From the live 1.20.13 Honolulu persona QA (which passed with no FAILs).

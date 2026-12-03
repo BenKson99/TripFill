@@ -64,7 +64,7 @@ export const CASUAL_DINNER_FALLBACK = "Casual family dinner near your stay (pizz
 /** Varied generic dinners, each used at most once per trip, after named places run out. */
 export const FAMILY_GENERIC_DINNERS = [
   CASUAL_DINNER_FALLBACK,
-  "Food court dinner — everyone picks their own plate",
+  "Food court dinner at a nearby shopping mall — everyone picks their own plate",
   "Takeaway dinner and a picnic back at your stay",
   "Kids pick dinner tonight: noodles, tacos or pizza",
   "Try a local dish at a food market",

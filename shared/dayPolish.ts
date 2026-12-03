@@ -17,7 +17,7 @@ export function noDoublePicnic<T extends Day>(days: T[]): T[] {
   for (const d of days) {
     if (!PICNIC.test(d.afternoon || "") || !PICNIC.test(d.evening || "")) continue;
     const isGeneric = FAMILY_GENERIC_DINNERS.some(g => (d.evening || "").includes(g));
-    if (!isGeneric) { d.afternoon = d.afternoon!.replace(/Shady picnic in a park/i, "Quiet rest at your stay"); continue; }
+    if (!isGeneric) { d.afternoon = d.afternoon!.replace(/Shady picnic in a park.*$/i, "Quiet rest at your stay"); continue; }
     const used = usedText();
     const next = FAMILY_GENERIC_DINNERS.find(g => !PICNIC.test(g) && !used.includes(g.toLowerCase())) || "Easy dinner at your hotel or rental";
     d.evening = (d.evening || "").replace(/Takeaway dinner and a picnic back at your stay/i, next);

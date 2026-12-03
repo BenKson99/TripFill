@@ -840,3 +840,15 @@ export function unplacedInterestNotes(interests: string, days: { morning?: strin
   }
   return out;
 }
+
+/** v1.20.15: a curated indoor place that ended up in a day slot (Waikiki Aquarium on Day 5) also gets a Local highlights card. */
+export function addScheduledCuratedHighlights<H extends { name?: string }>(highlights: H[], days: { morning?: string; afternoon?: string }[], dest?: DestRef | string): H[] {
+  const have = new Set(highlights.map(h => (h.name || "").toLowerCase()));
+  const slots = days.map(d => `${d.morning || ""} ${d.afternoon || ""}`).join(" | ");
+  for (const s of curatedIndoorBackups(dest)) {
+    if (have.has(s.name.toLowerCase()) || !slots.includes(s.name)) continue;
+    highlights.push(s as unknown as H);
+    have.add(s.name.toLowerCase());
+  }
+  return highlights;
+}

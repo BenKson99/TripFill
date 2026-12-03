@@ -149,3 +149,21 @@ export function isRedundantHighlightCard(h: { name?: string; source?: string; de
   if (twin) return true;
   return !scheduled && !usefulHighlightDescription(h);
 }
+
+/** v1.20.15: a short safety line for kids on hike cards (heat, steep path, rest, water). Same advice as the day's hike notes. */
+export const KID_STEEP_HIKE_TIP = "Hike tip for kids: steep and hot with little shade — go early, bring lots of water and take rest stops on the way up";
+export const KID_HIKE_TIP = "Hike tip for kids: go early before it gets hot, bring lots of water and take rest stops";
+export function kidHikeTip(h: { name?: string; type?: string; indoor?: boolean; setting?: string }): string | undefined {
+  if (h.indoor || h.setting === "indoor") return undefined;
+  const n = h.name || "";
+  if (/punchbowl|museum|cemetery|memorial|beach|aquarium|\bzoo\b/i.test(n)) return undefined;
+  if (/diamond head|koko (?:head|crater)|crater hike|\bsummit\b|\bpeak\b/i.test(n)) return KID_STEEP_HIKE_TIP;
+  if (/\b(?:hike|hiking|trail|trailhead)\b/i.test(`${n} ${h.type || ""}`)) return KID_HIKE_TIP;
+  return undefined;
+}
+
+/** v1.20.15: the short-restaurant-list warning in words a kid can read ("We only found 3 restaurants and 1 coffee shop…"). */
+export function limitedEatsLine(restaurants: number, cafes: number): string {
+  const n = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`;
+  return `We only found ${n(restaurants, "restaurant", "restaurants")} and ${n(cafes, "coffee shop", "coffee shops")} for this place, so these lists are short. We didn't add made-up places to fill them.`;
+}

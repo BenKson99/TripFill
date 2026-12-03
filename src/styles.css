@@ -543,3 +543,9 @@ textarea.ed.fit-text{min-height:0}
 @supports (field-sizing:content){textarea.ed.fit-text{field-sizing:content;resize:none}}
 .full-count-note{margin:-4px 0 10px}
 .form>.who-step>label{max-width:14rem}
+/* v1.20.15: "4 How you'll get there" is short and "5 What you like" is tall. Side by side they shared one grid row,
+   so the short card left a tall empty gap under it. Each now gets its own full-width row. */
+.form>.form-step[data-testid=step-how],.form>.form-step[data-testid=step-like]{grid-column:1/-1}
+.form>.form-step[data-testid=step-like]>label{max-width:34rem}
+.form>.form-step[data-testid=step-how] .travel-mode .hint,.form>.form-step[data-testid=step-how] .travel-mode p{max-width:46rem}
+.hl-hike-tip{display:block;margin:4px 0 2px;font-weight:600;color:var(--ink)}

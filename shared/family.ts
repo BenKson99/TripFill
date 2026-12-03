@@ -288,11 +288,13 @@ export const OVERNIGHT_FLY_DAY2 = "You land this morning — get outside in dayl
 
 export const KIDS_POOL_REST = "🏊 Hotel pool or a quiet rest at the hotel";
 export const KIDS_CITY_REST = "Quiet rest at the hotel or a nearby park/playground";
+/** v1.20.15: say where and what, so a kid can follow it without asking. Starts with "Shady picnic in a park" for older matchers. */
+export const SHADY_PICNIC = "Shady picnic in a park near your stay — pick up sandwiches and fruit on the way and sit under a tree";
 export const WARM_REST_LINES = [
   KIDS_POOL_REST,
   "Pool time",
   "Nap and pool break",
-  "Shady picnic in a park",
+  SHADY_PICNIC,
 ];
 /** Theme-park days keep a pool or hotel rest (v1.18.2 rule), so they rotate only these. */
 export const PARK_DAY_REST_LINES = [KIDS_POOL_REST, "Pool time back at the hotel", "Nap and pool break"];
@@ -300,7 +302,7 @@ export const CITY_REST_LINES = [
   KIDS_CITY_REST,
   "A quiet sit-down in a nearby park",
   "Nap and a slow afternoon at the hotel",
-  "Shady picnic in a park",
+  SHADY_PICNIC,
 ];
 
 const WARM_RESORT_DEST = /orlando|canc[uú]n|riviera maya|playa del carmen|\btulum\b|honolulu|waikiki|oahu|oʻahu|maui|kauai|kauaʻi|hawaii|hawai[iʻ]i|miami|fort lauderdale|tampa|clearwater|key west|florida|caribbean|punta cana|cabo(?:\s+san\s+lucas)?|puerto vallarta|jamaica|bahamas|nassau|aruba|phuket|bali|ko olina|san juan|puerto rico|costa rica|guam/i;

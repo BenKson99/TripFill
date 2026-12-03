@@ -23,7 +23,7 @@ import { runActivitySchedule, activityNotes } from "./activityItinerary.js";
 import { tripAdviceNotes } from "../shared/travelAdvice.js";
 import { resolveActivities, syncActivityInput } from "../shared/activities.js";
 import { tripHasKids, hasChildUnder, capItineraryNotes } from "../shared/family.js";
-import { curatedInterestVenues, unplacedInterestNotes } from "../shared/interestVenues.js";
+import { curatedInterestVenues, unplacedInterestNotes, addScheduledCuratedHighlights } from "../shared/interestVenues.js";
 import { curatedVenueDescription } from "../shared/funHints.js";
 import { curatedParkSights, isNearBase, preferredParkBase, isOffParkBase } from "../shared/nationalParks.js";
 import { preferFamilyEats, familyDinnerList } from "../shared/familyEats.js";
@@ -153,6 +153,7 @@ app.post("/api/generate", async (req, res) => {
     const ps = presetsOf(inp).filter(p => inp.walkingTolerance !== "low" || !["hiking", "ski", "city"].includes(p));
     const it = itinerary(inp, weather, places.highlights, places.eats.restaurants, places.indoorExtra, { domestic, travelMode, driveMin: facts?.driveMin, overnightStop: facts?.overnightStop, countryCode: place.countryCode, flightHours: facts?.flightHours, tzDiffHours: facts?.tzDiffHours, destName: place.name, elevationM: weather.elevationM, cafes: places.eats.cafes }); runActivitySchedule(it, inp, weather, preferredHighlights(places.highlights, inp), ps, place.name, places.eats); walkingNotes(it, inp);
     capItineraryNotes(it, 3);
+    addScheduledCuratedHighlights(places.highlights, it, place.name);
     const pk = dropUnusedWaterParkSwimwear(packing(inp, weather, place, nights, domestic, home || facts?.home), it);
     const tl = mergeActivityTimeline(timeline(inp.start, !domestic, todayIso, travelMode), { input: inp }, todayIso);
     const prep = defaultPrep({ input: inp, packing: pk, place, trip: facts, timeline: tl });

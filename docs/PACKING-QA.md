@@ -302,3 +302,12 @@ Confirm `/healthz` says **1.20.14**. Generate Honolulu with the `test/liveInputs
 - Local highlights: description boxes fit their text, no blank rows under one-line blurbs.
 - Restaurants: one Zippy's card with “4 places with this name around town — go to the closest one.”
 - Map: a line under the map names middle days with no pin.
+
+## Form gap, picnic/food court wording, hike tip, aquarium card (1.20.15)
+
+Confirm `/healthz` says **1.20.15**. Generate Honolulu with the `test/liveInputs.ts` family (Seattle → Honolulu, Jul 1–8 2027, 5 travelers, volcano, turtles, surfing lessons, luau, beach).
+
+1. Edit: “4 How you'll get there” and “5 What you like” each take a full-width row; no tall empty space under How you'll get there.
+2. Any picnic afternoon reads “Shady picnic in a park near your stay — pick up sandwiches…”; a food court dinner says “at a nearby shopping mall”.
+3. Local highlights: the Diamond Head card shows “🥾 Hike tip for kids: steep and hot…”; Waikiki Aquarium has its own card tagged with its day when it's on the plan.
+4. Restaurants with a short list say “We only found N restaurants…”. Packing unchanged from 1.20.14.
