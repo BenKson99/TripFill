@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.20.7 — Enter no longer starts Generate by accident
+
+From the live 1.20.6 Honolulu QA: pressing Enter to close a traveler-type dropdown submitted the whole trip form, so a plan was built with unnamed travelers and no interests, and a Generate run was used up.
+
+- Pressing **Enter** in any trip-form field (destination, dates, Travelers, a traveler's name, type or age, home city, interests) no longer submits the form. Enter still does that field's own job: it saves a typed traveler name and looks up the home city.
+- Only the **Make my trip plan ✨** button starts Generate — by click, tap, or Enter/Space when the button itself has focus. Keyboard Tab order is unchanged.
+- No new on-screen words. Budget untouched.
+- Tests (`test/v207.test.ts`) drive the real app in Chrome: Enter in traveler type, name, age, Destination, End date and Travelers sends no `/api/generate` request and keeps the typed name; Enter on the focused button and a click each send one.
+
 ## 1.20.6 — Clear asks in the app, not in a browser pop-up
 
 From the live 1.20.5 London QA: clicking Clear showed no box and did nothing in browsers that block pop-ups (box and automated browsers suppress `window.confirm`, which then answers “no”).

@@ -25,6 +25,7 @@ import { HomeCityField, Snapshot, useHomeCity, placeLabel, WrongPlace } from "./
 import { GenerateButton, GenerateProgress, beginGenerateProgress, endGenerateProgress, yieldToPaint } from "./GenerateProgress";
 import { scheduledHighlightDay } from "../shared/highlightSchedule";
 import { homeGenerateFields } from "../shared/homeCity";
+import { blocksImplicitSubmit, isGenerateSubmit } from "./formKeys";
 import { isSettlementPlace } from "../shared/placeQuery";
 import { englishVariant, localizeEn } from "../shared/enLocale";
 import { placeKindLabel } from "../shared/placeQuery";
@@ -355,7 +356,7 @@ export default function App() {
       {seenTabs.plan && (<>
       {!online && <div className="card warn noprint" data-testid="offline">📴 You're offline — showing your last saved plan. Editing works and is saved in this browser; generating a new plan, the map tiles and live rates need a connection.</div>}
       {!readOnly && plan && !editTrip && <div className="card trip-edit-bar noprint" data-testid="trip-edit-bar">{tripEditBar(plan)} — <button type="button" className="linkish" data-testid="edit-trip" onClick={() => setEditTrip(true)}>Edit</button></div>}
-      {!readOnly && (editTrip || !plan) && <form className="card form noprint" onSubmit={e => { e.preventDefault(); if (dates.order || dateWarnings(form.start, form.end, plus(0)).order) { setEndEditing(false); return; } if (dates.past && !window.confirm("That day is in the past. Plan it anyway? Weather will be typical for the season, not a forecast.")) return; generate(); }}>
+      {!readOnly && (editTrip || !plan) && <form className="card form noprint" data-testid="trip-form" onKeyDown={e => { if (blocksImplicitSubmit(e.key, e.target as HTMLInputElement)) e.preventDefault(); }} onSubmit={e => { e.preventDefault(); if (!isGenerateSubmit((e.nativeEvent as SubmitEvent).submitter)) return; if (dates.order || dateWarnings(form.start, form.end, plus(0)).order) { setEndEditing(false); return; } if (dates.past && !window.confirm("That day is in the past. Plan it anyway? Weather will be typical for the season, not a forecast.")) return; generate(); }}>
         <fieldset className="form-step" data-testid="step-where"><legend>1 Where</legend>
           <p className="step-help muted small">Type the city you're visiting, and home if you know it.</p>
           <label className="wide">Destination<input required placeholder="e.g. Lisbon" value={form.destination} onChange={e => setForm({ ...form, destination: e.target.value })} /></label>
