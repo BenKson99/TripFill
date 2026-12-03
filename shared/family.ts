@@ -398,6 +398,10 @@ export function placeLuauOnLightDay<T extends { morning?: string; afternoon?: st
 
 /** A luau is dinner and a show: never stack a second dinner on the same evening. */
 export const LUAU_DINNER_NOTE = "dinner and a show";
+/** A named dinner line ("Early dinner: Bangkok Chef (Thai food)"), not a generic one. */
+const NAMED_DINNER = /^(?:early |relaxed )?dinner(?: nearby)?:\s*\S/i;
+/** A generic dinner line that a real named place can replace. */
+const GENERIC_DINNER = /^(?:casual family dinner near your stay|food court dinner|food trucks or a food court|kids pick dinner tonight|noodles, tacos or pizza|try a local dish at a food market|dinner at the local market or food hall|easy dinner at your hotel or rental|dinner near your stay — your pick|early dinner near your stay|relaxed dinner near your stay)/i;
 export function luauIsDinner<T extends { evening?: string }>(days: T[]): T[] {
   for (const d of days) {
     const ev = d.evening || "";
@@ -407,6 +411,15 @@ export function luauIsDinner<T extends { evening?: string }>(days: T[]): T[] {
     const others = parts.filter(p => p !== luau && !/dinner|eat|food/i.test(p));
     const main = /dinner/i.test(luau) ? luau : `${luau} — ${LUAU_DINNER_NOTE}`;
     d.evening = [main, ...others].join("; ");
+    // v1.20.12: a real restaurant the luau pushed out moves to a later generic-dinner night instead of being lost.
+    const named = parts.filter(p => p !== luau && NAMED_DINNER.test(p));
+    for (const n of named) {
+      const at = days.indexOf(d);
+      // Prefer replacing a vaguer line; the single "Casual family dinner" line is allowed once, so it goes last.
+      const order = [...days.slice(at + 1), ...days.slice(0, at)].filter(o => GENERIC_DINNER.test(o.evening || ""));
+      const host = order.find(o => !/^casual family dinner/i.test(o.evening || "")) || order[0];
+      if (host) host.evening = n;
+    }
   }
   return days;
 }

@@ -223,7 +223,7 @@ test("v1.18: preferred Cancún beaches, health, money, phrases, and plugs", () =
   assert.match(notes, /Same plugs as home/i);
   assert.match(notes, new RegExp(BEACH_SAFETY_NOTE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
   assert.match(notes, new RegExp(NAP_BREAK_NOTE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
-  assert.match(notes, new RegExp(SENIOR_PACE_NOTE.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")));
+  assert.match(notes, /Go at an easy pace — find shady spots and benches for rest breaks/); // plan-level tip has no "today" (v1.20.12)
   assert.ok(hasSeniorTraveler(cancúnKids));
 });
 

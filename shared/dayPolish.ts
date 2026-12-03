@@ -62,3 +62,18 @@ export function polishDayWording<T extends Day>(days: T[]): T[] {
   noDoublePicnic(days);
   return days;
 }
+
+/** A highlight card whose title names a beach gets the same 🏖 as the day lines (v1.20.12). Title text itself is not changed. */
+export function beachCardIcon(name?: string): string {
+  const n = (name || "").trim();
+  if (!n || /^\p{Extended_Pictographic}/u.test(n)) return "";
+  const title = n.split(/\s+[—–-]\s+|[;(·]/)[0];
+  if (/surf lesson|snorkel/i.test(n) || /\b(?:museum|aquarium|hotel|resort|station|airport|library|gallery|cent(?:er|re)|school)\b/i.test(title)) return "";
+  return /\b(?:beach|playa)\b/i.test(title) ? "🏖" : "";
+}
+
+/** Fixes a common listing typo: "among Honolulu resident's," means the plural "residents" (v1.20.12). */
+export function tidyBlurb(text?: string): string {
+  if (!text) return text || "";
+  return text.replace(/\b(among|with|by|for)((?:\s+[A-Z][\w'-]*)*\s+)(resident|local|visitor|tourist|student)'s(?=[\s,.;:!?…]|$)/g, (_m, pre, mid, w) => `${pre}${mid}${w}s`);
+}

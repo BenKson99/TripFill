@@ -3,11 +3,12 @@
 import { UA, cached } from "./fetchy.js";
 import type { Place } from "./weather.js";
 import { isJunkEat, isNamelessFoodStall, isDefunctOrHistoricVenue } from "../shared/junkVenues.js";
+import { tidyBlurb } from "../shared/dayPolish.js";
 
 export interface Eat { name: string; kind: "restaurant" | "cafe"; tag?: string; km?: number; area?: string; description?: string; source: string; url?: string; lat?: number; lon?: number; leg?: string; sourceUrl?: string; retrievedAt?: string; cuisineEvidence?: string; dietary?: Record<string, string>; dietaryStatus?: string; dissolved?: string; former?: boolean }
 export interface Eats { restaurants: Eat[]; cafes: Eat[] }
 
-export const eatsKey = (p: { name: string; lat: number; lon: number }) => `eats|v12|${p.name.toLowerCase()}|${p.lat.toFixed(3)},${p.lon.toFixed(3)}`;
+export const eatsKey = (p: { name: string; lat: number; lon: number }) => `eats|v13|${p.name.toLowerCase()}|${p.lat.toFixed(3)},${p.lon.toFixed(3)}`;
 
 const R = 6371, rad = (x: number) => x * Math.PI / 180;
 export const km = (a: { lat: number; lon: number }, b: { lat: number; lon: number }) => 2 * R * Math.asin(Math.sqrt(Math.sin(rad(b.lat - a.lat) / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(rad(b.lon - a.lon) / 2) ** 2));
@@ -78,7 +79,7 @@ export function wvListings(list: Record<string, string>[], p: Place, clean: (s: 
     const has = Number.isFinite(lat) && Number.isFinite(lon) && lat !== 0;
     const k = has ? km(p, { lat, lon }) : undefined;
     if (k != null && k > 25) return null;
-    const c0 = clean(f.content || ""); const desc = c0.length > 160 ? c0.slice(0, 160).replace(/\s+\S*$/, "") + "…" : c0;
+    const c0 = tidyBlurb(clean(f.content || "")); const desc = c0.length > 160 ? c0.slice(0, 160).replace(/\s+\S*$/, "") + "…" : c0;
     return { name, kind: cafe ? "cafe" : "restaurant", tag: cafe ? (/bakery|past[eé]|patisser|confeitaria|padaria/i.test(blob) ? "bakery café" : "café") : guessTag(name) || guessTag(clean(f.content || "").slice(0, 80)), km: k != null ? Math.round(k * 10) / 10 : undefined, area: clean(f.address || "").split(",")[0] || undefined, description: desc || undefined, source: "Wikivoyage", sourceUrl: `https://en.wikivoyage.org/wiki/${encodeURIComponent(pageTitle.replace(/ /g, "_"))}#${encodeURIComponent(name.replace(/ /g, "_"))}`, retrievedAt: new Date().toISOString(), cuisineEvidence: "inferred", url: f.url || undefined, lat: has ? lat : undefined, lon: has ? lon : undefined, _s: 5 - (k ?? 2) * 0.4 } as any;
   }).filter(Boolean) as Eat[];
 }

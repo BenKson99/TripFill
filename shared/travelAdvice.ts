@@ -33,6 +33,12 @@ function countryMeta(cc?: string): { cur: string; lang: string; known: boolean }
 export const BEACH_SAFETY_NOTE = "Swim only where lifeguards are; check the beach flag colors; hold little hands in the waves";
 export const NAP_BREAK_NOTE = "Plan a nap break back at the hotel";
 export const SENIOR_PACE_NOTE = "Go at an easy pace today — find shady spots and benches for rest breaks";
+/** The plan-level tip has no day attached, so it doesn't say "today" (v1.20.12). Day notes keep SENIOR_PACE_NOTE. */
+export const SENIOR_PACE_TIP = "Go at an easy pace — find shady spots and benches for rest breaks";
+/** Plan-level tip text; also fixes plans saved before 1.20.12 that carried the day wording. */
+export function planTipText(n: string): string {
+  return n === SENIOR_PACE_NOTE ? SENIOR_PACE_TIP : n;
+}
 export const SENIOR_MEDS_NOTE = "Bring your usual medicines (grown-up reminder)";
 export const INFANT_PASSPORT_TASK = "Baby needs their own passport (grown-up task)";
 export const CONSENT_LETTER_TASK = "If a child is travelling without both parents, a grown-up should carry a consent letter";
@@ -245,7 +251,7 @@ export function tripAdviceNotes(opts: {
   if (isOceanBeachDestination(name, cc) && (kids || /beach|swim|snorkel/i.test(input?.interests || ""))) out.push(BEACH_SAFETY_NOTE);
   if (infant) out.push(NAP_BREAK_NOTE);
   if (senior) {
-    out.push(SENIOR_PACE_NOTE);
+    out.push(SENIOR_PACE_TIP);
     out.push(SENIOR_MEDS_NOTE);
   }
   return out;

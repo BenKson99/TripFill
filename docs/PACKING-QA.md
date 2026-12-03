@@ -268,3 +268,15 @@ Confirm `/healthz` says **1.20.9**. Generate Honolulu with the `test/liveInputs.
 - Local highlights: no card says “A well-known place that matches your interests”. Curated cards say why they're fun (luau: “Hawaiian food, music and hula dancing.”; surf lesson: “A teacher helps you stand up on a surfboard.”; Laniakea: “Watch real sea turtles resting on the sand.”; beaches: “Sand and waves — swim where lifeguards are.”). Bare “beach (Wikidata)” lines get the beach hint. The curated “Diamond Head hike / crater” card is hidden because the real Diamond Head card is shown.
 - Rain backups: every day names a different place. Bishop Museum is not a backup on two days; when the surf-lesson day had an art-museum afternoon, Bishop Museum takes that afternoon and the backups use USS Missouri / USS Bowfin / ʻIolani Palace instead.
 - London (`londonLiveInput`): rain backups still unique; Windsor, the Studio Tour, the bus add-on and Platform 9¾ unchanged.
+
+## Beach icons on cards, rainy-day chip, tidy tips (1.20.12)
+
+Confirm `/healthz` says **1.20.12**. Generate Honolulu with the `test/liveInputs.ts` family (Seattle → Honolulu, Jul 1–8 2027, 5 travelers, volcano, turtles, surfing lessons, luau, beach).
+
+- Local highlights: every beach card title starts with 🏖 (Laniakea, Waikiki and the other beaches under More ideas).
+- Day by day: each closed rain line reads “☂️ Only if it rains: tap here for an indoor idea” in bold dark text on a sand chip; tapping opens the indoor place.
+- Top tips say “Go at an easy pace — find shady spots…” (no “today”); day notes still say “today”.
+- Hawaii State Art Museum card: “Source:” sits on its own line.
+- Coffee shops: Olive Tree Cafe says “among Honolulu residents,”.
+- Dinners: Bangkok Chef Nuuana (or another named place) appears on a later night instead of a vague line; at most one “Casual family dinner…”.
+- Packing unchanged from 1.20.11.

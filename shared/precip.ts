@@ -147,7 +147,8 @@ export function backupSlotLabel(kind: PrecipKind, tripHasNoWetDays = false): str
 export function tuckRainBackup(kind: PrecipKind, tripHasNoWetDays: boolean): boolean {
   return tripHasNoWetDays && kind === "none";
 }
-export const RAIN_TUCK_SUMMARY = "☂️ Rainy-day idea — only if it rains (tap to see)";
+/** v1.20.12: says what is inside and how to open it, in plain words. */
+export const RAIN_TUCK_SUMMARY = "☂️ Only if it rains: tap here for an indoor idea";
 
 /** One plain line for warm places where short showers pass but no day is rainy. */
 export const PASSING_SHOWERS_LINE = "Sometimes a quick shower passes, then it's sunny again — no need to change plans.";

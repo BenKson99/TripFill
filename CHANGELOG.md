@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.20.12 — Beach icons on highlight cards, an easy-to-spot rainy-day line, tidier tips and dinners
+
+From the live 1.20.11 Honolulu persona QA (which otherwise passed).
+
+- **Beach icon on Local highlights:** beach cards (Laniakea, Waikiki, Ewa Plantation, Fort Kamehameha, Hickam Harbor…) now start with 🏖, the same as the day lines. The icon sits beside the title and is not saved into the name; museums like “Long Beach Museum” and the surf lesson / snorkel cards don't get it.
+- **Rainy-day line is easy to spot:** the closed line now reads “☂️ Only if it rains: tap here for an indoor idea” in bigger, bold, dark text on a soft sand-coloured chip (was small grey “Rainy-day idea — only if it rains (tap to see)”).
+- **No “today” without a day:** the plan-level tip is “Go at an easy pace — find shady spots and benches for rest breaks”. Day notes keep “Go at an easy pace today …”. Saved plans are fixed on screen.
+- **“Source:” on its own line:** on highlight cards with no description (Hawaii State Art Museum), “…Indoor — good if it rains” no longer runs into “Source: …”.
+- **Typo:** “among Honolulu resident's,” in the Olive Tree Cafe listing now reads “among Honolulu residents,” (also fixed on screen for saved plans).
+- **Fewer vague dinners:** a named restaurant that the luau pushed out (Bangkok Chef Nuuana in Honolulu) moves to a later vague dinner night instead of being lost. Generic lines now say what to eat and who picks: “Food court dinner — everyone picks their own plate”, “Kids pick dinner tonight: noodles, tacos or pizza”, “Try a local dish at a food market”. The single “Casual family dinner…” line still appears at most once.
+- Budget untouched. Cache key bumped `eats|v13` (listing blurbs are tidied when fetched); `places|v25` unchanged.
+- Tests: `test/v2012.test.ts`.
+
 ## 1.20.11 — Rain backups tucked away on sunny trips, “a grown-up books”, packing tidy-up, traveler types stay put
 
 From the live 1.20.10 Honolulu persona QA (which otherwise passed).
