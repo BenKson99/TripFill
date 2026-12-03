@@ -75,5 +75,7 @@ export function beachCardIcon(name?: string): string {
 /** Fixes a common listing typo: "among Honolulu resident's," means the plural "residents" (v1.20.12). */
 export function tidyBlurb(text?: string): string {
   if (!text) return text || "";
+  // Kids don't know mainland chains: "The island equivalent of Denny's, though far more popular with the locals." → plain words.
+  text = text.replace(/^(?:the|an?)\s+(?:island|local|hawaiian|city)\s+(?:equivalent|version|answer)\s+(?:of|to)\s+(?:denny'?s|ihop|waffle house|a diner)\b[^.…]*[.…]?\s*/i, "A local family diner that people who live here love. ");
   return text.replace(/\b(among|with|by|for)((?:\s+[A-Z][\w'-]*)*\s+)(resident|local|visitor|tourist|student)'s(?=[\s,.;:!?…]|$)/g, (_m, pre, mid, w) => `${pre}${mid}${w}s`);
 }

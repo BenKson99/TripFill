@@ -221,7 +221,6 @@ export const SimpleLists = memo(function SimpleLists({ p, readOnly, onCheck, onC
   const adultEntries = useMemo(() => groupSimpleRows(lists.adults), [lists.adults]);
   const kidEntries = useMemo(() => lists.kids ? groupSimpleRows(lists.kids) : null, [lists.kids]);
   const mustGroups = useMemo(() => simpleMustPackGroups(p), [p]);
-  const mustTotal = useMemo(() => packingProgress(packingItems(p)).total, [p]);
   const [showAllMust, setShowAllMust] = useState(false);
   const multi = (p.settings.members?.length || 1) > 1;
   // SSR keeps the print copy for tests and print; in the browser wait until idle / beforeprint so the first paint is only the on-screen list.
@@ -261,13 +260,13 @@ export const SimpleLists = memo(function SimpleLists({ p, readOnly, onCheck, onC
     return acc;
   }, [] as { group: string; entries: ReturnType<typeof groupSimpleRows>["entries"] }[]);
   const cappedMust = !showAllMust && mustEntries.length > SIMPLE_MUST_PACK_LIMIT;
-  const visibleCount = cappedMust ? visibleMust.length : mustTotal;
-  const visiblePacked = cappedMust
-    ? visibleMust.reduce((n, { e }) => {
-      if (e.kind === "shared") return n + (!e.row.item.skipped && e.row.item.checked ? 1 : 0);
-      return n + (e.group.total > 0 && e.group.packed === e.group.total ? 1 : 0);
-    }, 0)
-    : packingProgress(packingItems(p)).packed;
+  // Count the rows a kid can see (one row per thing, e.g. "Toothbrush — 1 each for 5 people"), never a hidden per-person total.
+  const thingsTotal = mustEntries.length;
+  const visibleCount = visibleMust.length;
+  const visiblePacked = visibleMust.reduce((n, { e }) => {
+    if (e.kind === "shared") return n + (!e.row.item.skipped && e.row.item.checked ? 1 : 0);
+    return n + (e.group.total > 0 && e.group.packed === e.group.total ? 1 : 0);
+  }, 0);
   return <>
     <div className="simple-screen noprint">
       <section className="simple-list my-stuff" aria-label="My stuff" data-testid="my-stuff-list">
@@ -280,7 +279,7 @@ export const SimpleLists = memo(function SimpleLists({ p, readOnly, onCheck, onC
             ? <SimpleSharedRow key={e.row.item.id} row={{ ...e.row, item: { ...e.row.item, item: shortItemName(e.row.item.item) } }} readOnly={readOnly} print={false} onCheck={onCheck} T={T} showShared={false} grownUp="hint" />
             : <SimpleGroupRow key={e.group.key} g={e.group} multi={false} title="My stuff" readOnly={readOnly} print={false} onCheck={onCheck} onCheckMany={checkMany} T={T} showPeople={false} showMarkAll={false} grownUp="hint" />)}</ul>
         </div>) : <p className="muted small">No items on this list yet.</p>}
-        {mustEntries.length > SIMPLE_MUST_PACK_LIMIT && <button type="button" className="ghost simple-show-all" data-testid="simple-show-all" onClick={() => setShowAllMust(v => !v)}>{showAllMust ? T("Show fewer") : T(`Show all ${mustTotal} things`)}</button>}
+        {mustEntries.length > SIMPLE_MUST_PACK_LIMIT && <button type="button" className="ghost simple-show-all" data-testid="simple-show-all" onClick={() => setShowAllMust(v => !v)}>{showAllMust ? T("Show fewer") : T(`Show all ${thingsTotal} things`)}</button>}
       </section>
       <details className="simple-more" data-testid="simple-more">
         <summary>More options</summary>

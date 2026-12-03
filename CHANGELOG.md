@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.20.13 — No empty tan box on the form, typed interests show as picked, honest packing counts
+
+From the live 1.20.12 Honolulu persona QA (which passed with no FAILs).
+
+- **No empty tan box:** the “Planning for the family? Show this plan to a grown-up…” note was its own cell in the form grid, so it stretched into a tall empty tan box beside “What you like” with “Got it” floating at the bottom. It now runs as one slim line across the whole form, above Generate. “5 What you like” gets three columns, so the interests chips have room (phones: full width).
+- **Plan header:** after Generate the same note sits as a slim line above the trip card, not squeezed between the travel card and “Day by day”. While the Edit form is open it only shows once (in the form).
+- **Typed interests show as picked:** typing “volcano, turtles, surfing lessons, luau, beach” ticks Surfing and Beach & swimming as before, and now also shows ✍️ volcano, ✍️ turtles and ✍️ luau as picked chips (“5 selected”). Untick one to remove it from the box. “Did you also want 🥾 Hiking?” still appears for volcano. The help line now says “Type anything else below, like “volcano” or “turtles” — it shows up here as a picked chip.”
+- **Honest packing counts:** Start here no longer says “all 124 items” (a per-person total the screen never shows). It now reads “Start with the 7 must-haves below. You don't have to pack everything at once — the rest of the list comes after.” My stuff counts the rows you can see (“0/25 packed”), and the button says how many rows Show all will show (e.g. “Show all 41 things”), not the per-person total. Nothing is hidden.
+- **Blank day notes hidden:** days with no note show a small “+ Add a note” link instead of an empty box (shared/read-only plans show nothing).
+- **Kid restaurant list:** on trips with kids, places with “Bar” in the name (Tiki's Grill & Bar) and pubs are left out, and bakeries (Leonard's Bakery) move to “☕ Coffee shops & treats” with a “treat” tag. Zippy's “The island equivalent of Denny's…” blurb now reads “A local family diner that people who live here love.” Budget untouched.
+- Tests: `test/v2013.test.tsx`.
+
 ## 1.20.12 — Beach icons on highlight cards, an easy-to-spot rainy-day line, tidier tips and dinners
 
 From the live 1.20.11 Honolulu persona QA (which otherwise passed).

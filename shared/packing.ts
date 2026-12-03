@@ -143,12 +143,12 @@ export function packingEncouragement(list: PackingList, starter?: PackingItem[])
       : `Nice work — ${all.packed} of ${all.total} items packed. Keep going, one bag at a time.`;
   }
   if (start.packed === 0 && all.packed === 0) {
-    return `Start with the ${start.total} must-haves below — you don't have to pack all ${all.total} items at once.`;
+    return `Start with the ${start.total} must-haves below. You don't have to pack everything at once — the rest of the list comes after.`;
   }
   if (start.packed < start.total) {
-    return `Nice work — ${start.packed} of ${start.total} must-haves packed. ${all.total - all.packed} items left in the full list when you're ready.`;
+    return `Nice work — ${start.packed} of ${start.total} must-haves packed. The rest of the list can wait until you're ready.`;
   }
-  return `Must-haves are packed. ${all.total - all.packed} more items in the full list if you want them.`;
+  return `Must-haves are packed. Keep going with the rest of the list when you're ready.`;
 }
 
 export type LaundryChoice = "none" | "mid" | "few" | "custom";

@@ -11,7 +11,7 @@ import { WrongPlace } from "../src/Home.js";
 import { TravelerFields } from "../src/Travelers.js";
 import { SimpleLists, PackingWorkspace } from "../src/Packing.js";
 import { GENERATE_STEPS } from "../src/GenerateProgress.js";
-import { suggestPacking, type PackingList, packingItems, SIMPLE_MUST_PACK_LIMIT } from "../shared/packing.js";
+import { suggestPacking, type PackingList, simpleMustPackGroups, SIMPLE_MUST_PACK_LIMIT } from "../shared/packing.js";
 import { weatherLabel } from "../shared/portable.js";
 import { filterDinnerList, isCoffeeVenue, isDefunctOrHistoricVenue, filterHighlightList, isIndustrialOrAirportBeach } from "../shared/junkVenues.js";
 import { clusterPearlHarbor, PEARL_HARBOR_MORNING, PEARL_HARBOR_ALSO } from "../shared/interestVenues.js";
@@ -61,7 +61,7 @@ test("v1.20.0: Simple mode shows My stuff by category, hides Whose bag behind Mo
   assert.ok(!/Whose bag\?/.test(beforeMore), "Whose bag is behind More options");
   assert.ok(!/Show people/.test(beforeMore), "Show people is behind More options");
   assert.match(screen.slice(moreIdx), /Whose bag\?/);
-  if (packingItems(p).filter(i => !i.skipped).length > SIMPLE_MUST_PACK_LIMIT) {
+  if (simpleMustPackGroups(p).flatMap(g => g.entries).length > SIMPLE_MUST_PACK_LIMIT) {
     assert.match(screen, /Show all \d+ things/);
   }
   const ws = renderToStaticMarkup(<PackingWorkspace plan={{ ...plan, packing: p }} readOnly={false} onChange={() => {}} T={s => s} simple />);

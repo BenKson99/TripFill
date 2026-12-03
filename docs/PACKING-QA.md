@@ -280,3 +280,14 @@ Confirm `/healthz` says **1.20.12**. Generate Honolulu with the `test/liveInputs
 - Coffee shops: Olive Tree Cafe says “among Honolulu residents,”.
 - Dinners: Bangkok Chef Nuuana (or another named place) appears on a later night instead of a vague line; at most one “Casual family dinner…”.
 - Packing unchanged from 1.20.11.
+
+## Honest packing counts, typed-interest chips, slim grown-up note (1.20.13)
+
+Confirm `/healthz` says **1.20.13**. Generate Honolulu with the `test/liveInputs.ts` family (Seattle → Honolulu, Jul 1–8 2027, 5 travelers, volcano, turtles, surfing lessons, luau, beach).
+
+- Form: no tall empty tan box beside “What you like”; the grown-up note is one slim line across the form above Generate.
+- Interests: typing the Honolulu interests shows Surfing, Beach & swimming, ✍️ volcano, ✍️ turtles, ✍️ luau as picked (“5 selected”), plus “Did you also want 🥾 Hiking?”.
+- Plan: the grown-up note sits above the trip card, not under the travel card.
+- Packing (Simple mode): Start here says “Start with the 7 must-haves below…” with no full-list number; My stuff says “0/25 packed” and “Show all N things” where N is the number of rows that appear.
+- Days with no note show “+ Add a note”, not an empty box.
+- Restaurants: no Tiki's Grill & Bar; Leonard's Bakery under “Coffee shops & treats”; Zippy's blurb has no Denny's comparison.

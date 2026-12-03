@@ -293,6 +293,28 @@ export function detectActivities(text: string): ActivityId[] {
   return ACTIVITIES.filter(a => a.aliases.test(t)).map(a => a.id);
 }
 
+/** Typed interests that don't already tick an activity chip (e.g. "volcano", "turtles", "luau"), so the form can show them as picked. */
+export function typedInterestTerms(text: string): string[] {
+  const out: string[] = [];
+  const seen = new Set<string>();
+  for (const raw of (text || "").split(/[,;\n]+/)) {
+    const term = raw.replace(/\s+/g, " ").trim().replace(/^(?:and|&)\s+/i, "").replace(/[.!?]+$/, "").trim();
+    if (!term || term.length > 40) continue;
+    const key = term.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    if (ACTIVITIES.some(a => a.aliases.test(term))) continue;
+    out.push(term);
+  }
+  return out;
+}
+
+/** Remove one typed interest from the free-text box, keeping the rest in order. */
+export function removeTypedInterest(text: string, term: string): string {
+  const key = term.trim().toLowerCase();
+  return (text || "").split(/[,;\n]+/).map(t => t.trim()).filter(t => t && t.replace(/^(?:and|&)\s+/i, "").replace(/[.!?]+$/, "").trim().toLowerCase() !== key).join(", ");
+}
+
 /** Inferred activity chips a kid can accept, not auto-ticked from a related word. */
 export function suggestActivities(text: string): ActivityId[] {
   const t = text || "";

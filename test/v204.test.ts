@@ -115,7 +115,7 @@ test("v1.20.4: packing groups read as plain words, and the show-all button names
   const acts = readFileSync("shared/activities.ts", "utf8");
   assert.ok(!/meets museum bag rules/.test(acts));
   const packing = readFileSync("src/Packing.tsx", "utf8");
-  assert.match(packing, /Show all \$\{mustTotal\} things/);
+  assert.match(packing, /Show all \$\{thingsTotal\} things/);
   assert.ok(!/Show everything/.test(packing));
 });
 
