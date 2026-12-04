@@ -39,7 +39,9 @@ export const SENIOR_PACE_HIKE_NOTE = "Take the climb slowly and rest in the shad
 export const SENIOR_PACE_TIP = "Go at an easy pace — find shady spots and benches for rest breaks";
 /** Plan-level tip text; also fixes plans saved before 1.20.12 that carried the day wording. */
 export function planTipText(n: string): string {
-  return n === SENIOR_PACE_NOTE ? SENIOR_PACE_TIP : n;
+  const t = (n === SENIOR_PACE_NOTE ? SENIOR_PACE_TIP : n || "").trim();
+  // v1.20.21: plan tips are full sentences, so they end with a period ("Same plugs as home — no adapter needed.").
+  return !t || /[.!?…:]["')\]]?$/.test(t) ? t : `${t}.`;
 }
 export const SENIOR_MEDS_NOTE = "Bring your usual medicines (grown-up reminder)";
 export const INFANT_PASSPORT_TASK = "Baby needs their own passport (grown-up task)";

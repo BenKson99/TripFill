@@ -452,6 +452,7 @@ function stripAlsoNearbyMajor(text: string): string {
   return (text || "").replace(/\s*Also nearby: [\s\S]*$/i, "").trim();
 }
 
+export const ONE_OUTING_PACE_NOTE = "with kids — one sight in the morning, then rest";
 export const TWO_OUTINGS_PACE_NOTE = "with kids — a busy day with two stops, so take a snack and rest break in between";
 
 function kidPaceNote(d: { morning: string; afternoon: string }): string {
@@ -462,7 +463,7 @@ function kidPaceNote(d: { morning: string; afternoon: string }): string {
   if (isBigSight(d.morning) && isRestSlot(d.afternoon)) return "with kids — one main attraction per day";
   if (isBigSight(d.morning) && lightAfternoon) return "with kids — one main attraction and a short add-on";
   if (isBigSight(d.morning) && !isBigSight(d.afternoon)) return "with kids — a big sight and something lighter in the afternoon";
-  if (d.morning && isRestSlot(d.afternoon)) return "with kids — one sight in the morning, then rest";
+  if (d.morning && isRestSlot(d.afternoon)) return ONE_OUTING_PACE_NOTE;
   // Two real outings (a hike, then an aquarium) is not a light day — say so and plan a break.
   const outing = (t?: string) => !!slotText(t) && !isRestSlot(t) && !isLightActivity(t) && !/easy walk|free morning|long lunch|explore a market/i.test(t || "");
   if (outing(d.morning) && outing(d.afternoon)) return TWO_OUTINGS_PACE_NOTE;
@@ -830,9 +831,12 @@ export function refreshKidPaceNotes<T extends { morning?: string; afternoon?: st
     const base = kidPaceNote({ morning: d.morning || "", afternoon: d.afternoon || "" });
     // v1.20.19: every two-stop day gets the snack/rest-break line (it is day advice, not a once-per-trip tip),
     // even when an earlier pass left that day without a kid note.
-    if (!/with kids — /i.test(d.notes || "") && base !== TWO_OUTINGS_PACE_NOTE) continue;
+    // v1.20.21: a light day (one outing, then rest) says so on every such day, but only when the day has room
+    // under the 3-note cap, so no safety, drive or optional note is pushed out.
+    const roomForLight = base === ONE_OUTING_PACE_NOTE && noteParts(d.notes).filter(n => !/^with kids — /i.test(n)).length < 3;
+    if (!/with kids — /i.test(d.notes || "") && base !== TWO_OUTINGS_PACE_NOTE && !roomForLight) continue;
     const line = noteParts(d.notes).some(isAddOnNote) && /one main attraction per day|one sight in the morning, then rest/.test(base) ? "with kids — one main sight, a short add-on, then rest" : base;
-    if (seen.has(line) && line !== TWO_OUTINGS_PACE_NOTE) { d.notes = noteParts(d.notes).filter(n => !/^with kids — /i.test(n)).join(" · "); continue; }
+    if (seen.has(line) && line !== TWO_OUTINGS_PACE_NOTE && !(line === ONE_OUTING_PACE_NOTE && roomForLight)) { d.notes = noteParts(d.notes).filter(n => !/^with kids — /i.test(n)).join(" · "); continue; }
     seen.add(line);
     d.notes = replaceKidNote(d.notes, line);
   }

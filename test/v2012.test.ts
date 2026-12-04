@@ -33,8 +33,8 @@ test("v1.20.12: the closed rainy-day line is plain and easy to spot", () => {
 test("v1.20.12: the plan-level pace tip doesn't say 'today' with no day; day notes still do", () => {
   assert.doesNotMatch(SENIOR_PACE_TIP, /today/i);
   assert.match(SENIOR_PACE_NOTE, /today/);
-  assert.equal(planTipText(SENIOR_PACE_NOTE), SENIOR_PACE_TIP, "old saved plans are fixed on screen");
-  assert.equal(planTipText("Bring your usual medicines (grown-up reminder)"), "Bring your usual medicines (grown-up reminder)");
+  assert.equal(planTipText(SENIOR_PACE_NOTE), `${SENIOR_PACE_TIP}.`, "old saved plans are fixed on screen (v1.20.21: tips end with a period)");
+  assert.equal(planTipText("Bring your usual medicines (grown-up reminder)"), "Bring your usual medicines (grown-up reminder).");
   const notes = tripAdviceNotes({ input: { members: [{ profile: "senior", age: 70 }, { profile: "child", age: 8 }] }, place: { name: "Honolulu", countryCode: "US" }, homeCC: "US" });
   assert.ok(notes.includes(SENIOR_PACE_TIP), notes.join(" | "));
   assert.ok(!notes.some(n => /easy pace today/.test(n)));

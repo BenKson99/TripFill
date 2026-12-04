@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.20.21 — One card for Punchbowl, Nuuanu spelling, kid-plain map footnote, far rain-backup hint, light-day note on every light day, tip periods
+
+From the live 1.20.20 Honolulu persona QA (1 minor FAIL).
+
+- **No twin cards (FAIL fix):** “Punchbowl Crater” and “National Memorial Cemetery of the Pacific” are the same place, so Local highlights now shows one card: the cemetery name (its blurb already says it is inside Punchbowl Crater). A card that is in the days or is a rain backup is never the one dropped. The same check covers other “two names for one place” cases: a short known list (Big Ben / Elizabeth Tower, Palace of Westminster / Houses of Parliament, Statue of Liberty / Liberty Island, Hotel Zone / Zona Hotelera), the same name with a park/monument ending (“Diamond Head” / “Diamond Head State Monument”), and two pins within 200 m where one card’s text names the other. Runs on screen, so saved plans are fixed too. No new venues; nothing moves between sections.
+- **Nuuanu spelling:** “Bangkok Chef Nuuana” now reads “Bangkok Chef Nuuanu” (it is at 1627 Nuuanu Ave), on the restaurant card and the dinner line. Fixed after the cache and when a saved plan loads, so no cache key bump was needed (eats|v13 and places|v25 unchanged).
+- **Kid-plain map footnote:** “Pins show about where each place is, not the exact door. Map from OpenStreetMap (© OpenStreetMap contributors).” The no-pin line reads “Day 3, Day 4, Day 6 and Day 7 have no pin. We don't have an exact map spot for those places yet.” Arrive/depart/fly days are still left out. No coordinates are made up.
+- **Far rain backup hint:** when a day’s indoor rain idea is a long drive from that day’s outing, the rain chip adds “🚗 This indoor idea is far from the North Shore, about 45 minutes to an hour by car. If it's raining, pick it before you go.” (OSRM: Laniakea → Pacific Aviation Museum 48 min.) Other cities get “…a long drive from today's outing…” when the backup is more than 25 km from the day’s pinned place. Nearby backups get nothing. It sits on the chip, not in the day notes, so the 3-note cap and the North Shore drive, Pearl Harbor optional and Big Island notes are untouched; rain backups stay unique per day.
+- **Light-day note on every light day:** a day that is one outing then rest (beach morning + pool/nap afternoon) now also gets “One outing this morning, then rest this afternoon.” when it has room under the 3-note cap, so no swim-safety or drive note is pushed out. The full “Go at an easy pace today…” note is still on one day only.
+- **Plan tips end with a period:** “Same plugs as home — no adapter needed.” and the other overview tips. The day-level easy-pace note keeps “today”.
+- Budget untouched. Packing totals unchanged (118 / 31 / 25). Tests: `test/v2021.test.ts` (the v1.20.12 plan-tip test pins the period).
+
 ## 1.20.20 — Days come first, kid-plain day notes, Big Island note says not this trip, Diamond Head ticket on the card, Inside/Outside tags
 
 From the live 1.20.19 Honolulu persona QA (which passed with no FAILs).

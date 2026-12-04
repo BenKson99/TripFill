@@ -79,3 +79,45 @@ export function farBeachDriveNotes<T extends Day>(days: T[], dest?: DestRef, hig
   }
   return days;
 }
+
+/** v1.20.21: far-away outing areas with a checked center and drive time from the places a rain backup is usually in.
+ * North Shore center ≈ Haleʻiwa/Laniakea; OSRM Laniakea → Pacific Aviation Museum (Pearl Harbor) is 48 min / 43 km,
+ * and Waikiki is about an hour, so "45 minutes to an hour". */
+const FAR_OUTING_AREAS: { stay: RegExp; area: RegExp; center: { lat: number; lon: number }; name: string; drive: string }[] = [
+  { stay: FAR_BEACHES[0].stay, area: FAR_BEACHES[0].beach, center: { lat: 21.62, lon: -158.07 }, name: "the North Shore", drive: "45 minutes to an hour" },
+];
+/** Straight-line km at which a rain backup counts as a long drive from the day's outing. */
+export const FAR_RAIN_KM = 25;
+const kmBetween = (a: { lat: number; lon: number }, b: { lat: number; lon: number }) => {
+  const r = (x: number) => x * Math.PI / 180;
+  const h = Math.sin(r(b.lat - a.lat) / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(r(b.lon - a.lon) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+};
+const hasXY = <X extends { lat?: number; lon?: number }>(h?: X): h is X & { lat: number; lon: number } => !!h && Number.isFinite(h.lat) && Number.isFinite(h.lon) && typeof h.lat === "number" && typeof h.lon === "number";
+const backupStem = (t?: string) => (t || "").replace(/^If it rains:\s*/i, "").replace(/^Rain likely — try\s*/i, "")
+  .replace(/^Mixed rain and snow — waterproof layers; indoor option:\s*/i, "").replace(/\s*\([^)]*\)\s*$/, "").trim();
+
+/** A short kid-plain line under the rain chip when the indoor idea is a long drive from that day's outing
+ * (North Shore beach day → a Pearl Harbor museum). Nearby backups get nothing. Never changes the backup itself. */
+export function farRainBackupHint(
+  day: Day & { rainyBackup?: string },
+  highlights: { name?: string; lat?: number; lon?: number }[] = [],
+  dest?: DestRef,
+): string {
+  const bak = backupStem(day.rainyBackup);
+  if (!bak || /^(?:café|cafe|museum|indoor)\b/i.test(bak) || /,\s*museum or/i.test(bak)) return "";
+  const card = highlights.find(h => { const n = (h.name || "").replace(/\s*\([^)]*\)\s*$/, "").trim().toLowerCase(); return n.length >= 4 && (bak.toLowerCase() === n || bak.toLowerCase().startsWith(n)); });
+  const slots = `${day.morning || ""} | ${day.afternoon || ""}`;
+  const where = destText(dest);
+  for (const a of FAR_OUTING_AREAS) {
+    if (!a.stay.test(where) || a.area.test(where) || !a.area.test(slots) || !/beach|bay|🏖|turtle|surf|snorkel|north shore/i.test(slots)) continue;
+    if (a.area.test(bak)) return "";
+    if (hasXY(card) && kmBetween(a.center, card) < FAR_RAIN_KM) return "";
+    return `This indoor idea is far from ${a.name}, about ${a.drive} by car. If it's raining, pick it before you go.`;
+  }
+  if (!hasXY(card)) return "";
+  const today = highlights.filter(h => hasXY(h) && h !== card && h.name && scheduledHighlightDay(h.name, [{ morning: day.morning, afternoon: day.afternoon }]));
+  if (!today.length) return "";
+  const near = Math.min(...today.map(h => kmBetween(h as { lat: number; lon: number }, card)));
+  return near >= FAR_RAIN_KM ? "This indoor idea is a long drive from today's outing. If it's raining, pick it before you go." : "";
+}

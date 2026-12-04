@@ -20,6 +20,15 @@ export function pinsFor(highlights: Any[], itinerary: Any[]): Pin[] {
   });
 }
 
+/** v1.20.21: the map footnote in short words a 10-year-old can read. The OpenStreetMap credit stays (the map needs it). */
+export const MAP_FOOTNOTE = "Pins show about where each place is, not the exact door. Map from OpenStreetMap (© OpenStreetMap contributors).";
+/** v1.20.21: why some days have no pin, in kid words. Arrive, depart and fly days are never listed. */
+export function mapMissingDaysLine(days: string[]): string {
+  if (!days.length) return "";
+  const list = days.length < 2 ? days[0] : `${days.slice(0, -1).join(", ")} and ${days[days.length - 1]}`;
+  return `${list} ${days.length === 1 ? "has" : "have"} no pin. We don't have an exact map spot for ${days.length === 1 ? "that day's places" : "those places"} yet.`;
+}
+
 /** v1.20.14: middle days (not arrive/depart) that have no pin, so the map can say why instead of looking broken. */
 export function daysWithoutPins(pins: Pin[], itinerary: Any[]): string[] {
   const pinned = new Set(pins.filter(p => p.day != null).map(p => p.day));
@@ -65,7 +74,7 @@ export function MapView({ pins, center, legend, route }: { pins: Pin[]; center: 
     <div>
       <div ref={el} className="map" data-testid="map" />
       <div className="legend">{legend.map(l => <span key={l.label}><i style={{ background: l.color }} />{l.label}</span>)}</div>
-      <p className="muted small">Pins are approximate (Wikidata coordinates). Map data © OpenStreetMap contributors, tiles from tile.openstreetmap.org (fair-use policy; no offline caching of tiles).</p>
+      <p className="muted small" data-testid="map-footnote">{MAP_FOOTNOTE}</p>
     </div>
   );
 }

@@ -3,6 +3,7 @@ import { isTravelMode, resolveTravelMode } from "./travel.js";
 import { isActivityId, syncActivityInput } from "./activities.js";
 import LZ from "lz-string";
 import { kidPlainItineraryNotes } from "./kidNotes.js";
+import { tidyPlanPlaceNames } from "./dayPolish.js";
 export const MAX_PLAN_BYTES = 750_000;
 export const MAX_LINK_CHARS = 100_000;
 const fail = (s: string): never => { throw new Error(s); };
@@ -53,6 +54,8 @@ export function validatePlan(raw: any): any {
   validatePacking(p.packing);
   // v1.20.20: older plans show day notes in kid-plain sentences ("One outing this morning, then rest this afternoon.").
   kidPlainItineraryNotes(p.itinerary);
+  // v1.20.21: older plans get listing name typos fixed (Bangkok Chef Nuuana → Nuuanu).
+  tidyPlanPlaceNames(p);
   p.packing = fillEmptyTravelers(syncPackingMembers(migratePacking(p.packing), Math.max(1, Number(p.input.travelers) || 1)), p);
   if (!Number.isFinite(Date.parse(p.generatedAt))) fail("Invalid plan generation timestamp.");
   if (p.input.end < p.input.start || !p.place.name.trim() || Math.abs(p.place.lat) > 90 || Math.abs(p.place.lon) > 180) fail("Invalid destination or date range in plan.");

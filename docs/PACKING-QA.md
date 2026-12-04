@@ -355,3 +355,13 @@ Confirm `/healthz` says **1.20.16**. Generate Honolulu with the `test/liveInputs
 - The Diamond Head Local highlights card says the hike needs a ticket a grown-up books ahead, and still has the kids hike tip.
 - Highlight tags read “Inside”, “Outside” or “Inside and outside”; no “Indoor — good if it rains”; rain-tagged cards have no second rain line.
 - Packing totals unchanged from 1.20.19 (118 / 31 / 25).
+
+## One Punchbowl card, Nuuanu, kid-plain map footnote, far rain-backup hint, light-day notes, tip periods (1.20.21)
+
+- Honolulu Local highlights: only one of “National Memorial Cemetery of the Pacific” / “Punchbowl Crater” (the cemetery name) under More ideas.
+- Dinner line and restaurant card read “Bangkok Chef Nuuanu”.
+- Map footnote has no “Wikidata coordinates” or “fair-use policy”; the no-pin line lists only middle days in kid words.
+- The North Shore (Laniakea) day’s rain chip says the indoor idea is far from the North Shore, about 45 minutes to an hour by car. Town days have no such line.
+- Light beach + pool/nap days also show “One outing this morning, then rest this afternoon.”; no day has more than 3 notes; the full easy-pace note is on one day only.
+- Overview tips end with a period.
+- Packing totals unchanged from 1.20.20 (118 / 31 / 25).

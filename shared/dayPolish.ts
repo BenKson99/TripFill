@@ -97,6 +97,21 @@ export function tidyBlurb(text?: string): string {
   return text.replace(/\b(among|with|by|for)((?:\s+[A-Z][\w'-]*)*\s+)(resident|local|visitor|tourist|student)'s(?=[\s,.;:!?…]|$)/g, (_m, pre, mid, w) => `${pre}${mid}${w}s`);
 }
 
+/** v1.20.21: listing typos in place names. Wikivoyage lists "Bangkok Chef Nuuana" at 1627 Nuuanu Ave — the street
+ * (and the valley) is Nuuanu. Fixed in TripFill's own text; the source listing is not changed. */
+const NAME_TYPOS: [RegExp, string][] = [[/\bNuuana\b/g, "Nuuanu"]];
+export function tidyPlaceName(text?: string): string {
+  let t = text || "";
+  for (const [re, fix] of NAME_TYPOS) t = t.replace(re, fix);
+  return t;
+}
+/** Fix name typos everywhere a plan shows them: restaurant cards and the day lines (Dinner: …). Idempotent. */
+export function tidyPlanPlaceNames<P extends { eats?: { restaurants?: { name: string }[]; cafes?: { name: string }[] }; itinerary?: Record<string, any>[] }>(plan: P): P {
+  for (const e of [...(plan.eats?.restaurants || []), ...(plan.eats?.cafes || [])]) if (e && typeof e.name === "string") e.name = tidyPlaceName(e.name);
+  for (const d of plan.itinerary || []) for (const k of ["morning", "afternoon", "evening", "rainyBackup", "notes"]) if (typeof d?.[k] === "string") d[k] = tidyPlaceName(d[k]);
+  return plan;
+}
+
 /** v1.20.14: rows for an editable highlight blurb — one row per ~60 characters, never extra blank rows (min 1, max 6). */
 export function highlightDescRows(text: string): number {
   const t = (text || "").trim();

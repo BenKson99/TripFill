@@ -167,3 +167,62 @@ export function limitedEatsLine(restaurants: number, cafes: number): string {
   const n = (k: number, one: string, many: string) => `${k} ${k === 1 ? one : many}`;
   return `We only found ${n(restaurants, "restaurant", "restaurants")} and ${n(cafes, "coffee shop", "coffee shops")} for this place, so these lists are short. We didn't add made-up places to fill them.`;
 }
+
+/** v1.20.21: one place listed under two names (Punchbowl Crater is the National Memorial Cemetery of the Pacific).
+ * Each group lists its names in order of preference; the first name is the clearest one for a kid to look up. */
+const SAME_PLACE_GROUPS: RegExp[][] = [
+  [/^national memorial cemetery of the pacific$/i, /^punchbowl(?: crater| cemetery| national cemetery)?$/i],
+  [/^statue of liberty(?: national monument)?$/i, /^liberty island$/i],
+  [/^palace of westminster$/i, /^houses of parliament$/i],
+  [/^big ben$/i, /^elizabeth tower$/i],
+  [/^hotel zone$/i, /^zona hotelera(?: de canc[uú]n)?$/i],
+];
+/** Name endings that don't change which place it is ("Diamond Head State Monument" is "Diamond Head"). */
+const PLACE_SUFFIX = /\s+(?:state|national|county)\s+(?:park|monument|memorial|historic(?:al)? (?:site|park)|recreation area)$|\s+nature preserve$|\s+historic district$/i;
+const placeStem = (n?: string) => normName((n || "").replace(/\s*\([^)]*\)\s*$/, "")).replace(/^\p{Extended_Pictographic}\s*/u, "");
+const groupOf = (n: string) => SAME_PLACE_GROUPS.findIndex(g => g.some(re => re.test(n)));
+const rankIn = (g: number, n: string) => SAME_PLACE_GROUPS[g].findIndex(re => re.test(n));
+const kmApart = (a: { lat?: number; lon?: number }, b: { lat?: number; lon?: number }) => {
+  if (![a.lat, a.lon, b.lat, b.lon].every(x => typeof x === "number" && Number.isFinite(x))) return Infinity;
+  const r = (x: number) => x * Math.PI / 180;
+  const h = Math.sin(r(b.lat! - a.lat!) / 2) ** 2 + Math.cos(r(a.lat!)) * Math.cos(r(b.lat!)) * Math.sin(r(b.lon! - a.lon!) / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.sqrt(h));
+};
+type PlaceCard = { name?: string; description?: string; lat?: number; lon?: number };
+const mentions = (desc: string | undefined, name: string) => name.length >= 6 && normName(desc).includes(name);
+
+/** Are these two cards the same place under two names? Known pairs, the same name with a park/monument ending,
+ * or two pins within 200 m where one card's text names the other. */
+export function isSamePlace(a: PlaceCard, b: PlaceCard): boolean {
+  const na = placeStem(a.name), nb = placeStem(b.name);
+  if (!na || !nb || na === nb) return !!na && na === nb;
+  const ga = groupOf(na);
+  if (ga >= 0 && ga === groupOf(nb)) return true;
+  const sa = na.replace(PLACE_SUFFIX, ""), sb = nb.replace(PLACE_SUFFIX, "");
+  if (sa.length >= 5 && sa === sb) return true;
+  return kmApart(a, b) <= 0.2 && (mentions(a.description, nb) || mentions(b.description, na));
+}
+
+/** Keep one card per place. A card that is in the days (or is a rain backup) always stays; otherwise the clearer
+ * name from the known list stays, then the card whose text explains the other, then the earlier card. */
+export function dropSamePlaceTwins<H extends PlaceCard>(list: H[], used: (h: H) => boolean = () => false): H[] {
+  const hide = new Set<H>();
+  for (let i = 0; i < list.length; i++) {
+    for (let j = i + 1; j < list.length; j++) {
+      const a = list[i], b = list[j];
+      if (hide.has(a) || hide.has(b) || !isSamePlace(a, b)) continue;
+      const ua = used(a), ub = used(b);
+      if (ua && ub) continue;
+      let loser: H;
+      if (ua !== ub) loser = ua ? b : a;
+      else {
+        const na = placeStem(a.name), nb = placeStem(b.name), g = groupOf(na);
+        if (g >= 0 && g === groupOf(nb)) loser = rankIn(g, na) <= rankIn(g, nb) ? b : a;
+        else if (mentions(b.description, na) && !mentions(a.description, nb)) loser = a;
+        else loser = b;
+      }
+      hide.add(loser);
+    }
+  }
+  return hide.size ? list.filter(h => !hide.has(h)) : list;
+}
