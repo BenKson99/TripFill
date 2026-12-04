@@ -57,7 +57,9 @@ test("v1.20.11: named beaches all get the beach icon", () => {
   assert.equal(days[4].afternoon, "Easy walk; then Waikiki Beach");
   // running the polish twice never doubles the icon
   polishDayWording(days);
-  assert.equal(days[1].morning, "🏖 Ala Moana Beach");
+  // v1.20.34: a bare beach line also gets a short "what you'll do" clause; still one icon.
+  assert.equal(days[1].morning, "🏖 Ala Moana Beach — splash and build a sandcastle");
+  assert.equal((days[1].morning.match(/🏖/gu) || []).length, 1);
 });
 
 test("v1.20.11: flying trips don't pack a surfboard, bike, golf clubs or fishing rod; driving trips still can", () => {

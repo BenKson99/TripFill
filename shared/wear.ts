@@ -38,3 +38,19 @@ export function whatToWear(d: PrecipDay & { tmax?: number | null; tmin?: number 
   }
   return wet ? "Long sleeves, a coat and waterproof shoes" : "Long sleeves and a jacket";
 }
+
+/** v1.20.34: the "What to wear" line under each day is said once, then again only when the advice changes
+ * (a sun-hat day, a rain-jacket day). A day with the same advice as the day before shows nothing. */
+export function dayWearLines(
+  days: { date?: string }[] = [],
+  weather: (PrecipDay & { date?: string; tmax?: number | null; tmin?: number | null })[] = [],
+): string[] {
+  let prev = "";
+  return days.map(d => {
+    const w = weather.find(x => x.date === d.date);
+    const line = w ? whatToWear(w) : "";
+    const show = line && line !== prev ? line : "";
+    if (line) prev = line;
+    return show;
+  });
+}

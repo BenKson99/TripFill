@@ -71,11 +71,32 @@ export function noBeachIconOnRest<T extends Day>(days: T[]): T[] {
   return days;
 }
 
+/** v1.20.34: a beach slot that is only an icon and a name ("🏖 Kailua Beach"). Anything with more words is left alone. */
+const BARE_NAMED_BEACH = /^🏖\uFE0F?\s+((?!Beach\b)(?:[A-Z\u02BB][\p{L}\u02BB'’.-]*\s+){1,4}Beach(?:\s+Park)?|Playa(?:\s+(?:de|del|la|las|los)?\s*[A-Z\u00C0-\u00DE][\p{L}'’-]*)+)\s*$/u;
+/** What you do at a beach, in kid words. Honest for any swimming beach: no facilities, hours or places are claimed. */
+export const BEACH_DOING = ["swim and play in the sand", "splash and build a sandcastle"];
+
+/** v1.20.34: a bare beach line says what you'll do there ("🏖 Kailua Beach — swim and play in the sand").
+ * Lines that already say something ("Laniakea Beach on the North Shore — view sea turtles…") are not touched. */
+export function beachLineSaysWhat<T extends Day>(days: T[]): T[] {
+  let n = 0;
+  for (const d of days) {
+    for (const slot of ["morning", "afternoon"] as const) {
+      const v = d[slot] || "";
+      const m = v.match(BARE_NAMED_BEACH);
+      if (!m || /\bBeach time\b/i.test(v)) continue;
+      d[slot] = `🏖 ${m[1].trim()} — ${BEACH_DOING[n++ % BEACH_DOING.length]}`;
+    }
+  }
+  return days;
+}
+
 export function polishDayWording<T extends Day>(days: T[]): T[] {
   for (const d of days) for (const s of SLOTS) if (d[s]) (d as any)[s] = oneWaikikiSpelling(d[s]!);
   surfIconOnlyOnLesson(days);
   beachIconOnBeaches(days);
   noBeachIconOnRest(days);
+  beachLineSaysWhat(days);
   noDoublePicnic(days);
   return days;
 }

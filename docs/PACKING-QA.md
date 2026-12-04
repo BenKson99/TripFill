@@ -459,3 +459,10 @@ Confirm `/healthz` says **1.20.16**. Generate Honolulu with the `test/liveInputs
 - Pin spread, midpoint nudge, show/hide link and the no-pin line unchanged from 1.20.32.
 - London: still generates; distances still metric.
 - Packing totals unchanged from 1.20.32.
+
+## Beach and pool lines say what you'll do (1.20.34)
+
+- Honolulu: bare beach mornings read “🏖 Kailua Beach — swim and play in the sand” / “🏖 Ala Moana Beach — splash and build a sandcastle”; Laniakea turtle line unchanged. “Pool time” reads “Swim in the hotel pool, then a quiet rest”. “What to wear” under the days repeats only when it changes.
+- Map pins, labels, legend and the no-pin line unchanged from 1.20.33.
+- London: still generates; distances still metric.
+- Packing totals unchanged from 1.20.33.

@@ -73,9 +73,9 @@ test("v1.20.19: hotel pool rest lines carry no beach, wave or swimmer icon; name
     { morning: "🏖 Waikiki Beach", afternoon: "🏖 Beach day and pool time at Ko Olina Beach" },
   ]);
   assert.equal(days[0].afternoon, "Hotel pool or a quiet rest at the hotel");
-  assert.equal(days[0].morning, "🏖 Kailua Beach");
+  assert.equal(days[0].morning, "🏖 Kailua Beach — swim and play in the sand"); // v1.20.34 clause
   assert.equal(days[1].afternoon, "Pool time");
-  assert.equal(days[1].morning, "🏖 Ala Moana Beach");
+  assert.equal(days[1].morning, "🏖 Ala Moana Beach — splash and build a sandcastle");
   assert.equal(days[2].afternoon, "Nap and pool break");
   assert.equal(days[3].afternoon, "🏖 Beach day and pool time at Ko Olina Beach");
   assert.equal(noBeachIconOnRest([{ afternoon: "Hotel pool or a quiet rest at the hotel" }])[0].afternoon, "Hotel pool or a quiet rest at the hotel");

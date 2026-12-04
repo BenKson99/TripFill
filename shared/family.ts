@@ -291,9 +291,11 @@ export const KIDS_POOL_REST = "Hotel pool or a quiet rest at the hotel";
 export const KIDS_CITY_REST = "Quiet rest at the hotel or a nearby park/playground";
 /** v1.20.15: say where and what, so a kid can follow it without asking. Starts with "Shady picnic in a park" for older matchers. */
 export const SHADY_PICNIC = "Shady picnic in a park near your stay — pick up sandwiches and fruit on the way and sit under a tree";
+/** v1.20.34: was a bare "Pool time" — now says what you do there, in the same "hotel pool … rest" shape as KIDS_POOL_REST. */
+export const POOL_SWIM_REST = "Swim in the hotel pool, then a quiet rest";
 export const WARM_REST_LINES = [
   KIDS_POOL_REST,
-  "Pool time",
+  POOL_SWIM_REST,
   "Nap and pool break",
   SHADY_PICNIC,
 ];
@@ -332,7 +334,8 @@ export function kidsRestAfternoon(dest?: string): string {
 
 export function varyRestAfternoons<T extends { morning?: string; afternoon?: string }>(days: T[], dest = ""): T[] {
   const used = new Set<string>();
-  const standard = new Set([...WARM_REST_LINES, ...CITY_REST_LINES, ...PARK_DAY_REST_LINES].map(l => l.toLowerCase()));
+  // "Pool time" (before v1.20.34) still counts, so any leftover bare line is re-picked from today's clearer list.
+  const standard = new Set([...WARM_REST_LINES, ...CITY_REST_LINES, ...PARK_DAY_REST_LINES, "Pool time"].map(l => l.toLowerCase()));
   const warm = isWarmResortDestination(dest) || !(dest || "").trim();
   for (const d of days) {
     const parts = splitAddOns(d.afternoon);

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.20.34 — Beach and pool lines say what you'll do
+
+From the live 1.20.33 Honolulu persona QA (no FAILs; ranked leftover #6).
+
+- **Beach lines say what you do:** a beach slot that was only a name (“🏖 Kailua Beach”, “🏖 Ala Moana Beach”) now adds a short kid clause: “🏖 Kailua Beach — swim and play in the sand”, “🏖 Ala Moana Beach — splash and build a sandcastle” (the two clauses take turns). No facilities, hours, map spots or pins are added. Lines that already say something are left alone (Laniakea turtles, “Beach time at a nearby beach”, surf lesson, snorkel, add-ons, brackets). The beach-safety note stays once, in the day notes, not on the line.
+- **Pool rest says what you do:** the bare warm-place rest “Pool time” is now “Swim in the hotel pool, then a quiet rest”, in the same shape as “Hotel pool or a quiet rest at the hotel”. Rest lines still take turns, so two days don't read the same. Theme-park rest lines and cool-city rests unchanged.
+- **What to wear said once:** under the days, “What to wear: …” shows on the first day and again only when the advice changes (e.g. “Shorts & t-shirt, plus a sun hat and sunscreen” on a hotter day). The weather strip at the top still shows each day's own line.
+- Booking lines, rain chips, Pearl Harbor optional note, map labels/legend/spread/nudge, Budget and packing totals untouched. No cache key bump (places|v25, eats|v13).
+
 ## 1.20.33 — Names next to rain-idea and gray pins
 
 From the live 1.20.32 Honolulu persona QA (no FAILs; ranked leftover #2).

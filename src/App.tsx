@@ -36,7 +36,7 @@ import { dateWarnings } from "../shared/dateWarnings";
 import { defaultPrep, mergePrepForMode } from "./Prep";
 import { GrownUpBadge, GrownUpNote, showGrownUpNote } from "./GrownUp";
 import { MoreInfo } from "./MoreInfo";
-import { whatToWear } from "../shared/wear";
+import { dayWearLines, whatToWear } from "../shared/wear";
 import { beachCardIcon, highlightDescRows, tidyBlurb, wrapTextRows } from "../shared/dayPolish";
 import { planTipText } from "../shared/travelAdvice";
 import { farRainBackupHint } from "../shared/beachDays";
@@ -342,7 +342,7 @@ export default function App() {
     itinerary: <>
           {plan.itinerary.map((d: Any, i: number) => <div key={d.date} className="day"><h3>{d.label}{plan.legs?.length > 1 && d.leg && <span className="legtag"> 📍 {d.leg}</span>} <small className="muted">{T(dayHeadingWeather(d.weather, i === 0, plan.weather?.source))}{!/(forecast|seasonal estimate)/i.test(d.weather) && ` · ${weatherLabel(plan.weather.days.find((w: Any) => w.date === d.date), plan.weather.source)}`}</small></h3>
             {(["morning", "afternoon", "evening"] as const).map(k => <div key={k} className="slot"><span>{k}</span><Editable wrap fit testid="slot-text" value={T(d[k])} onChange={v => upd(p => { p.itinerary[i][k] = v; })} /></div>)}
-            {(() => { const w = plan.weather?.days?.find((x: Any) => x.date === d.date); if (!w) return null; const line = T(whatToWear(w)); return line ? <p className="wx-wear" data-testid="what-to-wear">What to wear: {line}</p> : null; })()}
+            {(() => { const raw = dayWearLines(plan.itinerary, plan.weather?.days || [])[i]; const line = raw ? T(raw) : ""; return line ? <p className="wx-wear" data-testid="what-to-wear">What to wear: {line}</p> : null; })()}
             {d.rainyBackup && (() => { const kind = precipKind(plan.weather.days.find((w: Any) => w.date === d.date) || {}); const dryTrip = !plan.weather?.stats?.rainyDays && !plan.weather?.stats?.snowDays; const hint = rainSwitchHint(d.rainyBackup, true); const far = farRainBackupHint(d, plan.highlights || [], plan.place); const box = <div className="slot"><span>{backupSlotLabel(kind, dryTrip)}</span><Editable wrap fit testid="slot-text" value={T(d.rainyBackup)} onChange={v => upd(p => { p.itinerary[i].rainyBackup = v; })} />{hint ? <small className="muted rain-switch" data-testid="rain-switch">{hint}</small> : null}{far ? <small className="muted rain-far" data-testid="rain-far">🚗 {T(far)}</small> : null}</div>; return tuckRainBackup(kind, dryTrip) ? <details className="rain-tuck noprint" data-testid="rain-tuck"><summary>{RAIN_TUCK_SUMMARY}</summary>{box}</details> : box; })()}
             <DayNotes value={T(d.notes || "")} readOnly={!!readOnly} onChange={v => upd(p => { p.itinerary[i].notes = v; })} />
           </div>)}
