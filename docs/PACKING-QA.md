@@ -374,3 +374,11 @@ Confirm `/healthz` says **1.20.16**. Generate Honolulu with the `test/liveInputs
 - Map shows only pins for places in your days, with “Show N other places on the map”; the no-pin line and footnote are unchanged.
 - Day 3 swim note uses periods. Pearl Harbor note is shorter, still names Day 5 and Day 6.
 - Packing totals unchanged from 1.20.21 (118 / 31 / 25).
+
+## Miles on US plans, kid-plain look-alike line, no leftover Punchbowl pin (1.20.23)
+
+- Honolulu: Restaurants & coffee distances read “about half a mile from the center” / “about N miles” (no “m” or “km”); Zippy's says “There are a few places with this name. Go to the one closest to you.”; Korean / Thai tags on those restaurant cards.
+- Map “Show N other places”: no “Punchbowl Crater” pin; the cemetery pin is there.
+- Ewa Plantation Beach / Hickam Harbor Beach cards say “More about this place”; Bishop Museum (Day 7) has no “A good pick on a rainy day”.
+- London: distances stay metric (“900 m”, “1.2 km”).
+- Packing totals unchanged from 1.20.22 (118 / 31 / 25).

@@ -62,14 +62,15 @@ test("v1.20.22: Restaurants & coffee shows a short source line, never a raw Wiki
 
 test("v1.20.22: per-card source labels are plain — the site or place name, not 'Wikidata'", () => {
   assert.equal(kidSourceLabel("Wikipedia/Wikidata", "Bishop Museum"), "Wikipedia");
-  assert.equal(kidSourceLabel("Wikidata", "Olive Tree Cafe"), "Olive Tree Cafe");
-  assert.equal(kidSourceLabel("Wikidata"), "Source");
-  assert.equal(kidSourceLabel("wikidata", ""), "Source");
+  // v1.20.23: Wikidata-only cards say "More about this place" instead of the place name again.
+  assert.equal(kidSourceLabel("Wikidata", "Olive Tree Cafe"), "More about this place");
+  assert.equal(kidSourceLabel("Wikidata"), "More about this place");
+  assert.equal(kidSourceLabel("wikidata", ""), "More about this place");
   assert.equal(kidSourceLabel("Wikivoyage"), "Wikivoyage");
   assert.equal(kidSourceLabel("OpenStreetMap"), "OpenStreetMap");
   assert.equal(kidSourceLabel("TripFill"), "TripFill");
   assert.match(app, /kidSourceLabel\(h\.source, h\.name\)/);
-  assert.match(app, /kidSourceLabel\(f\.source\)/);
+  assert.match(app, /kidSourceText\(f\.source\)/);
 });
 
 test("v1.20.22: eat tags read in normal case — Cafe, not CAFÉ — and don't repeat the list", () => {

@@ -79,7 +79,8 @@ test("v1.20.14: chain branches show as one restaurant card with a branch count",
   assert.equal(g.branches.get(list[0]), 4);
   assert.equal(g.branches.get(list[1]), undefined);
   const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
-  assert.match(app, /places with this name around town — go to the closest one\./);
+  // v1.20.23: kid-plain wording ("There are a few places with this name. Go to the one closest to you.").
+  assert.match(app, /sameNamePlacesLine\(branchesOf\(f\)\)/);
 });
 
 test("v1.20.14: map pins match days like the highlight cards, and says which days have no pin", () => {

@@ -157,3 +157,15 @@ export function dinnerFoodHint(e: { name?: string; tag?: string; cuisine?: strin
   }
   return "";
 }
+
+/** v1.20.23: the cuisine tag for a Restaurants card, from the same food words the dinner lines use
+ * ("Eastern Paradise Restaurant (Korean food)" → tag "Korean"). Normal case; "" when the listing doesn't say,
+ * when the name already says it, or for brand hints like Zippy's (its dinner line explains it). */
+export function eatCuisineLabel(e: { name?: string; tag?: string; cuisine?: string; description?: string }): string {
+  const name = e.name || "";
+  if (KNOWN_FOOD.some(([re]) => re.test(name))) return "";
+  const hint = dinnerFoodHint(e);
+  if (!hint) return "";
+  const t = hint.replace(/ food$/, "");
+  return t[0].toUpperCase() + t.slice(1);
+}

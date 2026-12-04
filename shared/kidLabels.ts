@@ -12,14 +12,28 @@ export function eatTagLabel(tag: string | undefined, list: "restaurants" | "cafe
   return t[0].toUpperCase() + t.slice(1);
 }
 
+/** v1.20.23: Wikidata-only cards link with this instead of repeating the place name ("Source: Ewa Plantation Beach"). */
+export const MORE_ABOUT_PLACE = "More about this place";
+/** The whole source line text: "Source: Wikipedia", or just "More about this place" (no "Source:" in front). */
+export function kidSourceText(source: string | undefined, name?: string): string {
+  const lab = kidSourceLabel(source, name);
+  return lab === MORE_ABOUT_PLACE || lab === "Source" ? lab : `Source: ${lab}`;
+}
+/** v1.20.23: the look-alike line for a chain with several places, in words a 10-year-old can read. */
+export function sameNamePlacesLine(n: number): string {
+  if (!(n > 1)) return "";
+  const how = n === 2 ? "two" : n <= 5 ? "a few" : "lots of";
+  return `There are ${how} places with this name. Go to the one closest to you.`;
+}
+
 /** A per-card source link label a 10-year-old can read: the site name for Wikipedia/Wikivoyage/OpenStreetMap,
- * and the place name (or "Source") instead of the word "Wikidata". The link itself still points at the source. */
-export function kidSourceLabel(source: string | undefined, name?: string): string {
+ * and "More about this place" instead of the word "Wikidata" (v1.20.23; was the place name again). The link itself still points at the source. */
+export function kidSourceLabel(source: string | undefined, _name?: string): string {
   const s = (source || "").trim();
   if (/wikipedia/i.test(s)) return "Wikipedia";
   if (/wikivoyage/i.test(s)) return "Wikivoyage";
   if (/openstreetmap|\bosm\b|overpass/i.test(s)) return "OpenStreetMap";
-  if (/wikidata/i.test(s)) return (name || "").trim() || "Source";
+  if (/wikidata/i.test(s)) return MORE_ABOUT_PLACE;
   return s || "Source";
 }
 

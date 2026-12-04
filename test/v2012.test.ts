@@ -44,7 +44,9 @@ test("v1.20.12: the plan-level pace tip doesn't say 'today' with no day; day not
 
 test("v1.20.12: highlight 'Source:' sits on its own line, so '…good if it rains' never runs into it", () => {
   const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
-  assert.match(app, /className="muted hl-source"[^>]*>Source:/);
+  // v1.20.23: the line is built in a small helper ("Source: …" or "More about this place"), still its own block.
+  assert.match(app, /className="muted hl-source"[^>]*>(?:Source:|\{\(\(\) => \{ const lab = kidSourceLabel)/);
+  assert.match(app, /<>Source: \{link\}/);
   const css = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
   assert.match(css, /\.hl-source\{display:block/);
 });

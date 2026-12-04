@@ -206,7 +206,13 @@ export function isSamePlace(a: PlaceCard, b: PlaceCard): boolean {
 /** Keep one card per place. A card that is in the days (or is a rain backup) always stays; otherwise the clearer
  * name from the known list stays, then the card whose text explains the other, then the earlier card. */
 export function dropSamePlaceTwins<H extends PlaceCard>(list: H[], used: (h: H) => boolean = () => false): H[] {
-  const hide = new Set<H>();
+  const hide = samePlaceTwinLosers(list, used);
+  return hide.size ? list.filter(h => !hide.has(h)) : list;
+}
+
+/** Which card loses to which (loser → the card that stays). Shared by the cards and the map pins. */
+export function samePlaceTwinLosers<H extends PlaceCard>(list: H[], used: (h: H) => boolean = () => false): Map<H, H> {
+  const hide = new Map<H, H>();
   for (let i = 0; i < list.length; i++) {
     for (let j = i + 1; j < list.length; j++) {
       const a = list[i], b = list[j];
@@ -221,8 +227,23 @@ export function dropSamePlaceTwins<H extends PlaceCard>(list: H[], used: (h: H) 
         else if (mentions(b.description, na) && !mentions(a.description, nb)) loser = a;
         else loser = b;
       }
-      hide.add(loser);
+      hide.set(loser, loser === a ? b : a);
     }
   }
-  return hide.size ? list.filter(h => !hide.has(h)) : list;
+  return hide;
+}
+
+const hasXY = (h: PlaceCard) => typeof h.lat === "number" && typeof h.lon === "number" && Number.isFinite(h.lat) && Number.isFinite(h.lon);
+/** v1.20.23: the map uses the same one-card-per-place rule as the cards, so a merged twin leaves no extra pin
+ * ("Punchbowl Crater" next to the National Memorial Cemetery card). If only the dropped twin has a map spot,
+ * the card that stays borrows that real spot (same place, same coordinates); nothing is made up. */
+export function mergeTwinsForMap<H extends PlaceCard>(list: H[], used: (h: H) => boolean = () => false): H[] {
+  const losers = samePlaceTwinLosers(list, used);
+  if (!losers.size) return list;
+  const borrow = new Map<H, H>();
+  for (const [loser, winner] of losers) {
+    let w = winner; while (losers.has(w)) w = losers.get(w)!;
+    if (!hasXY(w) && hasXY(loser) && !borrow.has(w)) borrow.set(w, loser);
+  }
+  return list.filter(h => !losers.has(h)).map(h => borrow.has(h) ? { ...h, lat: borrow.get(h)!.lat, lon: borrow.get(h)!.lon } : h);
 }

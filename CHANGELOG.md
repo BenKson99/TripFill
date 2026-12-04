@@ -1,5 +1,18 @@
 # Changelog
 
+## 1.20.23 — Miles on US plans, kid-plain look-alike line, no leftover Punchbowl pin, “More about this place”, cuisine tags
+
+From the live 1.20.22 Honolulu persona QA (no FAILs; leftover nits).
+
+- **Miles on US plans:** restaurant and coffee-shop distances on a US plan (including US territories) now read in miles and feet the way a kid would say them — “about half a mile from the center”, “about 1.5 miles”, “about 5 miles”, “about 500 feet” — instead of “900 m” / “8.3 km”. Rounded to quarter/half miles; no made-up precision. Plans elsewhere keep metric, the local norm (London still says “900 m” / “1.2 km”). The flight/drive distance in the trip snapshot still follows the Settings unit, unchanged.
+- **Kid-plain look-alike line:** “4 places with this name around town — go to the closest one.” is now “There are a few places with this name. Go to the one closest to you.” (“two” for 2, “lots of” for 6 or more).
+- **No leftover Punchbowl pin:** the map uses the same one-place-two-names merge as the cards, so “Punchbowl Crater” no longer shows as an extra grey pin next to the National Memorial Cemetery of the Pacific card. Same for the other known pairs (Statue of Liberty / Liberty Island, Palace of Westminster / Houses of Parliament, Big Ben / Elizabeth Tower, Hotel Zone / Zona Hotelera). If only the dropped twin has a real map spot, the card that stays uses that spot; no coordinates are made up.
+- **“More about this place”:** Wikidata-only cards (Ewa Plantation Beach, Hickam Harbor Beach) link with “More about this place · check official site for hours & prices” instead of “Source: Ewa Plantation Beach”. No “Wikidata” or “provenance unavailable”.
+- **No rainy-day tag on a place already in your days:** Bishop Museum (Day 7 afternoon) no longer says “A good pick on a rainy day” (rain-backup cards already left it off). Rain-backup placement unchanged.
+- **Cuisine tags on restaurant cards:** when the dinner line already knows the food (“Korean food”, “Thai food”), the Restaurants card shows it as a normal-case tag (“Korean”, “Thai”). No tag when unknown or when the name already says it; still no CAFÉ and no generic “restaurant” tag.
+- Beach pins left alone: the plan's beach cards still have no real coordinates in the fetched data, so no pins were added.
+- No cache key bump (places|v25, eats|v13 unchanged): all changes are display-side. Budget, packing totals (118 / 31 / 25) and Simple mode untouched.
+
 ## 1.20.22 — Same rain hint on every day, kid-plain sources, Cafe tag, quieter map
 
 From the live 1.20.21 Honolulu persona QA (no FAILs; leftover nits).
