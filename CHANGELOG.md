@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.20.27 — Beach & swimming stays after reload, one rain idea per day
+
+From the live 1.20.26 Honolulu persona QA (two FAILs).
+
+- **Picked chips stay picked:** a chip you tick by hand (like 🏖 Beach & swimming) no longer disappears after a reload or when Edit opens. Before, the activity picker (on the form and in ⚙ Settings → Packing, which mounts when you open Packing & Prep) dropped every chip the Interests text didn't spell out, so “volcano, turtles, surfing lessons, luau” + Beach & swimming came back as “4 selected · Surfing, …”. Now the text can only untick chips the text itself ticked (delete “surfing lessons” and Surfing goes; Beach stays). Other preset chips work the same way.
+- **One rain idea per day:** with kids, once every kid-friendly indoor place is used, a day whose rain idea is an art museum keeps it (Honolulu Museum of Art, Hawaii State Art Museum) instead of copying another day's idea. On the live day order this was Royal Hawaiian Center on Day 2 and Day 6 and USS Missouri on Day 3 and Day 7. A repeat with no kid place left takes any unused indoor place first. Libraries and house tours still never stay as a kid's rain idea. Works for any day order.
+- **Pearl Harbor note:** because the Missouri and Bowfin are now each one day's rain idea, the “they are the rain ideas on Day N and Day N” note always names the right days.
+- Morning-only rain ideas still move off a morning-outing day (1.20.24). London's kid-museum rain ideas are unchanged (no London rain-backup rewrite).
+- No cache key bump (places|v25, eats|v13 unchanged). Budget, packing totals, Simple mode and the 1.20.26 wording untouched.
+
 ## 1.20.26 — One ʻokina in Hawaiian names, miles in the drive-or-fly hint, shorter booking notes, no repeated art-museum tag
 
 From the live 1.20.25 Honolulu persona QA (no FAILs; ʻokina rendering not confirmed; leftover nits).

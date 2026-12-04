@@ -410,3 +410,10 @@ Confirm `/healthz` says **1.20.16**. Generate Honolulu with the `test/liveInputs
 - Hawaii State Art Museum tag: “A good pick on a rainy day” (no repeated “art made by Hawaii artists”).
 - London: distances still metric.
 - Packing totals unchanged from 1.20.25 (118 / 31 / 25).
+
+## Picked chips survive reload, one rain idea per day (1.20.27)
+
+- Honolulu form: tick 🏖 Beach & swimming, type “volcano, turtles, surfing lessons, luau”, Generate, reload twice (visit Packing & Prep): plan line still ends “· 🏖 Beach & swimming · 🏄 Surfing”; Edit shows “5 selected · Beach & swimming, Surfing, volcano, turtles, luau”.
+- Honolulu (live QA day order): rain ideas Royal Hawaiian Center, USS Missouri, Pacific Aviation Museum, USS Bowfin, Honolulu Museum of Art, Hawaii State Art Museum — no repeats; Pearl Harbor note “Day 3 and Day 5” matches.
+- London: kid-museum rain ideas unchanged; distances still metric.
+- Packing totals unchanged from 1.20.26.

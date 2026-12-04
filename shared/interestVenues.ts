@@ -198,10 +198,12 @@ const KID_INDOOR = /natural history|science museum|science cent(?:re|er)|aquariu
 const KID_OK_BACKUP = /(?:^|[\sʻ'‘])iolani palace|aviation museum|air (?:and|&) space|submarine museum|uss missouri|uss bowfin|battleship|royal hawaiian center|shopping (?:cent(?:re|er)|village)|\bmall\b/i;
 const ADULT_INDOOR = /national gallery|portrait gallery|\btate\b|british library|\blibrary\b|museum of art|art museum|contemporary|\bgallery\b|victoria and albert|\bv&a\b|mission houses|historic house|house museum/i;
 
+/** v1.20.27: never kept as a kid's rain idea just to stay unique (a library or a house tour). */
+const NOT_A_KID_RAIN_IDEA = /\blibrary\b|mission houses|historic house|house museum|contemporary/i;
 /** With kids, swap adult galleries and libraries (in day slots and rain backups) for an unused kid museum. */
 export function preferKidMuseums<T extends { morning?: string; afternoon?: string; rainyBackup?: string }>(
   days: T[],
-  options: { name?: string; type?: string; description?: string }[] = [],
+  options: { name?: string; type?: string; description?: string; indoor?: boolean; setting?: string }[] = [],
   isTravel?: (d: T) => boolean,
 ): T[] {
   const blob = () => days.map(d => `${d.morning || ""} ${d.afternoon || ""} ${d.rainyBackup || ""}`).join(" | ").toLowerCase();
@@ -235,8 +237,12 @@ export function preferKidMuseums<T extends { morning?: string; afternoon?: strin
       const reuse = options.find(o => o.name && (KID_INDOOR.test(o.name) || KID_OK_BACKUP.test(`${o.name} ${o.type || ""}`)) && !isKnownClosedSight(o)
         && !slotsBlob().includes(o.name.toLowerCase()) && !near.some(t => t.includes(o.name!.toLowerCase())) && days.some(x => (x.rainyBackup || "").toLowerCase().includes(o.name!.toLowerCase())));
       const fresh = backupPool()[0];
-      // A plain repeat is only swapped for a fresh place; reuse is for adult, closed or borrowed backups.
-      const next = fresh || (repeat && !taken && !adult(d.rainyBackup) ? undefined : reuse);
+      // v1.20.27: with no fresh kid place, a unique gallery (Honolulu Museum of Art) beats repeating another
+      // day's backup. Only closed, borrowed or repeated backups move, and they try any unused indoor place first.
+      const closed = isKnownClosedSight(named);
+      const keepUnique = !repeat && !taken && !closed && !NOT_A_KID_RAIN_IDEA.test(named);
+      const anyIndoor = options.find(o => o.name && isIndoorishBackup(o) && !NOT_A_KID_RAIN_IDEA.test(o.name) && !isKnownClosedSight(o) && !blob().includes(o.name.toLowerCase()));
+      const next = fresh || (keepUnique ? undefined : anyIndoor || (repeat && !taken && !adult(d.rainyBackup) ? undefined : reuse));
       if (next?.name) d.rainyBackup = formatRainBackup(d.rainyBackup, next.name);
     }
     const k = backupKey(d.rainyBackup);

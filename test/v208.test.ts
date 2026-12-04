@@ -91,10 +91,13 @@ test("v1.20.8: kid trips swap a library, art museum or closed museum rain backup
   ];
   preferKidMuseums(days, [...curated, { name: "ʻIolani Palace", type: "palace" }, { name: "Hawaii State Library", type: "library" }]);
   const text = JSON.stringify(days);
-  assert.doesNotMatch(text, /State Library|Contemporary Museum|John Young|Mission Houses|State Art Museum/, text);
+  assert.doesNotMatch(text, /State Library|Contemporary Museum|Mission Houses|State Art Museum/, text);
   assert.equal(days[3].afternoon, "Bishop Museum", "a real kid museum replaces the art museum in a day slot first");
   for (const d of days) assert.match(d.rainyBackup!, /^If it rains: /);
   for (let i = 1; i < days.length; i++) assert.notEqual(days[i].rainyBackup, days[i - 1].rainyBackup, "no same backup two days running");
+  // v1.20.27: once every kid place is used, a unique art museum stays instead of repeating another day's backup.
+  assert.equal(new Set(days.map(d => d.rainyBackup)).size, days.length, text);
+  assert.equal(days[4].rainyBackup, "If it rains: John Young Museum of Art");
 });
 
 test("v1.20.8: pace reads in plain words in the form and the plan summary (no 'Mix pace')", async () => {

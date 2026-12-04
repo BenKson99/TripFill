@@ -17,6 +17,9 @@ export function ActivityPicker({ value, onChange, interests, onInterests, destin
   const visible = all ? ACTIVITIES : ACTIVITIES.filter(a => a.popular || selected.includes(a.id));
   const manualRef = useRef<Set<ActivityId>>(new Set());
   const destRef = useRef(destination);
+  // v1.20.27: only chips that the Interests text ticked can be unticked by the text. Chips picked by hand
+  // (or restored from a saved plan, like Beach & swimming) stay after a reload or when Edit opens.
+  const detectedRef = useRef<ActivityId[] | null>(null);
   const toggle = (id: ActivityId, on: boolean) => {
     if (on) manualRef.current.add(id); else manualRef.current.delete(id);
     onChange(on ? [...selected, id] : selected.filter(x => x !== id));
@@ -25,7 +28,10 @@ export function ActivityPicker({ value, onChange, interests, onInterests, destin
   useEffect(() => {
     const detected = detectActivities(interests || "");
     destRef.current = destination;
-    const keep = selected.filter(id => manualRef.current.has(id) || detected.includes(id));
+    const before = detectedRef.current ?? detected;
+    detectedRef.current = detected;
+    const gone = before.filter(id => !detected.includes(id) && !manualRef.current.has(id));
+    const keep = selected.filter(id => !gone.includes(id));
     const next = [...keep, ...detected.filter(id => !keep.includes(id))];
     if (next.length !== selected.length || next.some((id, i) => id !== selected[i])) onChange(next);
   }, [interests, destination]); // eslint-disable-line react-hooks/exhaustive-deps
