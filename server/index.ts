@@ -1,4 +1,5 @@
 import { friendlyError } from "../shared/friendlyError.js";
+import { kidPlainItineraryNotes } from "../shared/kidNotes.js";
 import { validDate } from "../shared/portable.js";
 import { dietaryEats, normalizePreferences, preferredHighlights, walkingNotes } from "./preferences.js";
 import { readFileSync as __rf } from "node:fs";
@@ -155,6 +156,7 @@ app.post("/api/generate", async (req, res) => {
     const it = itinerary(inp, weather, places.highlights, places.eats.restaurants, places.indoorExtra, { domestic, travelMode, driveMin: facts?.driveMin, overnightStop: facts?.overnightStop, countryCode: place.countryCode, flightHours: facts?.flightHours, tzDiffHours: facts?.tzDiffHours, destName: place.name, elevationM: weather.elevationM, cafes: places.eats.cafes }); runActivitySchedule(it, inp, weather, preferredHighlights(places.highlights, inp), ps, place.name, places.eats); walkingNotes(it, inp);
     farBeachDriveNotes(it, place.name, places.highlights);
     capItineraryNotes(it, 3);
+    kidPlainItineraryNotes(it);
     addScheduledCuratedHighlights(places.highlights, it, place.name);
     addScheduledBeachHighlights(places.highlights, it, place.name);
     const pk = dropUnusedWaterParkSwimwear(packing(inp, weather, place, nights, domestic, home || facts?.home), it);

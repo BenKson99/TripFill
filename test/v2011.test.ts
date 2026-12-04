@@ -38,7 +38,7 @@ test("v1.20.11: booking lines say a grown-up books, and the senior pace note is 
 test("v1.20.11: Outdoor cards don't repeat 'Outdoor — check the weather' next to the OUTDOOR badge", () => {
   assert.equal(highlightReason({ name: "Kapiolani Park", type: "park", setting: "outdoor" }, true), "");
   assert.equal(highlightReason({ name: "Some Trail", type: "hiking trail", setting: "outdoor" }, false), "");
-  assert.match(highlightReason({ name: "Honolulu Museum of Art", type: "art museum", setting: "indoor", indoor: true }, true), /Indoor/);
+  assert.match(highlightReason({ name: "Honolulu Museum of Art", type: "art museum", setting: "indoor", indoor: true }, true), /rainy day/);
 });
 
 test("v1.20.11: named beaches all get the beach icon", () => {

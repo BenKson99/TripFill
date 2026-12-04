@@ -346,3 +346,12 @@ Confirm `/healthz` says **1.20.16**. Generate Honolulu with the `test/liveInputs
 - Morning, afternoon, evening and rain boxes end at their last line of text (no empty row under one-line text); grey resize handles stay.
 - Interests box: type a word and press Enter — it becomes a chip and the form does not submit. Commas still work.
 - Packing totals unchanged from 1.20.18 (118 / 31 / 25).
+
+## Days first, kid-plain day notes, Big Island note, Diamond Head ticket card, Inside/Outside tags (1.20.20)
+
+- Plan tab order: Weather, Day by day, Local highlights, Map, Restaurants & coffee. “Day by day ↓” still lands on the Day by day heading. A browser with an old untouched saved layout also shows the days second; a hand-reordered layout is kept.
+- Honolulu Day 2 note: “One outing this morning, then rest this afternoon.” Day 5 and Day 7: “A busy day with two stops, so take a snack and rest break in between.” Every day note starts with a capital and ends with a period; no note starts “With kids —”. Still at most 3 notes per day; the full “Go at an easy pace today…” note on one day only; Pearl Harbor optional, North Shore drive and volcano notes stay.
+- Day 5 (Diamond Head) volcano note keeps “Hawaiʻi Volcanoes” and says it is a short flight away, so it is not part of this trip.
+- The Diamond Head Local highlights card says the hike needs a ticket a grown-up books ahead, and still has the kids hike tip.
+- Highlight tags read “Inside”, “Outside” or “Inside and outside”; no “Indoor — good if it rains”; rain-tagged cards have no second rain line.
+- Packing totals unchanged from 1.20.19 (118 / 31 / 25).

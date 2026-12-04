@@ -70,6 +70,15 @@ export function highlightCaveat(h: { name?: string; type?: string; description?:
   return "";
 }
 
+/** v1.20.20: kid-plain words for a place's setting tag (was INDOOR / OUTDOOR / MIXED). */
+export function settingLabel(setting?: string): string {
+  return setting === "indoor" ? "Inside" : setting === "mixed" ? "Inside and outside" : "Outside";
+}
+/** v1.20.20: the rainy-day line in kid words (was "Indoor — good if it rains"). */
+export const RAINY_DAY_REASON = "A good pick on a rainy day";
+/** Diamond Head card says the same thing as the day line: the hike needs a ticket a grown-up books ahead. */
+export const DIAMOND_HEAD_TICKET_REASON = "The hike needs a ticket for a set time — a grown-up books it ahead";
+
 export function highlightReason(h: { name?: string; type?: string; description?: string; setting?: string; indoor?: boolean; driveMin?: number; distanceKm?: number }, kids = false, opts?: { smallChild?: boolean }): string {
   const caveat = highlightCaveat(h, { kids, smallChild: opts?.smallChild });
   const t = blob(h);
@@ -87,11 +96,12 @@ export function highlightReason(h: { name?: string; type?: string; description?:
     const f = funHighlightHint(h)!;
     // "Mixed" places (an island, a palace with grounds) just get the fun hint.
     const indoor = !isOutdoorFamilyPlace(h) && h.setting !== "mixed" && (h.indoor || h.setting === "indoor");
-    reason = f[0].toUpperCase() + f.slice(1) + (indoor ? " · Indoor — good if it rains" : "");
+    reason = f[0].toUpperCase() + f.slice(1) + (indoor ? ` · ${RAINY_DAY_REASON}` : "");
+    if (/diamond head/i.test(h.name || "") && !/ticket/i.test(h.name || "")) reason += ` · ${DIAMOND_HEAD_TICKET_REASON}`;
   }
   // The OUTDOOR badge already says it; no "Outdoor — check the weather" filler line (v1.20.11).
   else if (isOutdoorFamilyPlace(h)) reason = "";
-  else if (h.indoor || h.setting === "indoor" || h.setting === "mixed") reason = "Indoor — good if it rains";
+  else if (h.indoor || h.setting === "indoor" || h.setting === "mixed") reason = RAINY_DAY_REASON;
   return [caveat, reason].filter(Boolean).join(" · ");
 }
 

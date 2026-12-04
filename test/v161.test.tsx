@@ -115,11 +115,11 @@ test("v1.16.1: gardens, parks, zoos and theme parks never get an Indoor reason",
   const leu = { name: "Harry P. Leu Gardens", type: "botanical garden, historic district", description: "Historic gardens", setting: "indoor" as const, indoor: true };
   assert.ok(isOutdoorFamilyPlace(leu));
   assert.equal(highlightReason(leu, true), "");
-  assert.ok(!/Indoor/i.test(highlightReason(leu, true)));
-  assert.ok(!/Indoor/i.test(highlightReason({ name: "Lake Eola Park", type: "park, urban park", setting: "indoor", indoor: true, description: "City park" }, true)));
-  assert.ok(!/Indoor/i.test(highlightReason({ name: "Disney's Animal Kingdom", type: "animal theme park, theme park", setting: "mixed", description: "Park" }, true)));
-  assert.ok(!/Indoor/i.test(highlightReason({ name: "Orlando Zoo", type: "zoo", setting: "indoor", indoor: true, description: "Zoo" }, true)));
-  assert.match(highlightReason({ name: "Orlando Museum of Art", type: "art museum", setting: "indoor", indoor: true, description: "Museum" }, true), /Indoor — good if it rains/);
+  assert.ok(!/Indoor|rainy day/i.test(highlightReason(leu, true)));
+  assert.ok(!/Indoor|rainy day/i.test(highlightReason({ name: "Lake Eola Park", type: "park, urban park", setting: "indoor", indoor: true, description: "City park" }, true)));
+  assert.ok(!/Indoor|rainy day/i.test(highlightReason({ name: "Disney's Animal Kingdom", type: "animal theme park, theme park", setting: "mixed", description: "Park" }, true)));
+  assert.ok(!/Indoor|rainy day/i.test(highlightReason({ name: "Orlando Zoo", type: "zoo", setting: "indoor", indoor: true, description: "Zoo" }, true)));
+  assert.match(highlightReason({ name: "Orlando Museum of Art", type: "art museum", setting: "indoor", indoor: true, description: "Museum" }, true), /A good pick on a rainy day/);
 });
 
 test("v1.16.1: overnight midpoint drives use Day 1 overnight and Day 2 finish, with parks shifted later", () => {

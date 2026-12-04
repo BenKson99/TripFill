@@ -4,18 +4,31 @@ import { DndContext, closestCorners, pointerWithin, type CollisionDetection, Key
 import { SortableContext, arrayMove, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 
-export interface Layout { order: string[]; collapsed: string[]; hidden: string[]; printCollapsed: boolean }
+export interface Layout { order: string[]; collapsed: string[]; hidden: string[]; printCollapsed: boolean; v?: number }
 // Per-device layout preference — stored separately from trip data.
 export const LAYOUT_KEY = "tripfill:layout:v1";
-const fresh = (ids: string[]): Layout => ({ order: [...ids], collapsed: [], hidden: [], printCollapsed: false });
+export const LAYOUT_VERSION = 2;
+const fresh = (ids: string[]): Layout => ({ order: [...ids], collapsed: [], hidden: [], printCollapsed: false, v: LAYOUT_VERSION });
+/** v1.20.20: Day by day moved above Local highlights, Map and Restaurants. A saved layout that still has the old
+ * untouched plan order (Weather, Local highlights, Map, Restaurants, Day by day) moves the days up; a layout the
+ * person reordered themselves is kept as it is. */
+const OLD_PLAN_ORDER = ["weather", "highlights", "map", "food", "itinerary"];
+export function migrateLayoutOrder(order: string[], version?: number): string[] {
+  if ((version || 1) >= LAYOUT_VERSION) return order;
+  const plan = order.filter(id => OLD_PLAN_ORDER.includes(id));
+  if (plan.join() !== OLD_PLAN_ORDER.join()) return order;
+  const out = order.filter(id => id !== "itinerary");
+  out.splice(out.indexOf("highlights"), 0, "itinerary");
+  return out;
+}
 
 export function useLayout(ids: string[]): [Layout, (f: (l: Layout) => Layout) => void] {
   const [layout, set] = useState<Layout>(() => {
     try {
       const s = JSON.parse(localStorage.getItem(LAYOUT_KEY) || "null") as Layout | null;
       if (!s) return fresh(ids);
-      const order = [...s.order.filter(id => ids.includes(id)), ...ids.filter(id => !s.order.includes(id))];
-      return { order, collapsed: (s.collapsed || []).filter(id => ids.includes(id)), hidden: (s.hidden || []).filter(id => ids.includes(id)), printCollapsed: !!s.printCollapsed };
+      const order = migrateLayoutOrder([...s.order.filter(id => ids.includes(id)), ...ids.filter(id => !s.order.includes(id))], s.v);
+      return { order, collapsed: (s.collapsed || []).filter(id => ids.includes(id)), hidden: (s.hidden || []).filter(id => ids.includes(id)), printCollapsed: !!s.printCollapsed, v: LAYOUT_VERSION };
     } catch { return fresh(ids); }
   });
   useEffect(() => { localStorage.setItem(LAYOUT_KEY, JSON.stringify(layout)); }, [layout]);

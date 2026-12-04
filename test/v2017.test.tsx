@@ -30,7 +30,7 @@ test("v1.20.17: a card with a rain tag drops the duplicate 'good if it rains' li
   assert.equal(dropRainReason("Indoor — good if it rains"), "");
   assert.equal(dropRainReason("Real planes up close · Indoor — good if it rains"), "Real planes up close");
   assert.equal(dropRainReason("Battleship you can walk through"), "Battleship you can walk through");
-  assert.match(highlightReason({ name: "Some Museum", indoor: true }), /good if it rains/);
+  assert.match(highlightReason({ name: "Some Museum", indoor: true }), /A good pick on a rainy day/);
 });
 
 test("v1.20.17: the Pearl Harbor note is short sentences — see them today or save them for rain", () => {

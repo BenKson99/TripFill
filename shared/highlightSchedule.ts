@@ -75,5 +75,5 @@ export function rainChipsWithoutCards(
 
 /** v1.20.17: the rain tag already says "Day N if it rains", so drop the "Indoor — good if it rains" line. */
 export function dropRainReason(reason: string): string {
-  return (reason || "").split(" · ").filter(p => !/^Indoor — good if it rains$/i.test(p.trim())).join(" · ");
+  return (reason || "").split(" · ").filter(p => !/^(?:Indoor — good if it rains|A good pick on a rainy day)$/i.test(p.trim())).join(" · ");
 }

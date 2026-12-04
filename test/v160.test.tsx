@@ -118,7 +118,7 @@ test("v1.16: family ranking lifts kid-friendly places and writes a plain reason,
   const ranked = sortForFamily([club, theatre, playground], true);
   assert.equal(ranked[0].name, playground.name);
   assert.equal(highlightReason(playground, true), "Good for kids: playground");
-  assert.equal(highlightReason(theatre, true), "Indoor — good if it rains");
+  assert.equal(highlightReason(theatre, true), "A good pick on a rainy day");
   assert.ok(!/university building|theatre building/i.test(highlightReason(theatre, true)));
   assert.match(highlightReason(club, true), /grown-ups|Nightlife/);
 });

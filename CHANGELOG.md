@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.20.20 — Days come first, kid-plain day notes, Big Island note says not this trip, Diamond Head ticket on the card, Inside/Outside tags
+
+From the live 1.20.19 Honolulu persona QA (which passed with no FAILs).
+
+- **Day by day comes first:** on the Plan tab the order is now Weather, Day by day, Local highlights, Map, Restaurants & coffee, so a kid sees the real days near the top. Nothing is hidden or dropped. A saved layout that still has the old untouched order moves the days up once; a layout someone reordered by hand is kept. “Reset layout” uses the new order. The “Day by day ↓” jump, print, share links and the Packing/Budget tabs are unchanged.
+- **Day notes are plain sentences that end with a period:** the cryptic “With kids — one sight in the morning, then rest” now reads “One outing this morning, then rest this afternoon.” The two-stop note reads “A busy day with two stops, so take a snack and rest break in between.” (still on every two-stop day). Other once-per-trip pace lines lose the “With kids —” voice too (for example “Keep today short and relaxed.”). Every note starts with a capital and ends with a period. The rewrite runs as the last step on the server and when a saved, shared or imported plan loads (never while typing); the pace and 3-note-cap logic still uses the old internal tokens, so note choice and order are unchanged. The calendar (.ics) file gets the same text.
+- **Big Island note:** stays on the Diamond Head day with the ʻokina, and now says “…The active volcano park (Hawaiʻi Volcanoes) is on a different island, the Big Island. It is a short flight away, so it is not part of this trip.”
+- **Diamond Head card mentions the ticket:** the Local highlights card adds “The hike needs a ticket for a set time — a grown-up books it ahead”, matching the day line. The kids hike tip (steep and hot, go early, water, rest stops) stays.
+- **Kid-plain place tags:** INDOOR / OUTDOOR / MIXED tags now read “Inside”, “Outside” and “Inside and outside” (normal case). The “Indoor — good if it rains” line is now “A good pick on a rainy day”, and rain-tagged cards still drop it. Rain-backup placement and “Day N if it rains” tags are unchanged.
+- Budget untouched. No cache key changes. Packing totals unchanged (118 / 31 / 25). Tests: `test/v2020.test.tsx`; v1.16, v1.16.1, v1.20.11 and v1.20.17 tests pin the new rain-line wording.
+
 ## 1.20.19 — Snack/rest note on every two-stop day, Pearl Harbor note period, no beach icon on pool rest, slot boxes fit, Enter adds an interest chip
 
 From the live 1.20.18 Honolulu persona QA (which passed with no FAILs).

@@ -3,6 +3,7 @@ import { geocode, getWeather, dateRange, stats, type Place, type WeatherResult }
 import { getPlaces } from "./places.js";
 import { packing, itinerary, timeline, type TripInput, type ItinDay } from "./plan.js";
 import { budget } from "./budget.js";
+import { kidPlainItineraryNotes } from "../shared/kidNotes.js";
 import { resolveTravelMode } from "../shared/travel.js";
 import { presetsOf } from "./presets.js";
 import { osmActivities, mergeActivityPlaces } from "./osmActivities.js";
@@ -86,6 +87,7 @@ export async function buildMulti(inp: TripInput, first: Place, extra: LegIn[], h
     } else days.push(...d);
   });
   days.forEach((d, i) => { d.label = d.label.replace(/^Day \d+/, `Day ${i + 1}`); });
+  kidPlainItineraryNotes(days);
   // Merged weather (travel day shows the arrival city)
   const wd = new Map<string, any>();
   for (const L of built) for (const x of L.weather.days) wd.set(x.date, { ...x, leg: L.place.name });
