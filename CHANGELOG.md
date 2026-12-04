@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.20.32 — Stacked place pins drawn apart
+
+From the live 1.20.31 Honolulu persona QA (no FAILs; one map leftover).
+
+- **Every pin reachable:** downtown Honolulu pins sat on top of one another. The Day 6 Hawaii State Art Museum pin was only about a third clickable (less with other places shown) because Washington Place and Aliʻiolani Hale sat over it. Now, when two or more place pins (day pins, light-blue rain ideas, or gray other places that are showing) would overlap, they are drawn a few pixels apart in a small ring around where they really are, so each one can be hovered and clicked. Their left/right order stays the same, and the layout is worked out again after every zoom.
+- A pin that overlaps nothing stays exactly where it is. Only the drawn spot moves; stored coordinates are never changed, no pin is hidden and no new pins are added. Day colors, light-blue rain pins, gray pins, popups and legend are unchanged.
+- The “Middle of town” dot still steps aside from the (now spread) pins and stays at the true middle when nothing is under it; same tooltip, popup, ring and size.
+- The 1.20.28 show/hide link and the 1.20.30 no-pin line are unchanged. No cache key bump (places|v25, eats|v13 unchanged). Budget, packing totals, Simple mode untouched.
+
 ## 1.20.31 — Middle-of-town dot steps aside
 
 From the live 1.20.30 Honolulu persona QA (no FAILs; one map leftover).

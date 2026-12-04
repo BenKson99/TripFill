@@ -445,3 +445,10 @@ Confirm `/healthz` says **1.20.16**. Generate Honolulu with the `test/liveInputs
 - Show/hide link and the no-pin line unchanged from 1.20.30.
 - London: still generates; distances still metric.
 - Packing totals unchanged from 1.20.30.
+
+## Stacked place pins drawn apart (1.20.32)
+
+- Honolulu: downtown pins that sit on the same spot (e.g. Day 5 ʻIolani Palace, Day 6 Hawaii State Art Museum, Day 7 Washington Place, plus Aliʻiolani Hale when other places are shown) are drawn a few pixels apart, so each can be hovered and clicked. Pins that overlap nothing stay put. The “Middle of Honolulu” dot still steps aside.
+- Show/hide link and the no-pin line unchanged from 1.20.31.
+- London: still generates; distances still metric.
+- Packing totals unchanged from 1.20.31.

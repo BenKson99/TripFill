@@ -40,6 +40,40 @@ export function middleNudge(mid: { x: number; y: number }, pins: { x: number; y:
   }
   return best;
 }
+/** v1.20.32: place pins (day, rain-idea, or shown gray pins) that would sit on top of each other are drawn a few pixels apart,
+ * in a small ring around where they really are, so each one can be hovered and clicked. Returns a screen-pixel offset per pin;
+ * {dx:0, dy:0} for a pin that overlaps nothing. Only the drawn spot moves; stored coordinates never change and no pin is hidden. */
+export const PIN_SPREAD_GAP = 2;
+export function spreadPins(pins: { x: number; y: number; r: number }[], gap = PIN_SPREAD_GAP): { dx: number; dy: number }[] {
+  const n = pins.length; const out = pins.map(() => ({ dx: 0, dy: 0 }));
+  if (n < 2) return out;
+  const group = pins.map((_, i) => i);
+  const find = (i: number): number => group[i] === i ? i : (group[i] = find(group[i]));
+  const join = (a: number, b: number) => { const ra = find(a), rb = find(b); if (ra !== rb) group[Math.max(ra, rb)] = Math.min(ra, rb); };
+  const hits = (i: number, j: number) => Math.hypot(pins[i].x + out[i].dx - pins[j].x - out[j].dx, pins[i].y + out[i].dy - pins[j].y - out[j].dy) < pins[i].r + pins[j].r + gap - 0.01;
+  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (hits(i, j)) join(i, j);
+  // Lay each overlapping group out in a ring; if a ring now touches another pin, merge and lay out again (groups only grow, so this ends).
+  for (let round = 0; round < 12; round++) {
+    const groups = new Map<number, number[]>();
+    for (let i = 0; i < n; i++) { const g = find(i); if (!groups.has(g)) groups.set(g, []); groups.get(g)!.push(i); }
+    for (const ids of groups.values()) {
+      if (ids.length < 2) { out[ids[0]] = { dx: 0, dy: 0 }; continue; }
+      const cx = ids.reduce((a, i) => a + pins[i].x, 0) / ids.length, cy = ids.reduce((a, i) => a + pins[i].y, 0) / ids.length;
+      const rMax = Math.max(...ids.map(i => pins[i].r));
+      const ringR = (2 * rMax + gap) / (2 * Math.sin(Math.PI / ids.length)) + 0.5;
+      // Keep the pins' real order around the group (by angle; same spot -> list order), so the layout still looks like the map.
+      const ang = (i: number) => { const ax = pins[i].x - cx, ay = pins[i].y - cy; return Math.hypot(ax, ay) < 0.5 ? null : Math.atan2(ay, ax); };
+      const order = [...ids].sort((a, b) => { const A = ang(a), B = ang(b); return A == null || B == null ? (A == null ? 1 : 0) - (B == null ? 1 : 0) || a - b : A - B || a - b; });
+      const start = ang(order[0]) ?? -Math.PI / 2;
+      order.forEach((i, k) => { const a = start + (2 * Math.PI * k) / ids.length;
+        out[i] = { dx: Math.round((cx + ringR * Math.cos(a) - pins[i].x) * 10) / 10, dy: Math.round((cy + ringR * Math.sin(a) - pins[i].y) * 10) / 10 }; });
+    }
+    let merged = false;
+    for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) if (find(i) !== find(j) && hits(i, j)) { join(i, j); merged = true; }
+    if (!merged) break;
+  }
+  return out;
+}
 export function middleTooltip(name?: string): string { return name ? `Middle of ${name}` : "Middle of town"; }
 /** Click text for the middle-of-town dot: what it is, in kid words. */
 export function middlePopup(name?: string): HTMLElement {
@@ -157,7 +191,7 @@ export function MapView({ pins, center, legend, route }: { pins: Pin[]; center: 
       const quiet = p.day == null; const rain = quiet && !!p.rainDays?.length;
       const color = rain ? RAIN_PIN_COLOR : quiet ? QUIET_PIN_COLOR : DAY_COLORS[p.day! % DAY_COLORS.length];
       const style = pinStyle(rain ? "rain" : quiet ? "other" : "day", color);
-      const mk = L.circleMarker([p.lat, p.lon], style).addTo(m); placeMarks.push({ mk, r: style.radius + style.weight / 2 });
+      const mk = L.circleMarker([p.lat, p.lon], style).addTo(m); (mk as Any)._tfTrue = L.latLng(p.lat, p.lon); placeMarks.push({ mk, r: style.radius + style.weight / 2 });
       const div = document.createElement("div");
       const b = document.createElement("b"); b.textContent = p.name; div.append(b, document.createElement("br"));
       div.append(pinPopupLine(p));
@@ -171,8 +205,17 @@ export function MapView({ pins, center, legend, route }: { pins: Pin[]; center: 
     for (const mk of middles) mk.bringToFront();
     // v1.20.31: if the dot sits on a day, rain-idea or other-place pin, draw it a few pixels to the side so both can be hovered and clicked.
     // Redone after every zoom (pixel spacing changes); with nothing under it, it goes back to the true middle.
+    // v1.20.32: place pins on top of each other are drawn a few pixels apart (a small ring around their real spot), so each can be hovered and clicked.
+    // Worked out from the true spots after every zoom; a pin that overlaps nothing stays exactly where it is.
+    const spreadPlaces = () => {
+      const at = placeMarks.map(({ mk, r }) => { const pt = m.latLngToLayerPoint(mk._tfTrue); return { x: pt.x, y: pt.y, r }; });
+      spreadPins(at).forEach(({ dx, dy }, i) => { const mk = placeMarks[i].mk;
+        mk.setLatLng(dx || dy ? m.layerPointToLatLng(L.point(at[i].x + dx, at[i].y + dy)) : mk._tfTrue);
+        mk.getElement?.()?.classList.toggle("tf-pin-spread", !!(dx || dy)); });
+    };
     const nudgeMiddles = () => {
       if (dead) return;
+      spreadPlaces();
       const ring = centerPinStyle(); const midR = ring.radius + ring.weight / 2;
       const placed = placeMarks.map(({ mk, r }) => { const pt = m.latLngToLayerPoint(mk.getLatLng()); return { x: pt.x, y: pt.y, r }; });
       for (const mk of middles) {
