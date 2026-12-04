@@ -75,12 +75,3 @@ test("v1.20.32: colors, midpoint words, show/hide link, no-pin line and cache ke
   assert.match(readFileSync(new URL("../server/eats.ts", import.meta.url), "utf8"), /eats\|v13\|/);
   assert.match(readFileSync(new URL("../server/places.ts", import.meta.url), "utf8"), /places\|v25\|/);
 });
-
-test("v1.20.32: version is 1.20.32 everywhere", () => {
-  const v = "1.20.32";
-  assert.equal(JSON.parse(readFileSync("package.json", "utf8")).version, v);
-  const lock = JSON.parse(readFileSync("package-lock.json", "utf8"));
-  assert.equal(lock.version, v); assert.equal(lock.packages[""].version, v);
-  assert.match(readFileSync("public/sw.js", "utf8"), /tripfill-v1\.20\.32/);
-  assert.match(readFileSync("server/fetchy.ts", "utf8"), /TripFill\/1\.20\.32/);
-});

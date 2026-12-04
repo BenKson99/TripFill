@@ -255,6 +255,11 @@ fieldset.ro{border:0;padding:0;margin:0;min-width:0}fieldset.ro input,fieldset.r
 .leaflet-bar a{background:var(--surface)!important;color:var(--ink)!important;border-color:var(--line)!important}
 .leaflet-control-attribution{background:color-mix(in srgb,var(--surface) 85%,transparent)!important;color:var(--muted)!important}
 .leaflet-control-attribution a{color:var(--link)!important}
+/* v1.20.33: small name labels next to rain-idea and "not in your days" pins (placed so they never cover a pin) */
+.tf-pin-label{pointer-events:none!important;background:color-mix(in srgb,var(--surface) 90%,transparent);color:var(--ink);border:1px solid var(--line-2);border-radius:6px;font:600 11px/14px var(--font-body);padding:0 3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-sizing:border-box;box-shadow:var(--sh-1)}
+.tf-pin-label span{display:block;overflow:hidden;text-overflow:ellipsis}
+.tf-pin-label-rain{border-color:#6fa8dc}
+.tf-pin-names{margin:4px 0}.tf-pin-names i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 .legend{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0;font-size:13px}.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px;box-shadow:0 0 0 2px var(--surface)}
 .legs{display:flex;flex-direction:column;gap:10px;grid-column:1/-1;background:var(--surface-2);border-radius:var(--r-md);padding:12px 14px}
 .legrow{display:flex;gap:10px;align-items:end}.legrow label{flex:1}

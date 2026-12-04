@@ -74,6 +74,75 @@ export function spreadPins(pins: { x: number; y: number; r: number }[], gap = PI
   }
   return out;
 }
+/** v1.20.33: a short place name for the small label next to a rain-idea or "not in your days" pin, so a kid can tell which place it is without clicking.
+ * Drops a trailing "(…)" note and cuts long names at a word, ending in "…". */
+export const PIN_LABEL_MAX = 22;
+export function pinShortName(name: string): string {
+  const full = (name || "").replace(/\s+/g, " ").trim();
+  const t = full.replace(/\s*\([^)]*\)\s*$/, "").trim() || full;
+  if (t.length <= PIN_LABEL_MAX) return t;
+  const cut = t.slice(0, PIN_LABEL_MAX - 1); const sp = cut.lastIndexOf(" ");
+  return (sp >= 10 ? cut.slice(0, sp) : cut).replace(/[\s,;:·–—-]+$/, "") + "…";
+}
+/** Label box size in screen pixels (11px text, small padding). An estimate, so the label also has max-width + ellipsis in CSS. */
+export const PIN_LABEL_CHAR_W = 6.4, PIN_LABEL_PAD = 8, PIN_LABEL_H = 16, PIN_LABEL_GAP = 2;
+export function pinLabelSize(text: string): { w: number; h: number } { return { w: Math.ceil(text.length * PIN_LABEL_CHAR_W + PIN_LABEL_PAD), h: PIN_LABEL_H }; }
+export type LabelSide = "right" | "left" | "top" | "bottom" | "top-right" | "top-left" | "bottom-right" | "bottom-left";
+const LABEL_SIDES: LabelSide[] = ["right", "left", "top", "bottom", "top-right", "top-left", "bottom-right", "bottom-left"];
+const SIDE_DIR: Record<LabelSide, [number, number]> = { right: [1, 0], left: [-1, 0], top: [0, -1], bottom: [0, 1], "top-right": [0.7, -0.7], "top-left": [-0.7, -0.7], "bottom-right": [0.7, 0.7], "bottom-left": [-0.7, 0.7] };
+/** Where a label box sits for a pin drawn at (x, y) with radius r: just outside the pin on that side (corners touch the pin's diagonal). */
+export function pinLabelBox(l: { x: number; y: number; r: number; w: number; h: number }, side: LabelSide): { x: number; y: number; w: number; h: number } {
+  const g = l.r + PIN_LABEL_GAP, c = Math.round(g * 0.75);
+  switch (side) {
+    case "right": return { x: l.x + g, y: l.y - l.h / 2, w: l.w, h: l.h };
+    case "left": return { x: l.x - g - l.w, y: l.y - l.h / 2, w: l.w, h: l.h };
+    case "top": return { x: l.x - l.w / 2, y: l.y - g - l.h, w: l.w, h: l.h };
+    case "bottom": return { x: l.x - l.w / 2, y: l.y + g, w: l.w, h: l.h };
+    case "top-right": return { x: l.x + c, y: l.y - c - l.h, w: l.w, h: l.h };
+    case "top-left": return { x: l.x - c - l.w, y: l.y - c - l.h, w: l.w, h: l.h };
+    case "bottom-right": return { x: l.x + c, y: l.y + c, w: l.w, h: l.h };
+    default: return { x: l.x - c - l.w, y: l.y + c, w: l.w, h: l.h };
+  }
+}
+/** Leaflet icon anchor for a label on that side (the box's top-left, measured from the pin's drawn middle). */
+export function pinLabelAnchor(l: { r: number; w: number; h: number }, side: LabelSide): [number, number] {
+  const b = pinLabelBox({ x: 0, y: 0, ...l }, side); return [-b.x, -b.y];
+}
+/** v1.20.33: pick a side for each pin label so it covers no pin, no middle dot and no other label, and stays inside the map.
+ * A pin that was spread out of a cluster (away = its drawn offset) tries the side facing away from the cluster first.
+ * A label with no free side is left off (null); its pin still has the hover name and the name list under the map.
+ * Earlier labels win, so pass rain ideas first. Pins never move for a label. */
+export function placePinLabels(labels: { x: number; y: number; r: number; w: number; h: number; away?: { dx: number; dy: number } }[], obstacles: { x: number; y: number; r: number }[], view?: { w: number; h: number }): (LabelSide | null)[] {
+  const placed: { x: number; y: number; w: number; h: number }[] = [];
+  const hitsCircle = (b: { x: number; y: number; w: number; h: number }, c: { x: number; y: number; r: number }) => {
+    const nx = Math.max(b.x, Math.min(c.x, b.x + b.w)), ny = Math.max(b.y, Math.min(c.y, b.y + b.h));
+    return Math.hypot(c.x - nx, c.y - ny) < c.r + 1;
+  };
+  const hitsBox = (a: { x: number; y: number; w: number; h: number }, b: { x: number; y: number; w: number; h: number }) => a.x < b.x + b.w + 1 && b.x < a.x + a.w + 1 && a.y < b.y + b.h + 1 && b.y < a.y + a.h + 1;
+  return labels.map(l => {
+    const a = l.away && Math.hypot(l.away.dx, l.away.dy) > 0.5 ? l.away : null;
+    const sides = a ? [...LABEL_SIDES].sort((s, t) => (SIDE_DIR[t][0] * a.dx + SIDE_DIR[t][1] * a.dy) - (SIDE_DIR[s][0] * a.dx + SIDE_DIR[s][1] * a.dy)) : LABEL_SIDES;
+    for (const side of sides) {
+      const b = pinLabelBox(l, side);
+      if (view && (b.x < 2 || b.y < 2 || b.x + b.w > view.w - 2 || b.y + b.h > view.h - 2)) continue;
+      if (obstacles.some(c => hitsCircle(b, c)) || placed.some(p => hitsBox(b, p))) continue;
+      placed.push(b); return side;
+    }
+    return null;
+  });
+}
+/** v1.20.33: the name list under the map legend, so every rain-idea and "not in your days" pin is named in words (also on a phone, with no hover). */
+export const RAIN_NAMES_LEAD = "Rain-idea pins:";
+export const OTHER_NAMES_LEAD = "Pins not in your days:";
+export function mapPinNameRows(shown: Pin[]): { kind: "rain" | "other"; lead: string; names: string[]; color: string }[] {
+  const uniq = (ps: Pin[]) => [...new Set(ps.map(p => (p.name || "").trim()).filter(Boolean))];
+  const rain = uniq(shown.filter(p => p.day == null && p.rainDays?.length));
+  const other = uniq(shown.filter(p => p.day == null && !p.rainDays?.length));
+  const out: { kind: "rain" | "other"; lead: string; names: string[]; color: string }[] = [];
+  if (rain.length) out.push({ kind: "rain", lead: RAIN_NAMES_LEAD, names: rain, color: RAIN_PIN_COLOR });
+  if (other.length) out.push({ kind: "other", lead: OTHER_NAMES_LEAD, names: other, color: QUIET_PIN_COLOR });
+  return out;
+}
 export function middleTooltip(name?: string): string { return name ? `Middle of ${name}` : "Middle of town"; }
 /** Click text for the middle-of-town dot: what it is, in kid words. */
 export function middlePopup(name?: string): HTMLElement {
@@ -165,7 +234,7 @@ export function daysWithoutPins(pins: Pin[], itinerary: Any[]): string[] {
     .map(({ d, i }) => (d?.label || "").match(/Day\s+\d+/i)?.[0] || `Day ${i + 1}`);
 }
 
-export function MapView({ pins, center, legend, route }: { pins: Pin[]; center: { lat: number; lon: number; name?: string }[]; route?: boolean; legend: { label: string; color: string }[] }) {
+export function MapView({ pins, center, legend, route, t = (x: string) => x }: { pins: Pin[]; center: { lat: number; lon: number; name?: string }[]; route?: boolean; legend: { label: string; color: string }[]; t?: (s: string) => string }) {
   const el = useRef<HTMLDivElement>(null); const map = useRef<{ remove: () => void } | null>(null);
   useEffect(() => {
     if (!el.current) return;
@@ -182,7 +251,7 @@ export function MapView({ pins, center, legend, route }: { pins: Pin[]; center: 
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(m);
     const pts: L.LatLngExpression[] = [];
     // v1.20.29: the middle-of-town dot is drawn after the place pins (and brought to the front), so a day pin on top of it can't hide it.
-    const middles: Any[] = []; const placeMarks: { mk: Any; r: number }[] = [];
+    const middles: Any[] = []; const placeMarks: { mk: Any; r: number }[] = []; const labelMarks: { mk: Any; lab: Any; text: string; w: number; h: number; rain: boolean }[] = [];
     for (const c of center) { const mk = L.circleMarker([c.lat, c.lon], centerPinStyle()).bindTooltip(plainTooltip(middleTooltip(c.name))).bindPopup(middlePopup(c.name)); (mk as Any)._tfName = middleTooltip(c.name); (mk as Any)._tfTrue = L.latLng(c.lat, c.lon); middles.push(mk); pts.push([c.lat, c.lon]); }
     if (route && center.length > 1) L.polyline(center.map(c => [c.lat, c.lon] as [number, number]), { color: "#222", weight: 2, dashArray: "6 6", opacity: 0.7 }).addTo(m).bindTooltip("Route between cities");
     for (const p of [...pins].sort((a, b) => (a.day == null ? 0 : 1) - (b.day == null ? 0 : 1))) {
@@ -197,6 +266,9 @@ export function MapView({ pins, center, legend, route }: { pins: Pin[]; center: 
       div.append(pinPopupLine(p));
       if (safeUrl(p.url)) { const a = document.createElement("a"); a.href = safeUrl(p.url)!; a.target = "_blank"; a.rel = "noopener"; a.textContent = " Wikipedia ↗"; div.append(document.createElement("br"), a); }
       mk.bindPopup(div); mk.bindTooltip(plainTooltip(pinTooltip(p))); (mk as Any)._tfName = p.name;
+      // v1.20.33: rain-idea and "not in your days" pins get a small name label next to them (no click needed). Placed after each zoom/pan; see placeLabels.
+      if (quiet) { const text = pinShortName(p.name); const { w, h } = pinLabelSize(text);
+        labelMarks.push({ mk, lab: L.marker([p.lat, p.lon], { interactive: false, keyboard: false }), text, w, h, rain }); }
       pts.push([p.lat, p.lon]);
     }
     for (const mk of middles) mk.addTo(m);
@@ -224,7 +296,24 @@ export function MapView({ pins, center, legend, route }: { pins: Pin[]; center: 
         mk.getElement?.()?.classList.toggle("tf-mid-nudged", !!(dx || dy));
       }
     };
-    nudgeMiddles(); m.on("zoomend viewreset", nudgeMiddles);
+    // v1.20.33: name labels for rain-idea and gray pins go on a free side of the drawn pin (never on a pin, the middle dot or another label).
+    // Rain ideas first. A label with no room is left off; the pin keeps its hover name and the list under the map names it.
+    const placeLabels = () => {
+      if (dead || !labelMarks.length) return;
+      const size = m.getSize();
+      const obstacles = [...placeMarks.map(({ mk, r }) => ({ mk, r })), ...middles.map(mk => ({ mk, r: centerPinStyle().radius + centerPinStyle().weight / 2 }))]
+        .map(({ mk, r }) => { const pt = m.latLngToContainerPoint(mk.getLatLng()); return { x: pt.x, y: pt.y, r }; });
+      const order = labelMarks.map((l, i) => i).sort((a, b) => Number(labelMarks[b].rain) - Number(labelMarks[a].rain) || a - b);
+      const sides = placePinLabels(order.map(i => { const l = labelMarks[i]; const pt = m.latLngToContainerPoint(l.mk.getLatLng()), tp = m.latLngToContainerPoint(l.mk._tfTrue);
+        return { x: pt.x, y: pt.y, r: l.mk.options.radius + l.mk.options.weight / 2, w: l.w, h: l.h, away: { dx: pt.x - tp.x, dy: pt.y - tp.y } }; }), obstacles, { w: size.x, h: size.y });
+      order.forEach((i, k) => { const l = labelMarks[i], side = sides[k];
+        if (!side) { l.lab.remove(); return; }
+        const anchor = pinLabelAnchor({ r: l.mk.options.radius + l.mk.options.weight / 2, w: l.w, h: l.h }, side);
+        const span = document.createElement("span"); span.textContent = l.text; span.setAttribute("aria-hidden", "true");
+        l.lab.setIcon(L.divIcon({ className: `tf-pin-label tf-pin-label-${side}${l.rain ? " tf-pin-label-rain" : ""}`, html: span, iconSize: [l.w, l.h], iconAnchor: anchor }));
+        l.lab.setLatLng(l.mk.getLatLng()); if (!m.hasLayer(l.lab)) l.lab.addTo(m); });
+    };
+    nudgeMiddles(); placeLabels(); m.on("zoomend viewreset", nudgeMiddles); m.on("zoomend viewreset moveend resize", placeLabels);
     ro = new ResizeObserver(() => m.invalidateSize()); ro.observe(node);
     })().catch(() => {});
     return () => { dead = true; ro?.disconnect(); map.current?.remove(); map.current = null; };
@@ -233,6 +322,7 @@ export function MapView({ pins, center, legend, route }: { pins: Pin[]; center: 
     <div>
       <div ref={el} className="map" data-testid="map" />
       <div className="legend">{legend.map(l => <span key={l.label}><i style={{ background: l.color }} />{l.label}</span>)}</div>
+      {mapPinNameRows(pins).map(row => <p key={row.kind} className="muted small tf-pin-names" data-testid={`map-pin-names-${row.kind}`}><i style={{ background: row.color }} />{t(row.lead)} {row.names.join(", ")}</p>)}
       <p className="muted small" data-testid="map-footnote">{MAP_FOOTNOTE}</p>
     </div>
   );

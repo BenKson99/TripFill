@@ -452,3 +452,10 @@ Confirm `/healthz` says **1.20.16**. Generate Honolulu with the `test/liveInputs
 - Show/hide link and the no-pin line unchanged from 1.20.31.
 - London: still generates; distances still metric.
 - Packing totals unchanged from 1.20.31.
+
+## Names next to rain-idea and gray pins (1.20.33)
+
+- Honolulu: tap Show on the map. Light-blue rain-idea pins and gray pins have a small name label beside them where there is room; no label covers a pin or the “Middle of Honolulu” dot. Under the legend: “Rain-idea pins: …” and “Pins not in your days: …” name every one.
+- Pin spread, midpoint nudge, show/hide link and the no-pin line unchanged from 1.20.32.
+- London: still generates; distances still metric.
+- Packing totals unchanged from 1.20.32.

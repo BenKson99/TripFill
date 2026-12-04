@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.20.33 — Names next to rain-idea and gray pins
+
+From the live 1.20.32 Honolulu persona QA (no FAILs; ranked leftover #2).
+
+- **Names without a click:** after tapping Show, light-blue rain-idea pins and gray “not in your days” pins only said which place they were on hover or click. Now each one has a small name label next to it (short name, a trailing “(…)” note dropped, long names cut with “…”). Labels go on a free side of the drawn pin — the side facing away from a spread cluster first — and never cover a pin, the middle dot or another label, and stay inside the map. If there is no room (a tight downtown cluster), that label is left off. Worked out again after every zoom or pan. Labels can't be clicked, so the pins under them still can.
+- **Name list under the legend:** “Rain-idea pins: Bishop Museum, Honolulu Museum of Art” and “Pins not in your days: Aliʻiolani Hale, …”, each with the pin color dot, so every one is named in words (also on a phone, where there is no hover). Lead words go through T().
+- Day pins, hover names, popups, pin spread (1.20.32), middle-dot nudge (1.20.31), the no-pin line (1.20.30) and the 1.20.28 show/hide link are unchanged. No pin moves for a label; stored coordinates unchanged. No cache key bump (places|v25, eats|v13).
+- Edit form travel hint left as is: the Edit form has shown its own “Applies when you press Generate …” line on purpose since 1.12.0, so the fresh-form drive/fly hint is not missing by mistake.
+
 ## 1.20.32 — Stacked place pins drawn apart
 
 From the live 1.20.31 Honolulu persona QA (no FAILs; one map leftover).
