@@ -49,12 +49,3 @@ test("v1.20.29: day, rain-idea and other-place pins stay distinct; show/hide wor
   assert.equal(MAP_HIDE_OTHERS, "Hide places that are not in your days");
   assert.doesNotMatch(mapSrc, /First Hawaiian Center|Punchbowl/);
 });
-
-test("v1.20.29: version is 1.20.29 everywhere", () => {
-  const v = "1.20.29";
-  assert.equal(JSON.parse(readFileSync("package.json", "utf8")).version, v);
-  const lock = JSON.parse(readFileSync("package-lock.json", "utf8"));
-  assert.equal(lock.version, v); assert.equal(lock.packages[""].version, v);
-  assert.match(readFileSync("public/sw.js", "utf8"), /tripfill-v1\.20\.29/);
-  assert.match(readFileSync("server/fetchy.ts", "utf8"), /TripFill\/1\.20\.29/);
-});

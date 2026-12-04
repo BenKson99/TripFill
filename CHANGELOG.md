@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.20.30 — Map names the days with no pin
+
+From the live 1.20.29 Honolulu persona QA (no FAILs; top kid leftover: the map looks mostly empty).
+
+- **No-pin line names the stops:** “Day 3, Day 4, Day 6 and Day 7 have no pin. We don't have an exact map spot for those places yet.” now reads “Day 3 (Kailua Beach), Day 4 (Laniakea Beach), Day 6 (Ala Moana Beach) and Day 7 (surf lesson at Waikiki) have no pin. Those days are still in your plan. We just don't have a map spot for them yet.” One day: “Day 3 (Kailua Beach) has no pin. That day is still in your plan. We just don't have a map spot for it yet.”
+- Each day's main stop comes from its slots (morning first). Pool, rest, nap, hotel and dinner slots are skipped; notes in brackets and after “—” are dropped; a long slot (over 32 letters) becomes the kind of stop (luau, picnic, surf lesson, beach time). A day with no clear stop is listed by day only. With more than 5 no-pin days the names are left out so the line stays short.
+- Arrive, depart and fly days are still never listed. No coordinates invented; same pins, rain-idea and gray pins, 1.20.28 show/hide link and 1.20.29 middle-of-town dot.
+- No cache key bump (places|v25, eats|v13 unchanged). Budget, packing totals, Simple mode untouched.
+
 ## 1.20.29 — Middle-of-town dot stays on top
 
 From the live 1.20.28 Honolulu persona QA (no FAILs; one map nit).

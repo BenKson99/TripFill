@@ -17,7 +17,7 @@ import { LayoutBar, SectionList, useLayout } from "./Sections";
 import { InstallButton, useOnline } from "./Pwa";
 import { downloadIcs } from "./ics";
 import { showsHighlightCard, mapHighlights } from "../shared/mapPlaces";
-import { DAY_COLORS, MapView, daysWithoutPins, pinsFor, mapMissingDaysLine, mapExtraLegend } from "./MapView";
+import { DAY_COLORS, MapView, missingDayStops, pinsFor, mapMissingDaysLine, mapExtraLegend } from "./MapView";
 import { eatTagLabel, kidSourceLabel, kidSourceText, sameNamePlacesLine, MORE_ABOUT_PLACE, kidSourceLinks, mapPinsToShow, hiddenMapPinCount, mapShowOthersLabel } from "../shared/kidLabels";
 import { exportPlan, parsePlan, readSaved, savePlan, normalizePreferences, MAX_PLAN_BYTES, safeUrl, weatherLabel } from "../shared/portable";
 import { formatDayWeather, renderTempTokens, precipKind, backupSlotLabel, wetDaysSummary, daysWord, dayHeadingWeather, passingShowersLine, rainSwitchHint, kidWeatherNote, tuckRainBackup, RAIN_TUCK_SUMMARY } from "../shared/precip";
@@ -361,7 +361,7 @@ export default function App() {
     map: <><DeferredMapView pins={mapPinsToShow(pins, mapAll)} center={(plan.legs?.length > 1 ? plan.legs.map((l: Any) => l.place) : [plan.place]).map((q: Any) => ({ lat: q.lat, lon: q.lon, name: q.name }))} route={plan.legs?.length > 1}
       legend={[...plan.itinerary.map((d: Any, i: number) => ({ label: `Day ${i + 1}`, color: DAY_COLORS[i % DAY_COLORS.length] })).filter((_: Any, i: number) => pins.some(p => p.day === i)), ...mapExtraLegend(mapPinsToShow(pins, mapAll), plan.legs?.length > 1)]} />
       {hiddenMapPinCount(pins, mapAll) > 0 || (mapAll && pins.some(p => p.day == null) && pins.some(p => p.day != null)) ? <button type="button" className="linkish noprint" data-testid="map-show-all" aria-pressed={mapAll} onClick={() => setMapAll(v => !v)}>{mapShowOthersLabel(pins, mapAll)}</button> : null}
-      {(() => { const miss = daysWithoutPins(pins, plan.itinerary || []); return miss.length && miss.length < (plan.itinerary || []).length ? <p className="muted small" data-testid="map-missing-days">{mapMissingDaysLine(miss)}</p> : null; })()}</>,
+      {(() => { const miss = missingDayStops(pins, plan.itinerary || []); return miss.length && miss.length < (plan.itinerary || []).length ? <p className="muted small" data-testid="map-missing-days">{T(mapMissingDaysLine(miss))}</p> : null; })()}</>,
     budget: plan.legs?.length > 1 ? <>
           {plan.legs.map((lg: Any, k: number) => <div key={k} className="legblock" data-testid={`leg${k}-budget`}><h3>📍 Leg {k + 1}: {lg.place.name} <small className="muted">{lg.start} → {lg.end} · {lg.nights} night(s)</small></h3>{budgetTable(lg.budget, (p: Any) => p.legs[k].budget, `leg${k}-`)}</div>)}
           {(() => { const n = Math.max(1, Number(plan.input.travelers) || 1); const toHome = (amt: number, cur: string) => { const x = crossRate(fx, home, cur); return x ? amt / x : null; };

@@ -431,3 +431,10 @@ Confirm `/healthz` says **1.20.16**. Generate Honolulu with the `test/liveInputs
 - Show/hide link wording unchanged from 1.20.28; rain-idea pins light blue, other places gray.
 - London: still generates; distances still metric.
 - Packing totals unchanged from 1.20.28.
+
+## Map names the days with no pin (1.20.30)
+
+- Honolulu: Map line under the pins names each in-trip day with no pin and its main stop, e.g. “Day 3 (Kailua Beach), Day 4 (Laniakea Beach), Day 6 (Ala Moana Beach) and Day 7 (surf lesson at Waikiki) have no pin. Those days are still in your plan. We just don't have a map spot for them yet.” Day 1 (Arrive) and Day 8 (Depart) are not listed.
+- Show/hide link and the “Middle of Honolulu” dot popup unchanged from 1.20.29.
+- London: still generates; distances still metric.
+- Packing totals unchanged from 1.20.29.

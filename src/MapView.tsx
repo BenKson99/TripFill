@@ -64,11 +64,41 @@ export function pinsFor(highlights: Any[], itinerary: Any[]): Pin[] {
 
 /** v1.20.21: the map footnote in short words a 10-year-old can read. The OpenStreetMap credit stays (the map needs it). */
 export const MAP_FOOTNOTE = "Pins show about where each place is, not the exact door. Map from OpenStreetMap (© OpenStreetMap contributors).";
-/** v1.20.21: why some days have no pin, in kid words. Arrive, depart and fly days are never listed. */
-export function mapMissingDaysLine(days: string[]): string {
+/** v1.20.21: why some days have no pin, in kid words. Arrive, depart and fly days are never listed.
+ * v1.20.30: names each day's main stop ("Day 3 (Kailua Beach)") and says the day is still in the plan. */
+export type MissingDay = string | { day: string; stop?: string };
+export const MISSING_DAYS_NAME_CAP = 5;
+export function mapMissingDaysLine(days: MissingDay[]): string {
   if (!days.length) return "";
-  const list = days.length < 2 ? days[0] : `${days.slice(0, -1).join(", ")} and ${days[days.length - 1]}`;
-  return `${list} ${days.length === 1 ? "has" : "have"} no pin. We don't have an exact map spot for ${days.length === 1 ? "that day's places" : "those places"} yet.`;
+  const named = days.length <= MISSING_DAYS_NAME_CAP;
+  const parts = days.map(d => typeof d === "string" ? d : named && d.stop ? `${d.day} (${d.stop})` : d.day);
+  const list = listDays(parts);
+  return days.length === 1
+    ? `${list} has no pin. That day is still in your plan. We just don't have a map spot for it yet.`
+    : `${list} have no pin. Those days are still in your plan. We just don't have a map spot for them yet.`;
+}
+const REST_SLOT = /\b(pool|rest|nap|naps|free time|hotel|dinner|lunch|breakfast|sleep|check[- ]?in|check[- ]?out|airport|flight|souvenir|unpack|settle)\b/i;
+const STOP_KINDS: [RegExp, string][] = [[/\bluau\b/i, "luau"], [/\bsurf/i, "surf lesson"], [/\bsnorkel/i, "snorkeling"], [/\bpicnic\b/i, "picnic"], [/\bbeach\b/i, "beach time"], [/\bhike\b/i, "hike"], [/\b(park|garden|playground)\b/i, "park time"]];
+/** v1.20.30: a short name for a day's main stop, from its slot text — the place name, or the kind of stop (luau, picnic). Rest, pool and dinner slots are skipped. */
+export function shortStopName(slot: string): string | undefined {
+  let t = (slot || "").replace(/^\s*(Optional|Short add-on|Morning|Afternoon|Evening):\s*/i, "");
+  t = t.replace(/^[^\p{L}\p{N}]+/u, "").replace(/\s*\([^)]*\)/g, "").split(/\s+[—–-]\s+|,\s|\s+then\s+|;\s|\s+on the\s+|\s+near\s+/i)[0].trim();
+  if (!t || REST_SLOT.test(t)) return undefined;
+  t = t.replace(/^(Beginner|Family|Easy|Short|Shady|Quick|Gentle)\s+(?=[a-z])/, "");
+  if (t.length <= 32) return t;
+  for (const [re, kind] of STOP_KINDS) if (re.test(t)) return kind;
+  return undefined;
+}
+/** v1.20.30: the no-pin days with each day's main stop, for the map line. Same days as daysWithoutPins. */
+export function missingDayStops(pins: Pin[], itinerary: Any[]): { day: string; stop?: string }[] {
+  const days = daysWithoutPins(pins, itinerary);
+  const pinned = new Set(pins.filter(p => p.day != null).map(p => p.day));
+  const rows = (itinerary || []).map((d: Any, i: number) => ({ d, i })).filter(({ d, i }) => !pinned.has(i) && !/\b(arrive|depart|fly)\b/i.test(d?.label || ""));
+  return days.map((day, k) => {
+    const d = rows[k]?.d || {};
+    const stop = ["morning", "afternoon", "evening"].map(s => shortStopName(d[s] || "")).find(Boolean);
+    return stop ? { day, stop } : { day };
+  });
 }
 
 /** v1.20.14: middle days (not arrive/depart) that have no pin, so the map can say why instead of looking broken. */

@@ -70,9 +70,9 @@ test("v1.20.21: the map footnote is kid-plain and the no-pin line skips arrive/d
   const it = [{ label: "Day 1 · Arrive" }, { label: "Day 2" }, { label: "Day 3" }, { label: "Day 4" }, { label: "Day 5 · Depart" }, { label: "Day 6 · Fly" }];
   const miss = daysWithoutPins([{ name: "x", lat: 1, lon: 1, day: 1 }], it);
   assert.deepEqual(miss, ["Day 3", "Day 4"]);
-  assert.equal(mapMissingDaysLine(miss), "Day 3 and Day 4 have no pin. We don't have an exact map spot for those places yet.");
-  assert.equal(mapMissingDaysLine(["Day 3"]), "Day 3 has no pin. We don't have an exact map spot for that day's places yet.");
-  assert.equal(mapMissingDaysLine(["Day 3", "Day 4", "Day 6", "Day 7"]), "Day 3, Day 4, Day 6 and Day 7 have no pin. We don't have an exact map spot for those places yet.");
+  assert.equal(mapMissingDaysLine(miss), "Day 3 and Day 4 have no pin. Those days are still in your plan. We just don't have a map spot for them yet.", "v1.20.30 wording (see v2030)");
+  assert.equal(mapMissingDaysLine(["Day 3"]), "Day 3 has no pin. That day is still in your plan. We just don't have a map spot for it yet.");
+  assert.equal(mapMissingDaysLine(["Day 3", "Day 4", "Day 6", "Day 7"]), "Day 3, Day 4, Day 6 and Day 7 have no pin. Those days are still in your plan. We just don't have a map spot for them yet.");
   assert.equal(mapMissingDaysLine([]), "");
 });
 
