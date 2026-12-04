@@ -76,8 +76,12 @@ export function settingLabel(setting?: string): string {
 }
 /** v1.20.20: the rainy-day line in kid words (was "Indoor — good if it rains"). */
 export const RAINY_DAY_REASON = "A good pick on a rainy day";
-/** Diamond Head card says the same thing as the day line: the hike needs a ticket a grown-up books ahead. */
-export const DIAMOND_HEAD_TICKET_REASON = "The hike needs a ticket for a set time — a grown-up books it ahead";
+/** Diamond Head card says the same thing as the day line: a grown-up books a ticket for a set time (v1.20.26: shorter). */
+export const DIAMOND_HEAD_TICKET_REASON = "A grown-up books a ticket for a set time";
+/** v1.20.26: USS Arizona card matches the Pearl Harbor day line ("a grown-up books free tickets for a set time"). */
+export const USS_ARIZONA_REASON = "Boat ride to the memorial. A grown-up books free tickets for a set time";
+/** v1.20.26: cards whose blurb already says the fun hint — the tag skips it so the card doesn't say it twice. */
+const BLURB_SAYS_HINT = /^hawai[ʻ'‘]?i state art museum$/i;
 
 export function highlightReason(h: { name?: string; type?: string; description?: string; setting?: string; indoor?: boolean; driveMin?: number; distanceKm?: number }, kids = false, opts?: { smallChild?: boolean }): string {
   const caveat = highlightCaveat(h, { kids, smallChild: opts?.smallChild });
@@ -89,9 +93,10 @@ export function highlightReason(h: { name?: string; type?: string; description?:
   else if (/children'?s?\s*museum|family\s*museum|science (centre|center)/i.test(t)) reason = "Good for kids: museum";
   else if (/theme park|amusement park|water park/i.test(t)) reason = "A full park day — go early and rest after";
   else if (isBarStyleVenue(h)) reason = kids ? "Evening spot — better for grown-ups" : "Nightlife";
-  else if (/uss arizona/i.test(t)) reason = "Boat ride to the memorial. Tickets are free, but a grown-up books them ahead";
+  else if (/uss arizona/i.test(t)) reason = USS_ARIZONA_REASON;
   else if (/uss missouri|battleship/i.test(t)) reason = "Battleship you can walk through";
   else if (/uss bowfin|submarine/i.test(t)) reason = "Submarine you can walk through";
+  else if (BLURB_SAYS_HINT.test((h.name || "").replace(/\s*\([^)]*\)\s*$/, "").trim())) reason = (h.indoor || h.setting === "indoor") ? RAINY_DAY_REASON : "";
   else if (funHighlightHint(h)) {
     const f = funHighlightHint(h)!;
     // "Mixed" places (an island, a palace with grounds) just get the fun hint.

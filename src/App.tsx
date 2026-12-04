@@ -7,7 +7,7 @@ import { SettingsMenu } from "./SettingsMenu";
 import { ConfirmDialog, CLEAR_TRIP_TEXT } from "./ConfirmDialog";
 import { TravelerFields, travelerRows, editTraveler, setAllTypes, withMembers, syncFormMembers } from "./Travelers";
 import { TravelModeField } from "./TravelMode";
-import { resolveTravelMode, type TravelMode } from "../shared/travel";
+import { resolveTravelMode, travelModeFormHint, type TravelMode } from "../shared/travel";
 import { applyTravelMode } from "../shared/applyTravel";
 import { resolveActivities, syncActivityInput, tidyInterestText, type ActivityId } from "../shared/activities";
 import { applyActivities } from "../shared/applyActivities";
@@ -174,6 +174,8 @@ export default function App() {
     const next = defaultDistanceUnit(homeCity?.countryCode || plan?.trip?.home?.countryCode, typeof navigator !== "undefined" ? navigator.language : undefined);
     setDistanceUnit(next);
   }, [homeCity?.countryCode, plan?.trip?.home?.countryCode]);
+  // v1.20.26: the form's drive-or-fly hint uses the same unit rule as the rest of the plan (Settings choice, else home country).
+  const formDistanceUnit: DistanceUnit = distanceUnit;
   const chooseDistance = (u: DistanceUnit) => { localStorage.setItem(KEY + ":distance-chosen", "1"); setDistanceUnit(u); };
   const [homeText, setHomeText] = useState(() => homeCity ? placeLabel(homeCity) : "");
   const [homeErr, setHomeErr] = useState("");
@@ -425,7 +427,7 @@ export default function App() {
         </fieldset>
         <fieldset className="form-step" data-testid="step-how"><legend>4 How you'll get there</legend>
           <p className="step-help muted small">Flying or driving? We'll use that for travel time and packing.</p>
-          <TravelModeField value={form.travelMode === "driving" ? "driving" : "flying"} onChange={m => setForm({ ...form, travelMode: m })} hint={plan ? "Applies when you press Generate — it does not change the plan already on the page. To update this plan without a new weather fetch, use the travel card or ⚙ Settings → Packing." : "Drive times use a typical road route when one is available (traffic is not included). Old trips without a saved choice default to Driving under about 300 km, otherwise Flying."} />
+          <TravelModeField value={form.travelMode === "driving" ? "driving" : "flying"} onChange={m => setForm({ ...form, travelMode: m })} hint={plan ? "Applies when you press Generate — it does not change the plan already on the page. To update this plan without a new weather fetch, use the travel card or ⚙ Settings → Packing." : travelModeFormHint(formDistanceUnit)} />
         </fieldset>
         <fieldset className="form-step" data-testid="step-like"><legend>5 What you like</legend>
           <p className="step-help muted small">Tell us the kind of trip you want, and anything you really hope to do.</p>

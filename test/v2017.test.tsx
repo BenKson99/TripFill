@@ -53,7 +53,7 @@ test("v1.20.17: day notes show one note per line and save back joined", () => {
 test("v1.20.17: Diamond Head says the hike itself needs a booked time", () => {
   const d = curatedInterestVenues("volcano", "Honolulu").find(s => /Diamond Head/.test(s.name))!;
   assert.ok(d);
-  assert.match(d.name, /^Diamond Head crater hike \(the hike needs a ticket for a set time — a grown-up books it ahead\)$/);
+  assert.match(d.name, /^Diamond Head crater hike \(a grown-up books a ticket for a set time\)$/);
 });
 
 test("v1.20.17: the What-you-like grid has no max width, so it spans the card", () => {

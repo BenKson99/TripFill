@@ -1,5 +1,6 @@
 import { friendlyError } from "../shared/friendlyError.js";
 import { kidPlainItineraryNotes } from "../shared/kidNotes.js";
+import { tidyPlanPlaceNames } from "../shared/dayPolish.js";
 import { validDate } from "../shared/portable.js";
 import { dietaryEats, normalizePreferences, preferredHighlights, walkingNotes } from "./preferences.js";
 import { readFileSync as __rf } from "node:fs";
@@ -104,7 +105,8 @@ app.post("/api/generate", async (req, res) => {
     if (extra.length) {
       const m = await buildMulti(inp, place, extra, home, fxForce, todayIso);
       if (m.highlights.length) await polish(m.highlights);
-      return res.json({ input: { ...inp, _matches: undefined, members: undefined }, matches: (inp as any)._matches || [], generatedAt: new Date().toISOString(), ...m });
+      // v1.20.26: one ʻokina (U+02BB) in Hawaiian names on cards, day lines and notes.
+      return res.json(tidyPlanPlaceNames({ input: { ...inp, _matches: undefined, members: undefined }, matches: (inp as any)._matches || [], generatedAt: new Date().toISOString(), ...m }));
     }
     const acts = resolveActivities(inp);
     const skiOn = acts.includes("ski") || presetsOf(inp).includes("ski");
@@ -162,7 +164,7 @@ app.post("/api/generate", async (req, res) => {
     const pk = dropUnusedWaterParkSwimwear(packing(inp, weather, place, nights, domestic, home || facts?.home), it);
     const tl = mergeActivityTimeline(timeline(inp.start, !domestic, todayIso, travelMode), { input: inp }, todayIso);
     const prep = defaultPrep({ input: inp, packing: pk, place, trip: facts, timeline: tl });
-    res.json({
+    res.json(tidyPlanPlaceNames({
       input: { ...inp, _matches: undefined, members: undefined }, matches: (inp as any)._matches || [], place, capped, generatedAt: new Date().toISOString(), aiPolished, trip: facts,
       weather, highlights: preferredHighlights(places.highlights, inp), eats: places.eats, sources: places.sources, guideUrl: places.guideUrl,
       packing: pk,
@@ -171,7 +173,7 @@ app.post("/api/generate", async (req, res) => {
       prep,
       activityNotes: [...activityNotes(inp, weather, place.name), ...tripAdviceNotes({ input: inp, place, homeCC: facts?.home?.countryCode, domestic, members: (inp as any).members }), ...unplacedInterestNotes(inp.interests || "", it, place)],
       budget: await budget(place.countryCode, nights, travelers, inp.style || "Mix", process.env.NODE_ENV === "production" ? undefined : (req.body as any).fxForce, facts ? { km: facts.distanceKm, roundTrip: true, from: facts.home.name } : undefined),
-    });
+    }));
   } catch (e: any) { console.error(e); res.status(e.status || 502).json({ error: friendlyError(e) }); }
 });
 

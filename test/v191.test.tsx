@@ -98,7 +98,7 @@ test("v1.19.1: hike-continues only stays on a day whose morning is a long hike",
 });
 
 test("v1.19.1: USS Arizona uses a boat-ticket hint, and Pearl Harbor sites cluster on 1–2 slots", () => {
-  assert.match(withKidHint("USS Arizona Memorial", { type: "memorial" }), /boat ride to the memorial — tickets are free, but a grown-up books them ahead/i);
+  assert.match(withKidHint("USS Arizona Memorial", { type: "memorial" }), /boat ride to the memorial — a grown-up books free tickets for a set time/i);
   assert.ok(!/indoor exhibits/i.test(withKidHint("USS Arizona Memorial", { type: "museum", description: "Pearl Harbor memorial" })));
   assert.match(highlightReason({ name: "USS Arizona Memorial", type: "memorial", indoor: true, setting: "indoor" }, true), /boat ride to the memorial/i);
   const days = [

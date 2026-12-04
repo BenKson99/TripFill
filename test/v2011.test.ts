@@ -26,13 +26,13 @@ test("v1.20.11: on a no-rain trip a dry day's rain backup is tucked away; rainy 
 test("v1.20.11: booking lines say a grown-up books, and the senior pace note is plain", () => {
   assert.doesNotMatch(SENIOR_PACE_NOTE, /plan shade and a place to sit/);
   assert.match(SENIOR_PACE_NOTE, /easy pace/);
-  assert.match(PEARL_HARBOR_MORNING, /a grown-up books them ahead/);
+  assert.match(PEARL_HARBOR_MORNING, /a grown-up books free tickets/);
   const src = readFileSync(new URL("../shared/interestVenues.ts", import.meta.url), "utf8");
   for (const m of src.matchAll(/name: "([^"]*\((?:[^)]*\b[Bb]ook\b[^)]*)\))"/g)) {
     assert.match(m[1], /grown-up books/, `${m[1]} should say who books`);
   }
   assert.ok(!/\(book ahead\)|book a family lesson\)|, book ahead\)/.test(src));
-  assert.match(highlightReason({ name: "USS Arizona Memorial", type: "memorial" }, true), /a grown-up books them ahead/);
+  assert.match(highlightReason({ name: "USS Arizona Memorial", type: "memorial" }, true), /a grown-up books free tickets/i);
 });
 
 test("v1.20.11: Outdoor cards don't repeat 'Outdoor — check the weather' next to the OUTDOOR badge", () => {

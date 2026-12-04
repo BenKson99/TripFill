@@ -61,7 +61,9 @@ test("v1.20.8: Honolulu highlights say why they're fun; office towers and closed
   const { isKnownClosedSight } = await import("../shared/junkVenues.js");
   const { kidPlaceHint } = await import("../shared/interestVenues.js");
   assert.match(highlightReason({ name: "Aliiolani Hale", type: "palace", description: "Aliʻiōlani Hale is a building located in downtown Honolulu" }, true), /King Kamehameha statue/);
-  assert.match(highlightReason({ name: "Hawaii State Art Museum", type: "art museum", description: "building in Honolulu, Hawaii, United States" }, true), /free art made by Hawaii artists/i);
+  // v1.20.26: the card's blurb already says "Art made by Hawaii artists", so the card tag no longer repeats it; the hint stays for rain lines.
+  assert.match(funHighlightHint({ name: "Hawaii State Art Museum", type: "art museum" }) || "", /free art made by Hawaii artists/i);
+  assert.doesNotMatch(highlightReason({ name: "Hawaii State Art Museum", type: "art museum", description: "building in Honolulu, Hawaii, United States" }, true), /art made by Hawaii artists/i);
   assert.match(highlightReason({ name: "ʻIolani Palace", type: "palace" }, true), /kings and queens/);
   assert.match(highlightReason({ name: "Honolulu Museum of Art", type: "art museum, nonprofit organization" }, true), /art from all over the world/i);
   assert.equal(funHighlightHint({ name: "Some Castle", type: "castle" }), "a real castle to explore");

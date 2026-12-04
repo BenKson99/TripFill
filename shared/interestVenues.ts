@@ -112,7 +112,7 @@ const ENTRIES: Entry[] = [
     { name: "Beginner surf lesson at Waikiki (a grown-up books a family lesson)", kind: "major" },
   ]},
   { interest: /volcano(?:es)?|volcanic|caldera|crater/i, place: /honolulu|oahu|oʻahu|waikiki/i, slots: [
-    { name: "Diamond Head crater hike (the hike needs a ticket for a set time — a grown-up books it ahead)", kind: "major", note: "Diamond Head is an old volcano crater. The active volcano park (Hawaiʻi Volcanoes) is on the Big Island, a short flight away" },
+    { name: "Diamond Head crater hike (a grown-up books a ticket for a set time)", kind: "major", note: "Diamond Head is an old volcano crater. The active volcano park (Hawaiʻi Volcanoes) is on the Big Island, a short flight away" },
   ]},
   { interest: /snorkel/i, place: /\bmaui\b/i, slots: [
     { name: "Snorkel at Molokini or Turtle Town (a grown-up books a calm-water boat trip)", kind: "major" },
@@ -550,7 +550,7 @@ export function assignUniqueRainBackups<T extends { morning?: string; afternoon?
 
 
 const KID_HINTS: { re: RegExp; hint: string; nameOnly?: boolean }[] = [
-  { re: /uss arizona/i, hint: "boat ride to the memorial — tickets are free, but a grown-up books them ahead" },
+  { re: /uss arizona/i, hint: "boat ride to the memorial — a grown-up books free tickets for a set time" },
   { re: /uss missouri|battleship/i, hint: "battleship you can walk through" },
   { re: /uss bowfin|submarine/i, hint: "submarine you can walk through" },
   { re: /aquarium/i, hint: "see sea animals indoors" },
@@ -759,7 +759,7 @@ export function attachCuratedInterestNotes<T extends { morning?: string; afterno
 
 const PEARL_HARBOR = /uss arizona|uss missouri|uss bowfin|pacific aviation museum|pearl harbor national memorial|ford island|pearl harbor/i;
 
-export const PEARL_HARBOR_MORNING = "Pearl Harbor — USS Arizona Memorial boat ride (free tickets for a set time — a grown-up books them ahead)";
+export const PEARL_HARBOR_MORNING = "Pearl Harbor — USS Arizona Memorial boat ride (a grown-up books free tickets for a set time)";
 export const PEARL_HARBOR_ALSO = "Optional: also tour the USS Missouri or USS Bowfin";
 
 function pearlPiece(text?: string): string | undefined {

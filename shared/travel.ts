@@ -5,6 +5,15 @@ export const TRAVEL_MODES = ["flying", "driving"] as const;
 export type TravelMode = typeof TRAVEL_MODES[number];
 /** Old plans without a saved choice: drive when the home–destination distance is under this many km. */
 export const DRIVE_DEFAULT_KM = 300;
+/** v1.20.26: the drive-or-fly cutoff in the unit the plan uses. 300 km is about 186 miles; rounded to the nearest 10
+ * ("about 190 miles") so we don't claim more precision than the rule has. */
+export function driveDefaultDistance(unit: DistanceUnit): string {
+  return unit === "mi" ? `about ${Math.round(DRIVE_DEFAULT_KM / 1.609344 / 10) * 10} miles` : `about ${DRIVE_DEFAULT_KM} km`;
+}
+/** v1.20.26: form hint for the travel choice (miles on a miles plan, km on a metric one). */
+export function travelModeFormHint(unit: DistanceUnit): string {
+  return `Drive times use a typical road route when one is available (traffic is not included). Old trips without a saved choice use Driving if the trip is under ${driveDefaultDistance(unit)}, otherwise Flying.`;
+}
 
 export const isTravelMode = (v: unknown): v is TravelMode => v === "flying" || v === "driving";
 

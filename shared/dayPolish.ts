@@ -105,10 +105,25 @@ export function tidyPlaceName(text?: string): string {
   for (const [re, fix] of NAME_TYPOS) t = t.replace(re, fix);
   return t;
 }
-/** Fix name typos everywhere a plan shows them: restaurant cards and the day lines (Dinner: …). Idempotent. */
-export function tidyPlanPlaceNames<P extends { eats?: { restaurants?: { name: string }[]; cafes?: { name: string }[] }; itinerary?: Record<string, any>[] }>(plan: P): P {
-  for (const e of [...(plan.eats?.restaurants || []), ...(plan.eats?.cafes || [])]) if (e && typeof e.name === "string") e.name = tidyPlaceName(e.name);
-  for (const d of plan.itinerary || []) for (const k of ["morning", "afternoon", "evening", "rainyBackup", "notes"]) if (typeof d?.[k] === "string") d[k] = tidyPlaceName(d[k]);
+/** v1.20.26: one ʻokina (U+02BB) in Hawaiian place names, so a day line and its card never mix "'Iolani" and "ʻIolani".
+ * Only names where the ʻokina belongs: Hawaiʻi (when written with a mark, e.g. Hawaiʻi Volcanoes), ʻIolani and
+ * Aliʻiolani Hale. Plain "Hawaii" (Hawaii's kings, Hawaii State Art Museum) stays as TripFill writes it, and no
+ * kahakō (macron) is added; one from a source listing is dropped so the name reads the same everywhere (like Waikiki). */
+export const OKINA = "\u02BB";
+export function hawaiianOkina(text?: string): string {
+  if (!text) return text || "";
+  return text
+    .replace(/\bHawai['‘’`\u02BB]i(?=\b|\s)/g, `Hawai${OKINA}i`)
+    .replace(/\bAli['‘’`\u02BB]?i['‘’`\u02BB]?[oō]lani\s+Hale\b/gi, `Ali${OKINA}iolani Hale`)
+    .replace(/(^|[^\p{L}\p{N}])['‘’`\u02BB]?Iolani\b/gu, `$1${OKINA}Iolani`);
+}
+/** Fix name typos everywhere a plan shows them: restaurant cards, place cards and the day lines (Dinner: …). Idempotent. */
+export function tidyPlanPlaceNames<P extends { eats?: { restaurants?: { name: string }[]; cafes?: { name: string }[] }; itinerary?: Record<string, any>[]; highlights?: Record<string, any>[]; activityNotes?: string[] }>(plan: P): P {
+  const fix = (t: string) => hawaiianOkina(tidyPlaceName(t));
+  for (const e of [...(plan.eats?.restaurants || []), ...(plan.eats?.cafes || [])]) if (e && typeof e.name === "string") e.name = fix(e.name);
+  for (const d of plan.itinerary || []) for (const k of ["morning", "afternoon", "evening", "rainyBackup", "notes"]) if (typeof d?.[k] === "string") d[k] = fix(d[k]);
+  for (const h of plan.highlights || []) for (const k of ["name", "description"]) if (typeof h?.[k] === "string") h[k] = hawaiianOkina(h[k]);
+  if (Array.isArray(plan.activityNotes)) plan.activityNotes = plan.activityNotes.map(n => typeof n === "string" ? hawaiianOkina(n) : n);
   return plan;
 }
 

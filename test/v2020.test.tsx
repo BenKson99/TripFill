@@ -82,10 +82,10 @@ test("v1.20.20: Diamond Head card mentions the ticket and keeps the kids hike ti
   const dh = { name: "Diamond Head", type: "volcanic cone, state monument", setting: "outdoor", indoor: false, description: "A volcanic tuff cone" };
   const r = highlightReason(dh, true);
   assert.ok(r.includes(DIAMOND_HEAD_TICKET_REASON), r);
-  assert.match(r, /grown-up books it ahead/);
+  assert.match(r, /a grown-up books a ticket for a set time/i);
   assert.match(kidHikeTip(dh) || "", /steep and hot.*go early.*water.*rest stops/i);
   // A curated card whose name already says the ticket doesn't repeat it.
-  assert.ok(!highlightReason({ ...dh, name: "Diamond Head crater hike (the hike needs a ticket for a set time — a grown-up books it ahead)" }, true).includes(DIAMOND_HEAD_TICKET_REASON));
+  assert.ok(!highlightReason({ ...dh, name: "Diamond Head crater hike (a grown-up books a ticket for a set time)" }, true).includes(DIAMOND_HEAD_TICKET_REASON));
 });
 
 test("v1.20.20: setting tags and the rain line are kid-plain; rain-tagged cards still drop the rain line", () => {

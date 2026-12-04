@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.20.26 — One ʻokina in Hawaiian names, miles in the drive-or-fly hint, shorter booking notes, no repeated art-museum tag
+
+From the live 1.20.25 Honolulu persona QA (no FAILs; ʻokina rendering not confirmed; leftover nits).
+
+- **One ʻokina:** Hawaiian names on day lines, notes, rain lines, cards and trip tips all use the ʻokina letter (U+02BB): “Hawaiʻi Volcanoes” (Big Island note), “ʻIolani Palace” (Day 7 rain line and its card) and “Aliʻiolani Hale” (was “Aliiolani Hale” in More ideas). A straight or curly apostrophe from a source listing is changed to the ʻokina; a kahakō from a listing (“Aliʻiōlani”) is dropped so the card and its text match, and none is added. Plain “Hawaii” (Hawaii's kings, Hawaii State Art Museum) and “Waikiki” are unchanged. Runs on new plans (server) and on saved/shared plans when they load. The Big Island note stays where it was.
+- **Miles in the form:** the travel choice hint now says “Old trips without a saved choice use Driving if the trip is under about 190 miles, otherwise Flying” when the plan uses miles (same rule as the trip snapshot: ⚙ Settings choice, else home country). Metric keeps “about 300 km”. The 300 km rule itself is unchanged.
+- **Shorter booking notes:** Pearl Harbor “(a grown-up books free tickets for a set time)” and Diamond Head “(a grown-up books a ticket for a set time)”. The matching cards say the same: Diamond Head “… · A grown-up books a ticket for a set time”, USS Arizona “Boat ride to the memorial. A grown-up books free tickets for a set time”. Luau “(a grown-up books ahead)” and surf “(a grown-up books a family lesson)” were already short and stay.
+- **Art-museum tag:** the Hawaii State Art Museum card tag no longer repeats “art made by Hawaii artists” above its blurb; it just says “A good pick on a rainy day” (or nothing when it's on a day). Rain lines that use the place still get the short hint.
+- No cache key bump (places|v25, eats|v13 unchanged). Budget, packing totals (118 / 31 / 25), Simple mode and the Pearl Harbor note untouched.
+
 ## 1.20.25 — One official-site line, plain weather tag, art-museum blurb, easier-to-see gray pins
 
 From the live 1.20.24 Honolulu persona QA (no FAILs; leftover nits).

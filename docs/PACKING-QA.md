@@ -401,3 +401,12 @@ Confirm `/healthz` says **1.20.16**. Generate Honolulu with the `test/liveInputs
 - Pearl Harbor note: “… See them today, or save them for rain — they are the rain ideas on Day 5 and Day 6.”
 - London: distances still metric.
 - Packing totals unchanged from 1.20.24 (118 / 31 / 25).
+
+## One ʻokina, miles in the drive-or-fly hint, shorter booking notes, art-museum tag (1.20.26)
+
+- Honolulu: “Hawaiʻi Volcanoes” (Day 5 note), “ʻIolani Palace” (Day 7 rain line and card) and “Aliʻiolani Hale” (More ideas) all use U+02BB; no kahakō; “Waikiki” plain.
+- New-trip form on a miles plan: “… use Driving if the trip is under about 190 miles, otherwise Flying.” Metric: “about 300 km”.
+- Pearl Harbor “(a grown-up books free tickets for a set time)”; Diamond Head “(a grown-up books a ticket for a set time)”; cards match.
+- Hawaii State Art Museum tag: “A good pick on a rainy day” (no repeated “art made by Hawaii artists”).
+- London: distances still metric.
+- Packing totals unchanged from 1.20.25 (118 / 31 / 25).
