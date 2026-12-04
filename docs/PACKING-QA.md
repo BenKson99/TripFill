@@ -337,3 +337,12 @@ Confirm `/healthz` says **1.20.16**. Generate Honolulu with the `test/liveInputs
 - Day notes boxes end at the last line of text on a wide screen (no empty rows); typing a new line still saves.
 - The Laniakea (North Shore) day has the note “The North Shore is a long drive — about an hour each way from Waikiki. Leave early and bring water and snacks for the car.” Kailua and Ala Moana days do not.
 - Packing totals unchanged from 1.20.17 (118 / 31 / 25).
+
+## Two-stop rest note on every two-stop day, Pearl Harbor period, no beach icon on pool rest, slot boxes fit, Enter adds an interest chip (1.20.19)
+
+- Honolulu: every day with two named stops (Day 5 Diamond Head + Waikiki Aquarium, Day 7 surf lesson + Bishop Museum) has “With kids — a busy day with two stops, so take a snack and rest break in between”. The volcano, North Shore drive, Pearl Harbor optional and “Take the climb slowly…” notes stay; the full “Go at an easy pace today…” note is still on one day only; no day has more than 3 notes.
+- The Pearl Harbor optional note ends “…they are the rainy-day ideas on Day 5 and Day 6.” (with a period).
+- “Hotel pool or a quiet rest at the hotel”, “Pool time” and “Nap and pool break” show no beach, wave or swimmer icon. Named beaches keep 🏖.
+- Morning, afternoon, evening and rain boxes end at their last line of text (no empty row under one-line text); grey resize handles stay.
+- Interests box: type a word and press Enter — it becomes a chip and the form does not submit. Commas still work.
+- Packing totals unchanged from 1.20.18 (118 / 31 / 25).

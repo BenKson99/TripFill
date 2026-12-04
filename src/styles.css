@@ -280,7 +280,7 @@ footer.foot{margin-top:var(--s6);text-align:center}
   table{display:block;overflow-x:auto}
   .legrow{flex-wrap:wrap}
   .slot{flex-wrap:wrap;gap:2px}.slot span{width:auto}
-  .wrap{padding:var(--s3) var(--s3) var(--s7)}
+  .wrap:not(.ed){padding:var(--s3) var(--s3) var(--s7)}
   .theme-toggle button span{display:none}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

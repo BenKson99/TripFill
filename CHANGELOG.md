@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.20.19 — Snack/rest note on every two-stop day, Pearl Harbor note period, no beach icon on pool rest, slot boxes fit, Enter adds an interest chip
+
+From the live 1.20.18 Honolulu persona QA (which passed with no FAILs).
+
+- **Every two-stop day gets the rest-break note:** “With kids — a busy day with two stops, so take a snack and rest break in between” is day advice, so it is no longer said only once per trip. Any day with two named morning + afternoon stops gets it (Honolulu Day 7 surf lesson + Bishop Museum now has it, like Day 5 Diamond Head + aquarium). Other “with kids” pace lines are still said once. When a day runs past 3 notes, the cap keeps safety, volcano, Optional and the one-time “Go at an easy pace today…” note first, then the two-stop note; under the cap the order is unchanged.
+- **Pearl Harbor note ends with a period:** “…they are the rainy-day ideas on Day 5 and Day 6.” One-ship versions end “…or save it for rain.”
+- **No beach icon on a pool rest:** “Hotel pool or a quiet rest at the hotel” lost its 🏊 (it reads as waves/beach). A last pass also strips a beach, wave or swimmer icon from “Pool time”, “Nap and pool break” and hotel-rest lines unless the slot names a beach. Named beaches keep 🏖.
+- **Slot boxes fit their text:** morning, afternoon, evening and rain boxes use the same batched wrapped-line sizing as day notes (shared ResizeObserver, one layout pass), so a one-line slot has no empty row under it. Grey resize handles stay; the saved note format is unchanged. On phones, the page container's `.wrap` padding was also landing on every “ed wrap” box (about 48 px of empty space under the text, notes and highlight blurbs too); it now skips textareas.
+- **Enter adds an interest chip:** pressing Enter in the Interests box finishes the word like a comma (“volcano” → “volcano, ”), so it becomes a chip, and never submits the form. The trailing comma is dropped when the plan is made.
+- Budget untouched. No cache key changes. Tests: `test/v2019.test.tsx` (v1.20.16 Pearl Harbor and v1.20.18 notes-box tests pin the new forms).
+
 ## 1.20.18 — Every beach day gets a highlight card, notes boxes fit their text, North Shore drive note
 
 From the live 1.20.17 Honolulu persona QA (which passed with no FAILs).

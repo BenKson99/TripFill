@@ -100,7 +100,8 @@ test("v1.20.18: day notes size to wrapped lines (no leftover empty rows) and sti
   const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
   assert.match(app, /<Editable wrap fit value=\{lines\} onChange=\{v => onChange\(v\.split\("\\n"\)\.join\(" · "\)\)\} \/>/);
   assert.match(app, /useFitToWrappedLines\(ref, value\)/);
-  assert.match(app, /className="ed wrap fit-lines" data-testid="notes-text"/);
+  assert.match(app, /className="ed wrap fit-lines" data-testid=\{testid\}/);
+  assert.match(app, /testid = "notes-text"/, "notes box keeps its notes-text test id (v1.20.19 slot boxes use slot-text)");
   const checklist = readFileSync(new URL("../src/Checklist.tsx", import.meta.url), "utf8");
   const hook = checklist.split("export function useFitToWrappedLines")[1].split("\n}\n")[0];
   assert.match(hook, /scheduleChecklistResize\(el\)/);

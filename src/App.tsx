@@ -9,7 +9,7 @@ import { TravelerFields, travelerRows, editTraveler, setAllTypes, withMembers, s
 import { TravelModeField } from "./TravelMode";
 import { resolveTravelMode, type TravelMode } from "../shared/travel";
 import { applyTravelMode } from "../shared/applyTravel";
-import { resolveActivities, syncActivityInput, type ActivityId } from "../shared/activities";
+import { resolveActivities, syncActivityInput, tidyInterestText, type ActivityId } from "../shared/activities";
 import { applyActivities } from "../shared/applyActivities";
 import { ActivityPicker, formatActivities } from "./Activities";
 import { PackTab } from "./packingMode";
@@ -107,16 +107,16 @@ const listAnd = (xs: string[]) => xs.length < 2 ? xs.join("") : `${xs.slice(0, -
 
 /** v1.20.18: day notes measure their real wrapped lines (one batched pass, shared ResizeObserver), so a wide screen
  * shows no empty rows under the text. `rows` is only the first-paint / no-JS guess. */
-function WrapText({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+function WrapText({ value, onChange, testid = "notes-text" }: { value: string; onChange: (v: string) => void; testid?: string }) {
   const ref = useRef<HTMLTextAreaElement>(null);
   useFitToWrappedLines(ref, value);
-  return <textarea ref={ref} className="ed wrap fit-lines" data-testid="notes-text" value={value} rows={wrapTextRows(value)} onChange={e => onChange(e.target.value)} />;
+  return <textarea ref={ref} className="ed wrap fit-lines" data-testid={testid} value={value} rows={wrapTextRows(value)} onChange={e => onChange(e.target.value)} />;
 }
 
-function Editable({ value, onChange, multiline, wrap, fit, placeholder }: { value: string; onChange: (v: string) => void; multiline?: boolean; wrap?: boolean; fit?: boolean; placeholder?: string }) {
+function Editable({ value, onChange, multiline, wrap, fit, placeholder, testid }: { value: string; onChange: (v: string) => void; multiline?: boolean; wrap?: boolean; fit?: boolean; placeholder?: string; testid?: string }) {
   // v1.20.14: highlight descriptions size to their text (no blank lines under a one-line blurb); no per-row measuring.
   if (multiline) return <textarea className="ed wrap fit-text" data-testid="fit-text" value={value} rows={highlightDescRows(value)} placeholder={placeholder} onChange={e => onChange(e.target.value)} />;
-  if (wrap && fit) return <WrapText value={value} onChange={onChange} />;
+  if (wrap && fit) return <WrapText value={value} onChange={onChange} testid={testid} />;
   if (wrap) {
     const rows = Math.min(8, Math.max(2, (value || "").split("\n").reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 42)), 0)));
     return <textarea className="ed wrap" value={value} rows={rows} onChange={e => onChange(e.target.value)} />;
@@ -231,7 +231,7 @@ export default function App() {
     await yieldToPaint();
     try {
       const homeFields = homeGenerateFields(homeText, homeCity);
-      const r = await fetch("/api/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, tz: Intl.DateTimeFormat().resolvedOptions().timeZone, today: plus(0), allowPast: form.start < plus(0) || undefined, legs: legs.length ? legs : undefined, place, ...homeFields, fxForce: new URLSearchParams(location.search).get("fxForce") || undefined }) });
+      const r = await fetch("/api/generate", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...form, interests: tidyInterestText(form.interests || ""), tz: Intl.DateTimeFormat().resolvedOptions().timeZone, today: plus(0), allowPast: form.start < plus(0) || undefined, legs: legs.length ? legs : undefined, place, ...homeFields, fxForce: new URLSearchParams(location.search).get("fxForce") || undefined }) });
       const j = await r.json();
       if (!r.ok) {
         if (/home city/i.test(j.error || "")) setHomeErr(friendlyError(j.error));
@@ -334,9 +334,9 @@ export default function App() {
     packing: <PackingWorkspace key={`${plan.generatedAt}:${plan.place.name}:${plan.input.start}:${readOnly || "own"}`} plan={plan} readOnly={!!readOnly} settingsSlot={settingsSlot} openSettings={() => setSettingsOpen(true)} onTravelMode={changeTravelMode} onActivities={ids => { setForm((f: Any) => syncActivityInput({ ...f }, ids)); setPlan((p: Any) => { const c = structuredClone(p); c.input = syncActivityInput(c.input || {}, ids); return c; }); }} onRefreshPlan={() => setPlan((p: Any) => applyActivities(p, resolveActivities(p.input)))} onChange={packing => upd(p => { p.packing = packing; })} T={T} />,
     itinerary: <>
           {plan.itinerary.map((d: Any, i: number) => <div key={d.date} className="day"><h3>{d.label}{plan.legs?.length > 1 && d.leg && <span className="legtag"> 📍 {d.leg}</span>} <small className="muted">{T(dayHeadingWeather(d.weather, i === 0))}{!/(forecast|seasonal estimate)/i.test(d.weather) && ` · ${weatherLabel(plan.weather.days.find((w: Any) => w.date === d.date), plan.weather.source)}`}</small></h3>
-            {(["morning", "afternoon", "evening"] as const).map(k => <div key={k} className="slot"><span>{k}</span><Editable wrap value={T(d[k])} onChange={v => upd(p => { p.itinerary[i][k] = v; })} /></div>)}
+            {(["morning", "afternoon", "evening"] as const).map(k => <div key={k} className="slot"><span>{k}</span><Editable wrap fit testid="slot-text" value={T(d[k])} onChange={v => upd(p => { p.itinerary[i][k] = v; })} /></div>)}
             {(() => { const w = plan.weather?.days?.find((x: Any) => x.date === d.date); if (!w) return null; const line = T(whatToWear(w)); return line ? <p className="wx-wear" data-testid="what-to-wear">What to wear: {line}</p> : null; })()}
-            {d.rainyBackup && (() => { const kind = precipKind(plan.weather.days.find((w: Any) => w.date === d.date) || {}); const dryTrip = !plan.weather?.stats?.rainyDays && !plan.weather?.stats?.snowDays; const hint = rainSwitchHint(d.rainyBackup, plan.itinerary.findIndex((x: Any) => x.rainyBackup) === i); const box = <div className="slot"><span>{backupSlotLabel(kind, dryTrip)}</span><Editable wrap value={T(d.rainyBackup)} onChange={v => upd(p => { p.itinerary[i].rainyBackup = v; })} />{hint ? <small className="muted rain-switch" data-testid="rain-switch">{hint}</small> : null}</div>; return tuckRainBackup(kind, dryTrip) ? <details className="rain-tuck noprint" data-testid="rain-tuck"><summary>{RAIN_TUCK_SUMMARY}</summary>{box}</details> : box; })()}
+            {d.rainyBackup && (() => { const kind = precipKind(plan.weather.days.find((w: Any) => w.date === d.date) || {}); const dryTrip = !plan.weather?.stats?.rainyDays && !plan.weather?.stats?.snowDays; const hint = rainSwitchHint(d.rainyBackup, plan.itinerary.findIndex((x: Any) => x.rainyBackup) === i); const box = <div className="slot"><span>{backupSlotLabel(kind, dryTrip)}</span><Editable wrap fit testid="slot-text" value={T(d.rainyBackup)} onChange={v => upd(p => { p.itinerary[i].rainyBackup = v; })} />{hint ? <small className="muted rain-switch" data-testid="rain-switch">{hint}</small> : null}</div>; return tuckRainBackup(kind, dryTrip) ? <details className="rain-tuck noprint" data-testid="rain-tuck"><summary>{RAIN_TUCK_SUMMARY}</summary>{box}</details> : box; })()}
             <DayNotes value={T(d.notes || "")} readOnly={!!readOnly} onChange={v => upd(p => { p.itinerary[i].notes = v; })} />
           </div>)}
     </>,

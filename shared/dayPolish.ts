@@ -55,10 +55,27 @@ export function beachIconOnBeaches<T extends Day>(days: T[]): T[] {
   return days;
 }
 
+const BEACHY_ICON = /^(?:🏖|🏄|🏊|🌊|🤿)\uFE0F?(?:\u200D[♀♂]\uFE0F?)?\s*/u;
+const REST_POOL_LINE = /hotel pool|quiet rest|pool time|nap and pool|rest at the hotel/i;
+
+/** v1.20.19: a pool or hotel rest is a rest break, not a beach — no beach, wave or swimmer icon unless the slot names a beach. */
+export function noBeachIconOnRest<T extends Day>(days: T[]): T[] {
+  for (const d of days) {
+    for (const slot of ["morning", "afternoon", "evening"] as const) {
+      const v = d[slot] || "";
+      if (!BEACHY_ICON.test(v)) continue;
+      const text = v.replace(BEACHY_ICON, "");
+      if (REST_POOL_LINE.test(text) && !/\b(?:beach|playa|bay)\b/i.test(text)) d[slot] = text;
+    }
+  }
+  return days;
+}
+
 export function polishDayWording<T extends Day>(days: T[]): T[] {
   for (const d of days) for (const s of SLOTS) if (d[s]) (d as any)[s] = oneWaikikiSpelling(d[s]!);
   surfIconOnlyOnLesson(days);
   beachIconOnBeaches(days);
+  noBeachIconOnRest(days);
   noDoublePicnic(days);
   return days;
 }

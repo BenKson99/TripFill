@@ -803,9 +803,9 @@ export function explainPearlOptional<T extends { label?: string; notes?: string;
   if (!mo && !bo) return days;
   let note: string;
   // v1.20.17: short sentences a kid can read — see them today, or save them for a rainy day.
-  if (mo && bo) note = `Optional: the USS Missouri and USS Bowfin ships are here too. You can see them today. Or save them for a rainy day — they are the rainy-day ideas on ${mo} and ${bo}`;
-  else if (mo) note = `Optional: you can also see the USS Bowfin here today. The USS Missouri is the rainy-day idea on ${mo}. See it today, or save it for rain`;
-  else note = `Optional: you can also see the USS Missouri here today. The USS Bowfin is the rainy-day idea on ${bo}. See it today, or save it for rain`;
+  if (mo && bo) note = `Optional: the USS Missouri and USS Bowfin ships are here too. You can see them today. Or save them for a rainy day — they are the rainy-day ideas on ${mo} and ${bo}.`;
+  else if (mo) note = `Optional: you can also see the USS Bowfin here today. The USS Missouri is the rainy-day idea on ${mo}. See it today, or save it for rain.`;
+  else note = `Optional: you can also see the USS Missouri here today. The USS Bowfin is the rainy-day idea on ${bo}. See it today, or save it for rain.`;
   host.notes = (host.notes || "").replace(PEARL_HARBOR_ALSO, note);
   return days;
 }

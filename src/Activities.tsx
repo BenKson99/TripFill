@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ACTIVITIES, POPULAR_IDS, detectActivities, removeTypedInterest, suggestActivities, typedInterestTerms, type ActivityId } from "../shared/activities";
+import { ACTIVITIES, POPULAR_IDS, commitInterestOnEnter, detectActivities, removeTypedInterest, suggestActivities, typedInterestTerms, type ActivityId } from "../shared/activities";
 
 /** Compact multi-select used on the Plan form and in Packing settings. */
 export function ActivityPicker({ value, onChange, interests, onInterests, destination, disabled, idPrefix = "activity" }: {
@@ -50,7 +50,7 @@ export function ActivityPicker({ value, onChange, interests, onInterests, destin
     </button>
     {hint && <p className="muted small" data-testid={`${idPrefix}-selected`}>{selected.length + typed.length} selected · {hint}</p>}
     {suggestions.length > 0 && <p className="muted small activity-suggest" data-testid={`${idPrefix}-suggestions`}>Did you also want {suggestions.map((id, i) => { const a = ACTIVITIES.find(x => x.id === id); return a ? <button key={id} type="button" className="ghost small" disabled={disabled} onClick={() => toggle(id, true)}>{i ? ", " : ""}{a.emoji} {a.label}?</button> : null; })}</p>}
-    {onInterests && <label className="wide">Interests<input placeholder="food, museums, hiking, photography…" value={interests || ""} disabled={disabled} onChange={e => interestDetect(e.target.value)} /></label>}
+    {onInterests && <label className="wide">Interests<input data-testid={`${idPrefix}-interests`} placeholder="food, museums, hiking, photography…" value={interests || ""} disabled={disabled} onChange={e => interestDetect(e.target.value)} onKeyDown={e => { if (e.key !== "Enter" || e.nativeEvent.isComposing) return; e.preventDefault(); interestDetect(commitInterestOnEnter(e.currentTarget.value)); }} /></label>}
   </fieldset>;
 }
 

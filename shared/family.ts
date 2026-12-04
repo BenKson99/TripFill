@@ -286,7 +286,8 @@ export function overnightFlyEvening(destName?: string): string {
 export const OVERNIGHT_FLY_DAY2 = "You land this morning — get outside in daylight, early bedtime tonight";
 
 
-export const KIDS_POOL_REST = "🏊 Hotel pool or a quiet rest at the hotel";
+/** v1.20.19: no icon — the swimmer emoji reads as waves/beach, and this line is a rest break, not a beach. */
+export const KIDS_POOL_REST = "Hotel pool or a quiet rest at the hotel";
 export const KIDS_CITY_REST = "Quiet rest at the hotel or a nearby park/playground";
 /** v1.20.15: say where and what, so a kid can follow it without asking. Starts with "Shady picnic in a park" for older matchers. */
 export const SHADY_PICNIC = "Shady picnic in a park near your stay — pick up sandwiches and fruit on the way and sit under a tree";
@@ -689,7 +690,12 @@ export function capDayNotes(notes?: string, max = 3): string {
   const merged = optionals.length ? [optionals.find(p => /Optional big day trip:/.test(p)) || optionals[0]] : [];
   const safety = rest.filter(p => SAFETY_NOTE.test(p));
   const dict = rest.filter(p => !SAFETY_NOTE.test(p) && isDictionaryInterestNote(p));
-  const other = rest.filter(p => !SAFETY_NOTE.test(p) && !isDictionaryInterestNote(p));
+  const other0 = rest.filter(p => !SAFETY_NOTE.test(p) && !isDictionaryInterestNote(p));
+  // v1.20.19: the once-per-trip easy-pace note and the two-stop snack/rest note outrank other generic lines,
+  // so neither is cut by the cap when a day runs long.
+  const keepFirst = (p: string) => /^Go at an easy pace today\b/i.test(p) ? 0 : p.toLowerCase() === TWO_OUTINGS_PACE_NOTE.toLowerCase() ? 1 : 2;
+  const room = max - safety.length - dict.length - merged.length;
+  const other = other0.length <= room ? other0 : other0.map((p, i) => ({ p, i })).sort((a, b) => keepFirst(a.p) - keepFirst(b.p) || a.i - b.i).map(x => x.p);
   return [...safety, ...dict, ...merged, ...other].filter(Boolean).slice(0, max).join(" · ");
 }
 
@@ -821,10 +827,12 @@ export function moveAddOnsOffBigDays<T extends { morning?: string; afternoon?: s
 export function refreshKidPaceNotes<T extends { morning?: string; afternoon?: string; notes?: string }>(days: T[]): T[] {
   const seen = new Set<string>();
   for (const d of days) {
-    if (!/with kids — /.test(d.notes || "")) continue;
     const base = kidPaceNote({ morning: d.morning || "", afternoon: d.afternoon || "" });
+    // v1.20.19: every two-stop day gets the snack/rest-break line (it is day advice, not a once-per-trip tip),
+    // even when an earlier pass left that day without a kid note.
+    if (!/with kids — /i.test(d.notes || "") && base !== TWO_OUTINGS_PACE_NOTE) continue;
     const line = noteParts(d.notes).some(isAddOnNote) && /one main attraction per day|one sight in the morning, then rest/.test(base) ? "with kids — one main sight, a short add-on, then rest" : base;
-    if (seen.has(line)) { d.notes = noteParts(d.notes).filter(n => !/^with kids — /.test(n)).join(" · "); continue; }
+    if (seen.has(line) && line !== TWO_OUTINGS_PACE_NOTE) { d.notes = noteParts(d.notes).filter(n => !/^with kids — /i.test(n)).join(" · "); continue; }
     seen.add(line);
     d.notes = replaceKidNote(d.notes, line);
   }

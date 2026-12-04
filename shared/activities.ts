@@ -309,6 +309,17 @@ export function typedInterestTerms(text: string): string[] {
   return out;
 }
 
+/** v1.20.19: Enter in the Interests box finishes the word like a comma does ("volcano" → "volcano, "), so the next one becomes its own chip. */
+export function commitInterestOnEnter(text: string): string {
+  const t = (text || "").replace(/[\s,;]+$/, "");
+  return t ? `${t}, ` : "";
+}
+
+/** Drop the trailing ", " that Enter leaves, so the plan header doesn't end with a comma. */
+export function tidyInterestText(text: string): string {
+  return (text || "").replace(/[\s,;]+$/, "").trim();
+}
+
 /** Remove one typed interest from the free-text box, keeping the rest in order. */
 export function removeTypedInterest(text: string, term: string): string {
   const key = term.trim().toLowerCase();
