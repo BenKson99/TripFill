@@ -16,8 +16,30 @@ export function pinStyle(kind: "day" | "rain" | "other", color: string) {
 /** v1.20.24: rain-idea pins are light blue, so they don't look like "not in your days". */
 export const RAIN_PIN_COLOR = "#6fa8dc";
 export const CENTER_PIN_COLOR = "#222";
-/** v1.20.29: the middle-of-town dot keeps its dark fill (legend color) but gets a white ring, so it stands out on top of a day pin. Same spot, no offset. */
+/** v1.20.29: the middle-of-town dot keeps its dark fill (legend color) but gets a white ring, so it stands out on top of a day pin. v1.20.31: drawn a few pixels aside only when it would sit on a place pin (see middleNudge); stored coordinates never change. */
 export function centerPinStyle() { return { radius: 5, color: "#fff", weight: 2, fillColor: CENTER_PIN_COLOR, fillOpacity: 1 }; }
+/** v1.20.31: how far (screen pixels) to nudge the middle-of-town dot so it doesn't sit on a place pin.
+ * Returns {dx:0, dy:0} when nothing overlaps, so the dot stays at the true middle. Only the drawn spot moves; the stored coordinates never change. */
+export const MIDDLE_NUDGE_GAP = 3;
+export const MIDDLE_NUDGE_MAX = 48;
+export function middleNudge(mid: { x: number; y: number }, pins: { x: number; y: number; r: number }[], midR = centerPinStyle().radius): { dx: number; dy: number } {
+  const clearOf = (x: number, y: number) => pins.every(p => Math.hypot(p.x - x, p.y - y) >= p.r + midR + MIDDLE_NUDGE_GAP);
+  if (clearOf(mid.x, mid.y)) return { dx: 0, dy: 0 };
+  // Try small steps first, up-right first (away from the label-free corner), then round the circle.
+  const angles = [-45, -90, 0, -135, 45, 180, 135, 90].map(a => a * Math.PI / 180);
+  for (let d = 4; d <= MIDDLE_NUDGE_MAX; d += 2) for (const a of angles) {
+    const dx = Math.round(d * Math.cos(a)), dy = Math.round(d * Math.sin(a));
+    if (clearOf(mid.x + dx, mid.y + dy)) return { dx, dy };
+  }
+  // Very crowded: go the furthest allowed step in the direction with the most room.
+  let best = { dx: 0, dy: 0 }, bestGap = -Infinity;
+  for (const a of angles) {
+    const dx = Math.round(MIDDLE_NUDGE_MAX * Math.cos(a)), dy = Math.round(MIDDLE_NUDGE_MAX * Math.sin(a));
+    const gap = Math.min(...pins.map(p => Math.hypot(p.x - mid.x - dx, p.y - mid.y - dy) - p.r));
+    if (gap > bestGap) { bestGap = gap; best = { dx, dy }; }
+  }
+  return best;
+}
 export function middleTooltip(name?: string): string { return name ? `Middle of ${name}` : "Middle of town"; }
 /** Click text for the middle-of-town dot: what it is, in kid words. */
 export function middlePopup(name?: string): HTMLElement {
@@ -126,15 +148,16 @@ export function MapView({ pins, center, legend, route }: { pins: Pin[]; center: 
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(m);
     const pts: L.LatLngExpression[] = [];
     // v1.20.29: the middle-of-town dot is drawn after the place pins (and brought to the front), so a day pin on top of it can't hide it.
-    const middles: Any[] = [];
-    for (const c of center) { const mk = L.circleMarker([c.lat, c.lon], centerPinStyle()).bindTooltip(plainTooltip(middleTooltip(c.name))).bindPopup(middlePopup(c.name)); (mk as Any)._tfName = middleTooltip(c.name); middles.push(mk); pts.push([c.lat, c.lon]); }
+    const middles: Any[] = []; const placeMarks: { mk: Any; r: number }[] = [];
+    for (const c of center) { const mk = L.circleMarker([c.lat, c.lon], centerPinStyle()).bindTooltip(plainTooltip(middleTooltip(c.name))).bindPopup(middlePopup(c.name)); (mk as Any)._tfName = middleTooltip(c.name); (mk as Any)._tfTrue = L.latLng(c.lat, c.lon); middles.push(mk); pts.push([c.lat, c.lon]); }
     if (route && center.length > 1) L.polyline(center.map(c => [c.lat, c.lon] as [number, number]), { color: "#222", weight: 2, dashArray: "6 6", opacity: 0.7 }).addTo(m).bindTooltip("Route between cities");
     for (const p of [...pins].sort((a, b) => (a.day == null ? 0 : 1) - (b.day == null ? 0 : 1))) {
       // v1.20.22: places not in your days are smaller than day pins. v1.20.25: gray with a dark ring so they are easy to see once shown.
       // v1.20.24: rain ideas are light blue (not grey "not in your days").
       const quiet = p.day == null; const rain = quiet && !!p.rainDays?.length;
       const color = rain ? RAIN_PIN_COLOR : quiet ? QUIET_PIN_COLOR : DAY_COLORS[p.day! % DAY_COLORS.length];
-      const mk = L.circleMarker([p.lat, p.lon], pinStyle(rain ? "rain" : quiet ? "other" : "day", color)).addTo(m);
+      const style = pinStyle(rain ? "rain" : quiet ? "other" : "day", color);
+      const mk = L.circleMarker([p.lat, p.lon], style).addTo(m); placeMarks.push({ mk, r: style.radius + style.weight / 2 });
       const div = document.createElement("div");
       const b = document.createElement("b"); b.textContent = p.name; div.append(b, document.createElement("br"));
       div.append(pinPopupLine(p));
@@ -146,6 +169,19 @@ export function MapView({ pins, center, legend, route }: { pins: Pin[]; center: 
     if (pts.length > 1) m.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 15 }); else if (pts.length) m.setView(pts[0], 12);
     // Layers only draw once the map has a view, so bring the middle dot to the front after fitBounds.
     for (const mk of middles) mk.bringToFront();
+    // v1.20.31: if the dot sits on a day, rain-idea or other-place pin, draw it a few pixels to the side so both can be hovered and clicked.
+    // Redone after every zoom (pixel spacing changes); with nothing under it, it goes back to the true middle.
+    const nudgeMiddles = () => {
+      if (dead) return;
+      const ring = centerPinStyle(); const midR = ring.radius + ring.weight / 2;
+      const placed = placeMarks.map(({ mk, r }) => { const pt = m.latLngToLayerPoint(mk.getLatLng()); return { x: pt.x, y: pt.y, r }; });
+      for (const mk of middles) {
+        const at = m.latLngToLayerPoint(mk._tfTrue); const { dx, dy } = middleNudge(at, placed, midR);
+        mk.setLatLng(dx || dy ? m.layerPointToLatLng(L.point(at.x + dx, at.y + dy)) : mk._tfTrue);
+        mk.getElement?.()?.classList.toggle("tf-mid-nudged", !!(dx || dy));
+      }
+    };
+    nudgeMiddles(); m.on("zoomend viewreset", nudgeMiddles);
     ro = new ResizeObserver(() => m.invalidateSize()); ro.observe(node);
     })().catch(() => {});
     return () => { dead = true; ro?.disconnect(); map.current?.remove(); map.current = null; };

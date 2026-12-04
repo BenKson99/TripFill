@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.20.31 — Middle-of-town dot steps aside
+
+From the live 1.20.30 Honolulu persona QA (no FAILs; one map leftover).
+
+- **Both pins reachable:** the “Middle of town” dot sat on the same spot as the Day 5, 6 and 7 downtown Honolulu pins. Since 1.20.29 draws the dot on top, the day pins under it were hard to hover. Now, when the dot would sit on a day pin (or a rain-idea or gray pin that is showing), it is drawn a few pixels to the side, just clear of the pins, so both the dot and each pin can be hovered and clicked. The nudge is worked out again after every zoom; when nothing is under it, the dot stays at the true middle.
+- Only the drawn spot moves. Stored coordinates are never changed, and the dot is never hidden. Same tooltip (“Middle of Honolulu”), legend (“Middle of town”), click popup, thin white ring and smaller size as 1.20.29. No new pins.
+- The 1.20.28 show/hide link and the 1.20.30 no-pin line are unchanged. No cache key bump (places|v25, eats|v13 unchanged). Budget, packing totals, Simple mode untouched.
+
 ## 1.20.30 — Map names the days with no pin
 
 From the live 1.20.29 Honolulu persona QA (no FAILs; top kid leftover: the map looks mostly empty).

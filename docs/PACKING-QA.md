@@ -438,3 +438,10 @@ Confirm `/healthz` says **1.20.16**. Generate Honolulu with the `test/liveInputs
 - Show/hide link and the “Middle of Honolulu” dot popup unchanged from 1.20.29.
 - London: still generates; distances still metric.
 - Packing totals unchanged from 1.20.29.
+
+## Middle-of-town dot steps aside (1.20.31)
+
+- Honolulu: when the black “Middle of town” dot lands on a day pin (e.g. the Day 5/6/7 downtown pins), it is drawn a few pixels to the side so both the dot and the day pin can be hovered and clicked. With nothing under it, it stays at the true middle. Same tooltip “Middle of Honolulu”, same popup, white ring and size.
+- Show/hide link and the no-pin line unchanged from 1.20.30.
+- London: still generates; distances still metric.
+- Packing totals unchanged from 1.20.30.

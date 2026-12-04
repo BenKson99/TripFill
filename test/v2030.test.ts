@@ -74,15 +74,6 @@ test("v1.20.30: App shows the named line through T(); show/hide, midpoint and ca
   assert.match(readFileSync(new URL("../server/places.ts", import.meta.url), "utf8"), /places\|v25\|/);
 });
 
-test("v1.20.30: version is 1.20.30 everywhere", () => {
-  const v = "1.20.30";
-  assert.equal(JSON.parse(readFileSync("package.json", "utf8")).version, v);
-  const lock = JSON.parse(readFileSync("package-lock.json", "utf8"));
-  assert.equal(lock.version, v); assert.equal(lock.packages[""].version, v);
-  assert.match(readFileSync("public/sw.js", "utf8"), /tripfill-v1\.20\.30/);
-  assert.match(readFileSync("server/fetchy.ts", "utf8"), /TripFill\/1\.20\.30/);
-});
-
 test("v1.20.30: London's Warner Bros. day is named too", () => {
   assert.equal(shortStopName("Warner Bros. Studio Tour London (a grown-up books ahead)"), "Warner Bros. Studio Tour London");
   assert.equal(shortStopName("Quiet rest at the hotel or a nearby park/playground"), undefined);

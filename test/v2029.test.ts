@@ -21,7 +21,7 @@ test("v1.20.29: middle-of-town dot is added after the place pins and brought to 
   assert.doesNotMatch(buildLine, /addTo\(m\)/, "not added to the map before the pins");
 });
 
-test("v1.20.29: same coordinates (no invented offset), never hidden", () => {
+test("v1.20.29: same coordinates (1.20.31 only nudges the drawn spot, see v2031), never hidden", () => {
   assert.match(mapSrc, /L\.circleMarker\(\[c\.lat, c\.lon\], centerPinStyle\(\)\)/);
   const s = centerPinStyle();
   assert.equal(s.fillColor, CENTER_PIN_COLOR, "legend color stays the dark dot");
