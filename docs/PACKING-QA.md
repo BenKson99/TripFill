@@ -417,3 +417,10 @@ Confirm `/healthz` says **1.20.16**. Generate Honolulu with the `test/liveInputs
 - Honolulu (live QA day order): rain ideas Royal Hawaiian Center, USS Missouri, Pacific Aviation Museum, USS Bowfin, Honolulu Museum of Art, Hawaii State Art Museum — no repeats; Pearl Harbor note “Day 3 and Day 5” matches.
 - London: kid-museum rain ideas unchanged; distances still metric.
 - Packing totals unchanged from 1.20.26.
+
+## Map link says “not in your days” (1.20.28)
+
+- Honolulu: Map shows only day pins with “Show N places on the map that are not in your days (R are rain ideas)”; tapping it shows gray and light-blue pins and the link becomes “Hide places that are not in your days”.
+- Rain-idea popups still say “Rain idea for Day N (only if it rains)”; gray popups “Not in your days”; legend and “Middle of town” unchanged.
+- London: still generates; distances still metric.
+- Packing totals unchanged from 1.20.27.

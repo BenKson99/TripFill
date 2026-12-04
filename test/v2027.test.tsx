@@ -112,14 +112,7 @@ test("v1.20.27: the picker only unticks chips that the Interests text ticked", (
   assert.ok(!/selected\.filter\(id => manualRef\.current\.has\(id\) \|\| detected\.includes\(id\)\)/.test(src), "old drop-everything-not-typed rule is gone");
 });
 
-test("v1.20.27: version is 1.20.27 everywhere", () => {
-  const v = "1.20.27";
-  assert.equal(JSON.parse(readFileSync("package.json", "utf8")).version, v);
-  const lock = JSON.parse(readFileSync("package-lock.json", "utf8"));
-  assert.equal(lock.version, v); assert.equal(lock.packages[""].version, v);
-  assert.match(readFileSync("public/sw.js", "utf8"), /tripfill-v1\.20\.27/);
-  assert.match(readFileSync("server/fetchy.ts", "utf8"), /TripFill\/1\.20\.27/);
-});
+// v1.20.27 version check moved to test/v2028.test.ts (now 1.20.28).
 
 // ---- Browser: fill the five persona interests, Generate (mocked), reload twice, check the plan and Edit ----
 test("v1.20.27: Beach & swimming and the other four interests survive Generate, two reloads, the Packing tab and Edit", { skip: noChrome, timeout: 180000 }, async () => {

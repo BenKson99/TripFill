@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.20.28 — Map link says the places are not in your days
+
+From the live 1.20.27 Honolulu persona QA (no FAILs; one wording nit).
+
+- **Kid-plain map link:** “Show 13 other places on the map” could sound like 13 more stops on the plan. It now says “Show 13 places on the map that are not in your days (6 are rain ideas)”. With no rain ideas in the set it drops the brackets; when every hidden pin is a rain idea it says “Show 6 rain ideas on the map (only if it rains)”. Singular reads “Show 1 place on the map that is not in your days”.
+- **Matching hide link:** once shown, the link reads “Hide places that are not in your days” (was “Show only places in your days”).
+- Same behavior: unused pins stay hidden until the link is used; rain-idea pins stay light blue (“Rain idea for Day N”); gray pins, “Not in your days” popups and the legend, and the “Middle of town” dot are unchanged. No new pins or coordinates.
+- No cache key bump (places|v25, eats|v13 unchanged). Budget, packing totals, Simple mode, the 1.20.27 Beach-chip and unique rain-idea behavior untouched.
+
 ## 1.20.27 — Beach & swimming stays after reload, one rain idea per day
 
 From the live 1.20.26 Honolulu persona QA (two FAILs).

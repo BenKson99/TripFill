@@ -73,3 +73,14 @@ export function mapPinsToShow<P extends MapPinLike>(pins: P[], showAll = false):
 export function hiddenMapPinCount(pins: MapPinLike[], showAll = false): number {
   return pins.length - mapPinsToShow(pins, showAll).length;
 }
+/** v1.20.28: the map's show/hide link in kid words. "Show 13 other places on the map" could sound like 13 more stops on the plan,
+ * so it says these places are NOT in your days, and how many of them are rain ideas. The hide side says the same thing back. */
+export const MAP_HIDE_OTHERS = "Hide places that are not in your days";
+export function mapShowOthersLabel(pins: (MapPinLike & { rainDays?: string[] })[], showAll = false): string {
+  if (showAll) return MAP_HIDE_OTHERS;
+  const hidden = pins.filter(p => !mapPinsToShow(pins, false).includes(p));
+  const n = hidden.length, rain = hidden.filter(p => p.rainDays?.length).length;
+  if (n && rain === n) return `Show ${n} rain ${n === 1 ? "idea" : "ideas"} on the map (only if it rains)`;
+  const base = `Show ${n} ${n === 1 ? "place" : "places"} on the map that ${n === 1 ? "is" : "are"} not in your days`;
+  return rain ? `${base} (${rain} ${rain === 1 ? "is a rain idea" : "are rain ideas"})` : base;
+}
