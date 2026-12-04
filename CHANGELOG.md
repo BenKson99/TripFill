@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.20.35 — "What to wear" under every day again
+
+From the live 1.20.34 Honolulu persona QA (no FAILs; ranked leftover #2).
+
+- **What to wear on every day:** under each day, “What to wear: …” shows that day's own advice again (e.g. “What to wear: Shorts & t-shirt” on Days 1, 2 and 4–8, and “Shorts & t-shirt, plus a sun hat and sunscreen” on a hotter day), so a kid reading one day alone still gets a clothes hint. This undoes only the 1.20.34 “said once, then again when it changes” rule. A day with no weather data still shows no line. The weather strip at the top is unchanged.
+- No new wording; the lines still go through T()/localizeEn (UK “jumper”/“trousers” stay UK-canonical).
+- 1.20.34 beach and pool clauses, booking lines, rain chips, Pearl Harbor optional note, map labels/legend/spread/nudge, Budget and packing totals untouched. No cache key bump (places|v25, eats|v13).
+
 ## 1.20.34 — Beach and pool lines say what you'll do
 
 From the live 1.20.33 Honolulu persona QA (no FAILs; ranked leftover #6).

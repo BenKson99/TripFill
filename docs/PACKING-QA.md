@@ -466,3 +466,11 @@ Confirm `/healthz` says **1.20.16**. Generate Honolulu with the `test/liveInputs
 - Map pins, labels, legend and the no-pin line unchanged from 1.20.33.
 - London: still generates; distances still metric.
 - Packing totals unchanged from 1.20.33.
+
+## "What to wear" under every day again (1.20.35)
+
+- Honolulu: every day with weather shows “What to wear: …” under it, including days with the same advice as the day before (Days 2 and 5–8 no longer skip it). The weather strip at the top unchanged.
+- Beach and pool lines unchanged from 1.20.34 (“🏖 Kailua Beach — swim and play in the sand”, “🏖 Ala Moana Beach — splash and build a sandcastle”, “Swim in the hotel pool, then a quiet rest”).
+- Map pins, labels, legend and the no-pin line unchanged from 1.20.34.
+- London: still generates; distances still metric.
+- Packing totals unchanged from 1.20.34.

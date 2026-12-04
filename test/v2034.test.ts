@@ -95,12 +95,12 @@ test("v1.20.34: thin 'Pool time' becomes a clear hotel-pool rest; Day 2 keeps it
   assert.equal(polishDayWording([{ afternoon: `🏊 ${POOL_SWIM_REST}` }])[0].afternoon, POOL_SWIM_REST);
 });
 
-test("v1.20.34: 'What to wear' under the days is said once, then again only when the advice changes", () => {
+test("v1.20.34 (updated in v1.20.35): 'What to wear' under the days shows on every day", () => {
   const w = (date: string, tmax: number, tmin = 22) => ({ date, tmax, tmin, precipProb: 10, summary: "Usually sunny" });
   const weather = [w("2027-07-01", 28), w("2027-07-02", 28), w("2027-07-03", 31), w("2027-07-04", 28), w("2027-07-05", 28)];
   const days = weather.map(x => ({ date: x.date }));
   const lines = dayWearLines(days, weather);
-  assert.deepEqual(lines, ["Shorts & t-shirt", "", "Shorts & t-shirt, plus a sun hat and sunscreen", "Shorts & t-shirt", ""]);
+  assert.deepEqual(lines, ["Shorts & t-shirt", "Shorts & t-shirt", "Shorts & t-shirt, plus a sun hat and sunscreen", "Shorts & t-shirt", "Shorts & t-shirt"]);
   assert.equal(lines[0], whatToWear(weather[0]));
   assert.deepEqual(dayWearLines([{ date: "x" }], []), [""]);
   const app = readFileSync(new URL("../src/App.tsx", import.meta.url), "utf8");
@@ -115,13 +115,4 @@ test("v1.20.34: leave-alones hold", () => {
   const days = polishDayWording([{ morning: "🏖 Waikīkī Beach" }, { morning: "Hawaiʻi Volcanoes National Park" }]);
   assert.equal(days[0].morning, `🏖 Waikiki Beach — ${BEACH_DOING[0]}`);
   assert.equal(days[1].morning, "Hawaiʻi Volcanoes National Park");
-});
-
-test("v1.20.34: version is 1.20.34 everywhere", () => {
-  const v = "1.20.34";
-  assert.equal(JSON.parse(readFileSync("package.json", "utf8")).version, v);
-  const lock = JSON.parse(readFileSync("package-lock.json", "utf8"));
-  assert.equal(lock.version, v); assert.equal(lock.packages[""].version, v);
-  assert.match(readFileSync("public/sw.js", "utf8"), /tripfill-v1\.20\.34/);
-  assert.match(readFileSync("server/fetchy.ts", "utf8"), /TripFill\/1\.20\.34/);
 });
