@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.20.22 — Same rain hint on every day, kid-plain sources, Cafe tag, quieter map
+
+From the live 1.20.21 Honolulu persona QA (no FAILs; leftover nits).
+
+- **Rain box hint on every day:** “Only if it's raining when you head out. If it's dry, keep the plan above.” now shows in every day’s rain box (it used to show on the first one only, Day 2). The North Shore far-drive hint (“🚗 This indoor idea is far from the North Shore…”) still shows only on that day. Rain backups stay unique per day, and on a dry trip the rain box still starts folded.
+- **Kid-plain sources:** the end of Restaurants & coffee now reads “Sources: Wikivoyage · Wikipedia · OpenStreetMap” with normal links (the Wikivoyage link still goes to the city page) instead of a raw `https://en.wikivoyage.org/…` URL and “Wikidata + Wikipedia (nearby, ranked by notability)”. Card links say “Wikipedia”, “Source: Wikivoyage”, “Source: OpenStreetMap”, or the place name — never “Wikidata”. The page footer reads “Places: Wikivoyage / Wikipedia (CC BY-SA) · OpenStreetMap” (Wikidata facts are CC0, so no credit is required). “provenance unavailable in this saved plan” is gone.
+- **Cafe, not CAFÉ:** eat-card tags are normal case like the Inside / Outside tags (“Bakery”, “Treat”, “Korean”, “Local cuisine”). A cafe in the Coffee shops list has no tag (the list already says it), and a plain “restaurant” tag in the Restaurants list is dropped too. A cafe in the Restaurants list says “Cafe”.
+- **Quieter map:** once any day has a pin, places that are not in your days stay off the map so the day pins stand out. A small “Show N other places on the map” link brings them back as small, faded pins (popup “Not in your days”; legend “Other places (not in your days)”). No coordinates are invented; the footnote and the “Day 3, Day 4, Day 6 and Day 7 have no pin…” line are unchanged (arrive/depart/fly days still left out). The Map summary reads “N pins on the map · N days have a pin”.
+- **Swim note in sentences:** “Swim only where lifeguards are. Check the beach flag colors. Hold little hands in the waves.” on the beach day and in the trip tips (stored note unchanged, so the once-per-trip and safety-first rules still match).
+- **Shorter Pearl Harbor note:** “Optional: the USS Missouri and USS Bowfin ships are here too. See them today, or save them for a rainy day — they are the rain ideas on Day 5 and Day 6.” Backup day numbers still match.
+- No cache key bump (places|v25, eats|v13 unchanged): all changes are display-side or note text. Budget, packing totals (118 / 31 / 25) and Simple mode untouched.
+
 ## 1.20.21 — One card for Punchbowl, Nuuanu spelling, kid-plain map footnote, far rain-backup hint, light-day note on every light day, tip periods
 
 From the live 1.20.20 Honolulu persona QA (1 minor FAIL).

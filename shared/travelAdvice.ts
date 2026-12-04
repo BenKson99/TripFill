@@ -31,6 +31,8 @@ function countryMeta(cc?: string): { cur: string; lang: string; known: boolean }
 }
 
 export const BEACH_SAFETY_NOTE = "Swim only where lifeguards are; check the beach flag colors; hold little hands in the waves";
+/** v1.20.22: what a kid reads (Plan tips and day notes); the stored note above keeps its semicolons for matching. */
+export const BEACH_SAFETY_SENTENCES = "Swim only where lifeguards are. Check the beach flag colors. Hold little hands in the waves.";
 export const NAP_BREAK_NOTE = "Plan a nap break back at the hotel";
 export const SENIOR_PACE_NOTE = "Go at an easy pace today — find shady spots and benches for rest breaks";
 /** v1.20.16: the full line is said once per trip; a later hike day gets this short form instead of the same sentence again. */
@@ -39,6 +41,8 @@ export const SENIOR_PACE_HIKE_NOTE = "Take the climb slowly and rest in the shad
 export const SENIOR_PACE_TIP = "Go at an easy pace — find shady spots and benches for rest breaks";
 /** Plan-level tip text; also fixes plans saved before 1.20.12 that carried the day wording. */
 export function planTipText(n: string): string {
+  // v1.20.22: the swim-safety tip reads as three short sentences, like the day note.
+  if ((n || "").trim().replace(/\.$/, "") === BEACH_SAFETY_NOTE) return BEACH_SAFETY_SENTENCES;
   const t = (n === SENIOR_PACE_NOTE ? SENIOR_PACE_TIP : n || "").trim();
   // v1.20.21: plan tips are full sentences, so they end with a period ("Same plugs as home — no adapter needed.").
   return !t || /[.!?…:]["')\]]?$/.test(t) ? t : `${t}.`;

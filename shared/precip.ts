@@ -187,12 +187,13 @@ export function shortWeatherLine(text?: string): string {
   return (text || "").replace(/^Weather guess from past years \(real forecast shows ~2 weeks before\)/, "Weather guess");
 }
 
-/** Says when to switch to the rain backup: on every rain-likely day, and once on the first backup of the trip. */
-export function rainSwitchHint(backup: string | undefined, firstBackup: boolean): string {
+/** Says when to switch to the rain backup. v1.20.22: the same line on every day's rain box (it used to show on the
+ * first backup only, which looked like a one-day rule). `_firstBackup` is kept so old callers still compile. */
+export function rainSwitchHint(backup: string | undefined, _firstBackup = true): string {
   const b = (backup || "").trim();
   if (!b) return "";
   if (/^Rain likely/i.test(b)) return "Rain is likely today. If it's raining when you head out, go here instead.";
-  if (/^(If it rains|Mixed rain and snow)/i.test(b) && firstBackup) return "Only if it's raining when you head out. If it's dry, keep the plan above.";
+  if (/^(If it rains|Mixed rain and snow)/i.test(b)) return "Only if it's raining when you head out. If it's dry, keep the plan above.";
   return "";
 }
 

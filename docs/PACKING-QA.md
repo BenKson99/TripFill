@@ -365,3 +365,12 @@ Confirm `/healthz` says **1.20.16**. Generate Honolulu with the `test/liveInputs
 - Light beach + pool/nap days also show “One outing this morning, then rest this afternoon.”; no day has more than 3 notes; the full easy-pace note is on one day only.
 - Overview tips end with a period.
 - Packing totals unchanged from 1.20.20 (118 / 31 / 25).
+
+## Same rain hint on every day, kid-plain sources, Cafe tag, quieter map (1.20.22)
+
+- Honolulu (dry trip): every opened rain box shows “Only if it's raining when you head out. If it's dry, keep the plan above.”; only the North Shore day adds the 🚗 far-drive hint; rain boxes start folded.
+- Restaurants & coffee ends with “Sources: Wikivoyage · Wikipedia · OpenStreetMap” (links), no raw URL; no visible “Wikidata” label anywhere.
+- Coffee-list cards have no CAFÉ tag; other eat tags are normal case.
+- Map shows only pins for places in your days, with “Show N other places on the map”; the no-pin line and footnote are unchanged.
+- Day 3 swim note uses periods. Pearl Harbor note is shorter, still names Day 5 and Day 6.
+- Packing totals unchanged from 1.20.21 (118 / 31 / 25).

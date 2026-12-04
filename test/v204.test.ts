@@ -56,7 +56,7 @@ test("v1.20.4: a rain-likely day never keeps a picnic or park rest, and backups 
   assert.ok(isRestSlot(RAINY_INDOOR_REST));
   assert.match(rainSwitchHint("Rain likely — try Young V&A", false), /raining when you head out, go here instead/);
   assert.match(rainSwitchHint("If it rains: Science Museum", true), /Only if it's raining/);
-  assert.equal(rainSwitchHint("If it rains: Science Museum", false), "");
+  assert.match(rainSwitchHint("If it rains: Science Museum", false), /Only if it's raining/); // v1.20.22: every day's rain box
   assert.equal(rainSwitchHint("", true), "");
 });
 

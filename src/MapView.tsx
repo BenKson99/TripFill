@@ -3,6 +3,7 @@ import { useEffect, useRef } from "react";
 type Any = any;
 const plainTooltip = (text: string) => { const span = document.createElement("span"); span.textContent = text; return span; };
 
+export const QUIET_PIN_COLOR = "#c4c7cf";
 export const DAY_COLORS = ["#e6194b", "#3cb44b", "#4363d8", "#f58231", "#911eb4", "#42d4f4", "#f032e6", "#9a6324", "#469990", "#800000", "#808000", "#000075", "#e6beff", "#aaffc3"];
 export interface Pin { name: string; lat: number; lon: number; day: number | null; dayLabel?: string; slot?: string; url?: string; type?: string }
 
@@ -56,11 +57,13 @@ export function MapView({ pins, center, legend, route }: { pins: Pin[]; center: 
     for (const c of center) { L.circleMarker([c.lat, c.lon], { radius: 5, color: "#222", fillOpacity: 1 }).addTo(m).bindTooltip(plainTooltip(c.name || "Destination")); pts.push([c.lat, c.lon]); }
     if (route && center.length > 1) L.polyline(center.map(c => [c.lat, c.lon] as [number, number]), { color: "#222", weight: 2, dashArray: "6 6", opacity: 0.7 }).addTo(m).bindTooltip("Route between cities");
     for (const p of [...pins].sort((a, b) => (a.day == null ? 0 : 1) - (b.day == null ? 0 : 1))) {
-      const color = p.day == null ? "#8a8f9c" : DAY_COLORS[p.day % DAY_COLORS.length];
-      const mk = L.circleMarker([p.lat, p.lon], { radius: 9, color: "#fff", weight: 2, fillColor: color, fillOpacity: 0.95 }).addTo(m);
+      // v1.20.22: places not in your days are small and faded so the day pins stand out.
+      const quiet = p.day == null;
+      const color = quiet ? QUIET_PIN_COLOR : DAY_COLORS[p.day! % DAY_COLORS.length];
+      const mk = L.circleMarker([p.lat, p.lon], quiet ? { radius: 5, color: "#fff", weight: 1, fillColor: color, fillOpacity: 0.55 } : { radius: 9, color: "#fff", weight: 2, fillColor: color, fillOpacity: 0.95 }).addTo(m);
       const div = document.createElement("div");
       const b = document.createElement("b"); b.textContent = p.name; div.append(b, document.createElement("br"));
-      div.append(p.day == null ? "Not scheduled yet" : `${p.dayLabel} · ${p.slot}`);
+      div.append(p.day == null ? "Not in your days" : `${p.dayLabel} · ${p.slot}`);
       if (safeUrl(p.url)) { const a = document.createElement("a"); a.href = safeUrl(p.url)!; a.target = "_blank"; a.rel = "noopener"; a.textContent = " Wikipedia ↗"; div.append(document.createElement("br"), a); }
       mk.bindPopup(div); mk.bindTooltip(plainTooltip(p.name)); (mk as Any)._tfName = p.name;
       pts.push([p.lat, p.lon]);
