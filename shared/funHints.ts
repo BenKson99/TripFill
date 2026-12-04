@@ -108,6 +108,20 @@ const KID_BLURBS: { re: RegExp; text: string }[] = [
   { re: /^hanauma bay\b/i, text: "A calm bay inside an old volcano crater, full of fish. Great for a first snorkel — a grown-up books a time slot ahead." },
 ];
 
+/** v1.20.25: one official-site line on every card (rain ideas, app-added and sourced cards). */
+export const OFFICIAL_SITE_LINE = "Check the official site for hours & prices";
+/** The same line after a source link ("Source: Wikipedia · check the official site …"). */
+export function officialSiteTail(): string { return OFFICIAL_SITE_LINE[0].toLowerCase() + OFFICIAL_SITE_LINE.slice(1); }
+/** v1.20.25: the small tag on past-years weather tiles, in normal case (was all-caps "GUESS FROM PAST YEARS"). */
+export const WX_STRIP_TAG = "Weather guess";
+
+// v1.20.25: short card text taken from the place's own Wikivoyage listing, for places whose
+// Wikidata line is only a bare type tag ("building in Honolulu, …"). Never invented — reworded source text only.
+const SOURCED_BLURBS: { re: RegExp; text: string }[] = [
+  // Wikivoyage Honolulu/Downtown: "second floor of a beautifully restored historic building with displays of visual art by Hawaii artists in three galleries".
+  { re: /^hawaii state art museum$/i, text: "Art made by Hawaii artists, in three galleries upstairs in a fixed-up old building downtown." },
+];
+
 /** A bare encyclopedia type tag like "building in Honolulu, Hawaii, United States" — says nothing a kid can use. */
 export function isThinDescription(d?: string): boolean {
   const t = (d || "").trim();
@@ -126,7 +140,7 @@ export function usefulHighlightDescription(h: { name?: string; description?: str
     if (kid) return kid;
   }
   const d = (h.description || "").trim();
-  if (!d || d === GENERIC_VENUE_DESCRIPTION || isThinDescription(d)) return curatedVenueDescription(h.name);
+  if (!d || d === GENERIC_VENUE_DESCRIPTION || isThinDescription(d)) return SOURCED_BLURBS.find(b => b.re.test(n))?.text || curatedVenueDescription(h.name);
   return d;
 }
 

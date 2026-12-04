@@ -107,7 +107,7 @@ test("v1.20.22: places not on the plan stay off the map once a day has a pin; no
   const none = pins.filter(p => p.day == null);
   assert.equal(mapPinsToShow(none).length, 3);
   // Unscheduled pins are small and faded when shown; the popup says "Not in your days".
-  assert.match(mapSrc, /quiet \? \{ radius: rain \? 6 : 5/, "v1.20.24: rain ideas a touch bigger and light blue; others still small and faded");
+  assert.match(mapSrc, /pinStyle\(rain \? "rain" : quiet \? "other" : "day", color\)/, "v1.20.25: unscheduled pins smaller than day pins; gray ones easier to see (see v2025)");
   assert.doesNotMatch(mapSrc, /Not scheduled yet/);
   assert.doesNotMatch(app, /label: "Not scheduled"/);
   assert.match(app, /pins=\{mapPinsToShow\(pins, mapAll\)\}/);
@@ -137,7 +137,7 @@ test("v1.20.22: the Pearl Harbor optional note is shorter but keeps 'today or a 
     { label: "Day 6", rainyBackup: "If it rains: USS Bowfin (submarine you can walk through)" },
   ];
   const n = explainPearlOptional(days)[0].notes!;
-  assert.match(n, /See them today, or save them for a rainy day/);
+  assert.match(n, /See them today, or save them for rain/); // v1.20.25 wording
   assert.match(n, /Day 5 and Day 6\.$/);
   assert.ok(n.length < "Optional: the USS Missouri and USS Bowfin ships are here too. You can see them today. Or save them for a rainy day — they are the rainy-day ideas on Day 5 and Day 6.".length);
   for (const s of n.split(/[.—]/)) assert.ok(s.trim().split(/\s+/).length <= 11, s);

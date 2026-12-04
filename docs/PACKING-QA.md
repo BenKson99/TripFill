@@ -391,3 +391,13 @@ Confirm `/healthz` says **1.20.16**. Generate Honolulu with the `test/liveInputs
 - Day 2 rain idea is not Hawaii Children's Discovery Center when Pearl Harbor is the morning outing (local: Ala Moana Center).
 - London: distances still metric; rain ideas still the five kid museums.
 - Packing totals unchanged from 1.20.23 (118 / 31 / 25).
+
+## One official-site line, plain weather tag, art-museum blurb, easier gray pins (1.20.25)
+
+- Every Local highlights card (rain ideas, app-added, sourced) says “Check the official site for hours & prices” (or “… · check the official site for hours & prices” after a source link).
+- Weather tiles say “Weather guess” in normal case (no all-caps “GUESS FROM PAST YEARS”); the top summary and short day headings are unchanged.
+- Hawaii State Art Museum card has a description line (“Art made by Hawaii artists, …”).
+- Map “Show N other places”: gray pins are bigger with a dark ring; hover says “… · not in your days”, popup “Not in your days”. Rain pins stay blue, day pins stay colored.
+- Pearl Harbor note: “… See them today, or save them for rain — they are the rain ideas on Day 5 and Day 6.”
+- London: distances still metric.
+- Packing totals unchanged from 1.20.24 (118 / 31 / 25).

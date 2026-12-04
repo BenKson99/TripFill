@@ -58,7 +58,7 @@ test("v1.20.19: the Pearl Harbor optional note ends with a period and keeps the 
     { label: "Day 6", rainyBackup: "If it rains: USS Bowfin (submarine you can walk through)" },
   ];
   const first = (explainPearlOptional(days)[0].notes || "").split(" · ")[0];
-  assert.equal(first, "Optional: the USS Missouri and USS Bowfin ships are here too. See them today, or save them for a rainy day — they are the rain ideas on Day 5 and Day 6."); // v1.20.22 wording
+  assert.equal(first, "Optional: the USS Missouri and USS Bowfin ships are here too. See them today, or save them for rain — they are the rain ideas on Day 5 and Day 6."); // v1.20.25 wording
   const one = explainPearlOptional([{ label: "Day 2", notes: PEARL_HARBOR_ALSO }, { label: "Day 5", rainyBackup: "If it rains: USS Missouri" }]);
   assert.match(one[0].notes || "", /save it for rain\.$/);
 });

@@ -54,7 +54,9 @@ test("v1.20.10: thin or grown-up highlight text becomes kid-sized or goes away",
   assert.match(dh, /volcano/);
   // Grown-up trips keep the encyclopedia text.
   assert.match(usefulHighlightDescription({ name: "Diamond Head", description: "Diamond Head is a volcanic tuff cone." }), /tuff/);
-  assert.equal(usefulHighlightDescription({ name: "Hawaii State Art Museum", description: "building in Honolulu, Hawaii, United States" }), "");
+  assert.equal(usefulHighlightDescription({ name: "First Hawaiian Center", description: "building in Honolulu, Hawaii, United States" }), "");
+  // v1.20.25: Hawaii State Art Museum now uses its own Wikivoyage listing text instead of the bare tag.
+  assert.match(usefulHighlightDescription({ name: "Hawaii State Art Museum", description: "building in Honolulu, Hawaii, United States" }), /^Art made by Hawaii artists/);
   assert.match(usefulHighlightDescription({ name: "Pacific Aviation Museum Pearl Harbor", description: "aviation museum in Hawaii, United States" }, { kids: true }), /planes/);
   assert.match(funHighlightHint({ name: "Pacific Aviation Museum Pearl Harbor", type: "aviation museum" }) || "", /planes/);
   // An edit the family typed always wins.

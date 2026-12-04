@@ -4,7 +4,15 @@ import { useEffect, useRef } from "react";
 type Any = any;
 const plainTooltip = (text: string) => { const span = document.createElement("span"); span.textContent = text; return span; };
 
-export const QUIET_PIN_COLOR = "#c4c7cf";
+/** v1.20.25: a mid gray with a dark ring, so "other places" pins are easy to spot and tap once shown (was a faint #c4c7cf). */
+export const QUIET_PIN_COLOR = "#8f949c";
+export const QUIET_PIN_RING = "#4a4e55";
+/** Circle style per pin kind. Day pins are biggest and solid; rain ideas are blue with a white ring; other places are gray with a dark ring. */
+export function pinStyle(kind: "day" | "rain" | "other", color: string) {
+  if (kind === "day") return { radius: 9, color: "#fff", weight: 2, fillColor: color, fillOpacity: 0.95 };
+  if (kind === "rain") return { radius: 7, color: "#fff", weight: 2, fillColor: color, fillOpacity: 0.9 };
+  return { radius: 7, color: QUIET_PIN_RING, weight: 2, fillColor: color, fillOpacity: 0.85 };
+}
 /** v1.20.24: rain-idea pins are light blue, so they don't look like "not in your days". */
 export const RAIN_PIN_COLOR = "#6fa8dc";
 export const CENTER_PIN_COLOR = "#222";
@@ -16,6 +24,8 @@ export function pinPopupLine(p: Pin): string {
   if (p.rainDays?.length) return `Rain idea for ${listDays(p.rainDays)} (only if it rains)`;
   return "Not in your days";
 }
+/** v1.20.25: hover text. Gray pins say "not in your days" right away, so a kid knows what they are before clicking. */
+export function pinTooltip(p: Pin): string { return p.day == null && !p.rainDays?.length ? `${p.name} · not in your days` : p.name; }
 function listDays(days: string[]): string { return days.length < 2 ? days[0] : `${days.slice(0, -1).join(", ")} and ${days[days.length - 1]}`; }
 /** Legend rows after the day colors: rain ideas, other places and the dark "middle of town" dot, only when they show. */
 export function mapExtraLegend(shown: Pin[], multiCity = false): { label: string; color: string }[] {
@@ -79,16 +89,16 @@ export function MapView({ pins, center, legend, route }: { pins: Pin[]; center: 
     for (const c of center) { L.circleMarker([c.lat, c.lon], { radius: 5, color: CENTER_PIN_COLOR, fillOpacity: 1 }).addTo(m).bindTooltip(plainTooltip(c.name ? `Middle of ${c.name}` : "Middle of town")); pts.push([c.lat, c.lon]); }
     if (route && center.length > 1) L.polyline(center.map(c => [c.lat, c.lon] as [number, number]), { color: "#222", weight: 2, dashArray: "6 6", opacity: 0.7 }).addTo(m).bindTooltip("Route between cities");
     for (const p of [...pins].sort((a, b) => (a.day == null ? 0 : 1) - (b.day == null ? 0 : 1))) {
-      // v1.20.22: places not in your days are small and faded so the day pins stand out.
+      // v1.20.22: places not in your days are smaller than day pins. v1.20.25: gray with a dark ring so they are easy to see once shown.
       // v1.20.24: rain ideas are light blue (not grey "not in your days").
       const quiet = p.day == null; const rain = quiet && !!p.rainDays?.length;
       const color = rain ? RAIN_PIN_COLOR : quiet ? QUIET_PIN_COLOR : DAY_COLORS[p.day! % DAY_COLORS.length];
-      const mk = L.circleMarker([p.lat, p.lon], quiet ? { radius: rain ? 6 : 5, color: "#fff", weight: 1, fillColor: color, fillOpacity: rain ? 0.85 : 0.55 } : { radius: 9, color: "#fff", weight: 2, fillColor: color, fillOpacity: 0.95 }).addTo(m);
+      const mk = L.circleMarker([p.lat, p.lon], pinStyle(rain ? "rain" : quiet ? "other" : "day", color)).addTo(m);
       const div = document.createElement("div");
       const b = document.createElement("b"); b.textContent = p.name; div.append(b, document.createElement("br"));
       div.append(pinPopupLine(p));
       if (safeUrl(p.url)) { const a = document.createElement("a"); a.href = safeUrl(p.url)!; a.target = "_blank"; a.rel = "noopener"; a.textContent = " Wikipedia ↗"; div.append(document.createElement("br"), a); }
-      mk.bindPopup(div); mk.bindTooltip(plainTooltip(p.name)); (mk as Any)._tfName = p.name;
+      mk.bindPopup(div); mk.bindTooltip(plainTooltip(pinTooltip(p))); (mk as Any)._tfName = p.name;
       pts.push([p.lat, p.lon]);
     }
     if (pts.length > 1) m.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 15 }); else if (pts.length) m.setView(pts[0], 12);

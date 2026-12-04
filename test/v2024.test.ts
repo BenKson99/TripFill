@@ -89,7 +89,7 @@ test("v1.20.24: no 'Source: TripFill' on cards the trip adds itself", () => {
   assert.equal(kidSourceText("Wikivoyage"), "Source: Wikivoyage");
   assert.equal(kidSourceText("OpenStreetMap"), "Source: OpenStreetMap");
   assert.equal(kidSourceLabel("Wikidata"), MORE_ABOUT_PLACE);
-  assert.match(app, /return !lab \? "Check official site for hours & prices"/);
+  assert.match(app, /return !lab \? OFFICIAL_SITE_LINE/); // v1.20.25: one shared line
   assert.doesNotMatch(app, /provenance unavailable/);
 });
 

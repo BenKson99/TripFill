@@ -15,7 +15,7 @@ test("v1.20.4: weather header uses plain words, not 'Wet days ~1' or 'not a fore
   assert.equal(wetDaysSummary(wet).label, "About 1 rainy day");
   const app = readFileSync("src/App.tsx", "utf8");
   assert.ok(!/Wet days ~|wet days ~|Snow days ~|not a forecast yet/.test(app));
-  assert.match(app, /Guess from past years/);
+  assert.match(app, /WX_STRIP_TAG/); // v1.20.25: "Weather guess" tag in normal case
   // The long weather-guess explanation shows on the first day only.
   const long = "Weather guess from past years (real forecast shows ~2 weeks before) · Usually sunny";
   assert.equal(shortWeatherLine(long), "Weather guess · Usually sunny");

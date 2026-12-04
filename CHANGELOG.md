@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.20.25 — One official-site line, plain weather tag, art-museum blurb, easier-to-see gray pins
+
+From the live 1.20.24 Honolulu persona QA (no FAILs; leftover nits).
+
+- **One official-site line:** rain-idea cards, app-added cards and sourced cards all say “Check the official site for hours & prices” (after a source link: “Source: Wikipedia · check the official site for hours & prices”). Before, rain ideas said “the official site” and the rest said “official site”. “More about this place” (Wikidata-only cards) and the Wikipedia / Wikivoyage / OpenStreetMap labels are unchanged; no “Source: TripFill”, “Wikidata” or “provenance unavailable”.
+- **Plain weather tag:** the small tag on each weather tile now reads “Weather guess” in normal letters instead of all-caps “GUESS FROM PAST YEARS”. The top weather summary, the passing-shower line and the short day headings are unchanged.
+- **Hawaii State Art Museum blurb:** its Wikidata line is only “building in Honolulu…”, so the card now uses its own Wikivoyage listing, in kid words: “Art made by Hawaii artists, in three galleries upstairs in a fixed-up old building downtown.” Nothing added that the listing doesn't say.
+- **Easier gray pins:** after “Show N other places”, “Other places” pins are bigger (same size as rain pins), mid-gray with a dark ring, and their hover text says “… · not in your days”; the popup still says “Not in your days”. Rain pins stay light blue with a white ring, day pins stay bigger and colored. Still hidden until shown; no coordinates added, no orphan or Punchbowl pins.
+- **Pearl Harbor note:** “save them for a rainy day” → “save them for rain”. Day numbers still match the Missouri/Bowfin rain ideas.
+- No cache key bump (places|v25, eats|v13 unchanged). Budget, packing totals (118 / 31 / 25) and Simple mode untouched.
+
 ## 1.20.24 — Rain-idea map pins, no orphan pins, no “Source: TripFill”, shorter day headings, no morning-only rain clash
 
 From the live 1.20.23 Honolulu persona QA (no FAILs; leftover nits).

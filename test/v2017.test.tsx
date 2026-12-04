@@ -41,7 +41,7 @@ test("v1.20.17: the Pearl Harbor note is short sentences — see them today or s
   const n = explainPearlOptional(ds)[0].notes!.split(" · ")[0];
   for (const s of n.split(/[.—]/)) assert.ok(s.trim().split(/\s+/).length <= 11, s);
   assert.match(n, /see them today/i); // v1.20.22: "See them today, or …"
-  assert.match(n, /save them for a rainy day/);
+  assert.match(n, /save them for rain/); // v1.20.25 wording
 });
 
 test("v1.20.17: day notes show one note per line and save back joined", () => {
