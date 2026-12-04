@@ -17,7 +17,7 @@ export const MORE_ABOUT_PLACE = "More about this place";
 /** The whole source line text: "Source: Wikipedia", or just "More about this place" (no "Source:" in front). */
 export function kidSourceText(source: string | undefined, name?: string): string {
   const lab = kidSourceLabel(source, name);
-  return lab === MORE_ABOUT_PLACE || lab === "Source" ? lab : `Source: ${lab}`;
+  return !lab || lab === MORE_ABOUT_PLACE || lab === "Source" ? lab : `Source: ${lab}`;
 }
 /** v1.20.23: the look-alike line for a chain with several places, in words a 10-year-old can read. */
 export function sameNamePlacesLine(n: number): string {
@@ -34,6 +34,9 @@ export function kidSourceLabel(source: string | undefined, _name?: string): stri
   if (/wikivoyage/i.test(s)) return "Wikivoyage";
   if (/openstreetmap|\bosm\b|overpass/i.test(s)) return "OpenStreetMap";
   if (/wikidata/i.test(s)) return MORE_ABOUT_PLACE;
+  // v1.20.24: cards the trip adds itself (Bishop Museum, the luau, a surf lesson) have no outside source.
+  // "Source: TripFill" was jargon for a kid, so there is no source label at all (the card keeps its hours & prices tip).
+  if (/^tripfill$/i.test(s)) return "";
   return s || "Source";
 }
 

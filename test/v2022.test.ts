@@ -68,7 +68,7 @@ test("v1.20.22: per-card source labels are plain — the site or place name, not
   assert.equal(kidSourceLabel("wikidata", ""), "More about this place");
   assert.equal(kidSourceLabel("Wikivoyage"), "Wikivoyage");
   assert.equal(kidSourceLabel("OpenStreetMap"), "OpenStreetMap");
-  assert.equal(kidSourceLabel("TripFill"), "TripFill");
+  assert.equal(kidSourceLabel("TripFill"), "", "v1.20.24: no \"Source: TripFill\" on trip-made cards");
   assert.match(app, /kidSourceLabel\(h\.source, h\.name\)/);
   assert.match(app, /kidSourceText\(f\.source\)/);
 });
@@ -107,7 +107,7 @@ test("v1.20.22: places not on the plan stay off the map once a day has a pin; no
   const none = pins.filter(p => p.day == null);
   assert.equal(mapPinsToShow(none).length, 3);
   // Unscheduled pins are small and faded when shown; the popup says "Not in your days".
-  assert.match(mapSrc, /quiet \? \{ radius: 5/);
+  assert.match(mapSrc, /quiet \? \{ radius: rain \? 6 : 5/, "v1.20.24: rain ideas a touch bigger and light blue; others still small and faded");
   assert.doesNotMatch(mapSrc, /Not scheduled yet/);
   assert.doesNotMatch(app, /label: "Not scheduled"/);
   assert.match(app, /pins=\{mapPinsToShow\(pins, mapAll\)\}/);

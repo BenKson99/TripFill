@@ -382,3 +382,12 @@ Confirm `/healthz` says **1.20.16**. Generate Honolulu with the `test/liveInputs
 - Ewa Plantation Beach / Hickam Harbor Beach cards say “More about this place”; Bishop Museum (Day 7) has no “A good pick on a rainy day”.
 - London: distances stay metric (“900 m”, “1.2 km”).
 - Packing totals unchanged from 1.20.22 (118 / 31 / 25).
+
+## Rain-idea pins, no orphan pins, no “Source: TripFill”, shorter day headings (1.20.24)
+
+- Honolulu map “Show N other places”: rain-backup pins say “Rain idea for Day N (only if it rains)”, legend “Rain ideas (only if it rains)”; no “First Hawaiian Center” pin; dark dot tooltip “Middle of Honolulu”, legend “Middle of town”.
+- No “Source: TripFill” on Bishop Museum / luau / surf / beach cards.
+- Day headings: Day 1 “Weather guess · Usually sunny · …”, later days “Usually sunny · …”.
+- Day 2 rain idea is not Hawaii Children's Discovery Center when Pearl Harbor is the morning outing (local: Ala Moana Center).
+- London: distances still metric; rain ideas still the five kid museums.
+- Packing totals unchanged from 1.20.23 (118 / 31 / 25).

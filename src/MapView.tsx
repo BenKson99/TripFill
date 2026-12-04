@@ -1,11 +1,32 @@
 import { safeUrl } from "../shared/portable";
+import { rainBackupHighlightDays } from "../shared/highlightSchedule";
 import { useEffect, useRef } from "react";
 type Any = any;
 const plainTooltip = (text: string) => { const span = document.createElement("span"); span.textContent = text; return span; };
 
 export const QUIET_PIN_COLOR = "#c4c7cf";
+/** v1.20.24: rain-idea pins are light blue, so they don't look like "not in your days". */
+export const RAIN_PIN_COLOR = "#6fa8dc";
+export const CENTER_PIN_COLOR = "#222";
+export const RAIN_LEGEND = "Rain ideas (only if it rains)";
+export const OTHER_LEGEND = "Other places (not in your days)";
+/** The popup line under a pin's name, in kid words. */
+export function pinPopupLine(p: Pin): string {
+  if (p.day != null) return `${p.dayLabel} · ${p.slot}`;
+  if (p.rainDays?.length) return `Rain idea for ${listDays(p.rainDays)} (only if it rains)`;
+  return "Not in your days";
+}
+function listDays(days: string[]): string { return days.length < 2 ? days[0] : `${days.slice(0, -1).join(", ")} and ${days[days.length - 1]}`; }
+/** Legend rows after the day colors: rain ideas, other places and the dark "middle of town" dot, only when they show. */
+export function mapExtraLegend(shown: Pin[], multiCity = false): { label: string; color: string }[] {
+  const out: { label: string; color: string }[] = [];
+  if (shown.some(p => p.day == null && p.rainDays?.length)) out.push({ label: RAIN_LEGEND, color: RAIN_PIN_COLOR });
+  if (shown.some(p => p.day == null && !p.rainDays?.length)) out.push({ label: OTHER_LEGEND, color: QUIET_PIN_COLOR });
+  out.push({ label: multiCity ? "Middle of each town" : "Middle of town", color: CENTER_PIN_COLOR });
+  return out;
+}
 export const DAY_COLORS = ["#e6194b", "#3cb44b", "#4363d8", "#f58231", "#911eb4", "#42d4f4", "#f032e6", "#9a6324", "#469990", "#800000", "#808000", "#000075", "#e6beff", "#aaffc3"];
-export interface Pin { name: string; lat: number; lon: number; day: number | null; dayLabel?: string; slot?: string; url?: string; type?: string }
+export interface Pin { name: string; lat: number; lon: number; day: number | null; dayLabel?: string; slot?: string; url?: string; type?: string; rainDays?: string[] }
 
 /** Which itinerary day (0-based) and slot mention each highlight. */
 export function pinsFor(highlights: Any[], itinerary: Any[]): Pin[] {
@@ -17,7 +38,8 @@ export function pinsFor(highlights: Any[], itinerary: Any[]): Pin[] {
       const stem = (h.name || "").replace(/\s*\([^)]*\)\s*$/, "").trim();
       for (const s of ["morning", "afternoon", "evening"]) { const t = d[s] || ""; if (t.includes(h.name) || (stem.length >= 5 && t.includes(stem))) { day = i; slot = s; dayLabel = d.label; return; } }
     });
-    return { name: h.name, lat: h.lat, lon: h.lon, day, slot, dayLabel, url: h.url, type: h.type };
+    const rainDays = day == null ? rainBackupHighlightDays(h.name, itinerary) : [];
+    return { name: h.name, lat: h.lat, lon: h.lon, day, slot, dayLabel, url: h.url, type: h.type, ...(rainDays.length ? { rainDays } : {}) };
   });
 }
 
@@ -54,16 +76,17 @@ export function MapView({ pins, center, legend, route }: { pins: Pin[]; center: 
     // OSM tile usage policy: visible attribution, standard tile URL, no bulk/prefetch; the browser sends its own UA + Referer.
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(m);
     const pts: L.LatLngExpression[] = [];
-    for (const c of center) { L.circleMarker([c.lat, c.lon], { radius: 5, color: "#222", fillOpacity: 1 }).addTo(m).bindTooltip(plainTooltip(c.name || "Destination")); pts.push([c.lat, c.lon]); }
+    for (const c of center) { L.circleMarker([c.lat, c.lon], { radius: 5, color: CENTER_PIN_COLOR, fillOpacity: 1 }).addTo(m).bindTooltip(plainTooltip(c.name ? `Middle of ${c.name}` : "Middle of town")); pts.push([c.lat, c.lon]); }
     if (route && center.length > 1) L.polyline(center.map(c => [c.lat, c.lon] as [number, number]), { color: "#222", weight: 2, dashArray: "6 6", opacity: 0.7 }).addTo(m).bindTooltip("Route between cities");
     for (const p of [...pins].sort((a, b) => (a.day == null ? 0 : 1) - (b.day == null ? 0 : 1))) {
       // v1.20.22: places not in your days are small and faded so the day pins stand out.
-      const quiet = p.day == null;
-      const color = quiet ? QUIET_PIN_COLOR : DAY_COLORS[p.day! % DAY_COLORS.length];
-      const mk = L.circleMarker([p.lat, p.lon], quiet ? { radius: 5, color: "#fff", weight: 1, fillColor: color, fillOpacity: 0.55 } : { radius: 9, color: "#fff", weight: 2, fillColor: color, fillOpacity: 0.95 }).addTo(m);
+      // v1.20.24: rain ideas are light blue (not grey "not in your days").
+      const quiet = p.day == null; const rain = quiet && !!p.rainDays?.length;
+      const color = rain ? RAIN_PIN_COLOR : quiet ? QUIET_PIN_COLOR : DAY_COLORS[p.day! % DAY_COLORS.length];
+      const mk = L.circleMarker([p.lat, p.lon], quiet ? { radius: rain ? 6 : 5, color: "#fff", weight: 1, fillColor: color, fillOpacity: rain ? 0.85 : 0.55 } : { radius: 9, color: "#fff", weight: 2, fillColor: color, fillOpacity: 0.95 }).addTo(m);
       const div = document.createElement("div");
       const b = document.createElement("b"); b.textContent = p.name; div.append(b, document.createElement("br"));
-      div.append(p.day == null ? "Not in your days" : `${p.dayLabel} · ${p.slot}`);
+      div.append(pinPopupLine(p));
       if (safeUrl(p.url)) { const a = document.createElement("a"); a.href = safeUrl(p.url)!; a.target = "_blank"; a.rel = "noopener"; a.textContent = " Wikipedia ↗"; div.append(document.createElement("br"), a); }
       mk.bindPopup(div); mk.bindTooltip(plainTooltip(p.name)); (mk as Any)._tfName = p.name;
       pts.push([p.lat, p.lon]);

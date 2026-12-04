@@ -24,7 +24,8 @@ test("v1.20.8: zero rainy days — day lines, header tile and showers line agree
   assert.equal(passingShowersLine([{ tmax: 30, tmin: 22, precipMm: 0, precipProb: 0, typical: true }]), "");
   // Plans saved by ≤1.20.7 still carry the old phrase in the day heading.
   const old = "Weather guess from past years (real forecast shows ~2 weeks before) · Usually sunny · {tr:22:28.6} · quick showers are common but short";
-  assert.equal(dayHeadingWeather(old, true), "Weather guess from past years (real forecast shows ~2 weeks before) · Usually sunny · {tr:22:28.6}");
+  // v1.20.24: Day 1 says the short "Weather guess" too (the Weather section explains it in full).
+  assert.equal(dayHeadingWeather(old, true), "Weather guess · Usually sunny · {tr:22:28.6}");
   assert.equal(dayHeadingWeather(old, false), "Weather guess · Usually sunny · {tr:22:28.6}");
 });
 
@@ -101,7 +102,7 @@ test("v1.20.8: pace reads in plain words in the form and the plan summary (no 'M
   assert.match(app, /Mix: "Some busy days, some easy days"/);
   assert.doesNotMatch(app, /plan\.input\.style\}? pace/);
   assert.match(app, /passingShowersLine\(plan\.weather\.days\)/);
-  assert.match(app, /dayHeadingWeather\(d\.weather, i === 0\)/);
+  assert.match(app, /dayHeadingWeather\(d\.weather, i === 0[,)]/);
 });
 
 async function freePort() {

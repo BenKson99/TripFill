@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.20.24 — Rain-idea map pins, no orphan pins, no “Source: TripFill”, shorter day headings, no morning-only rain clash
+
+From the live 1.20.23 Honolulu persona QA (no FAILs; leftover nits).
+
+- **Rain ideas on the map:** after “Show N other places on the map”, a place that is a day's rain backup (USS Missouri, USS Bowfin, Pacific Aviation Museum, ʻIolani Palace) is a light-blue pin whose popup says “Rain idea for Day 5 (only if it rains)” instead of “Not in your days”. The legend adds “Rain ideas (only if it rains)”; “Other places (not in your days)” only shows when a plain unused place is on the map. Day pins and the hidden-by-default rule are unchanged.
+- **No orphan pins:** the map uses the same card rule as Local highlights, so a place with no card (the “First Hawaiian Center” office tower) gets no pin unless it is on a day or is a rain idea. The dark dot is the middle of the city: its tooltip says “Middle of Honolulu” and the legend says “Middle of town”. No coordinates were added or made up.
+- **No “Source: TripFill”:** cards the trip adds itself (Bishop Museum, the luau, the surf lesson, plan beaches) just say “Check official site for hours & prices”. Wikipedia / Wikivoyage / OpenStreetMap labels and “More about this place” (Wikidata-only cards) are unchanged; still no “Wikidata” or “provenance unavailable”.
+- **Shorter day headings:** Day 1 reads “Weather guess · Usually sunny · 72–84°F” and later days just “Usually sunny · 73–85°F” (the Weather section already explains the guess). Mixed forecast + guess trips keep a short “Weather guess” on guess days. The top weather summary and the passing-shower line are unchanged.
+- **No morning-only rain clash:** a rain idea that is only open in the morning (Hawaii Children's Discovery Center, “open mornings”) moves off a day whose main outing is already in the morning (Pearl Harbor, Day 2). It takes an unused kid indoor place, or else a real all-day place — Honolulu: “Ala Moana Center (big mall with covered walkways and a food court, open all day)”. Rain ideas stay unique per day; Missouri/Bowfin and the Pearl Harbor note's day numbers are unchanged. A free-morning day keeps a morning-only idea.
+- North Shore rain idea: no closer real indoor place in the data than Pacific Aviation Museum, so it stays (the far-drive hint still explains it).
+- No cache key bump (places|v25, eats|v13 unchanged). Budget, packing totals (118 / 31 / 25) and Simple mode untouched.
+
 ## 1.20.23 — Miles on US plans, kid-plain look-alike line, no leftover Punchbowl pin, “More about this place”, cuisine tags
 
 From the live 1.20.22 Honolulu persona QA (no FAILs; leftover nits).

@@ -618,6 +618,43 @@ export function applyKidPlaceHints<T extends { morning?: string; afternoon?: str
   return days;
 }
 
+/** v1.20.24: rain ideas that are only open in the morning (a kids' discovery center "open mornings"). */
+const MORNING_ONLY_VENUE = /children'?s discovery cent(?:re|er)/i;
+export function isMorningOnlyRainIdea(text?: string): boolean {
+  const bare = rainBackupName(text);
+  return MORNING_ONLY_VENUE.test(bare) || /\bopen mornings\b/i.test(bare);
+}
+/** Real places that stay open all day, used only when a morning-only rain idea has to move off a day.
+ * No coordinates here, so they never become map pins. */
+export function allDayRainFallbacks(dest?: DestRef | string): { name: string; type: string; indoor: true; setting: "indoor"; source: string; description: string }[] {
+  const place = destBlob(dest);
+  if (/honolulu|o[ʻ']?ahu|waik[iī]k[iī]/i.test(place)) {
+    return [{ name: "Ala Moana Center", type: "mall", indoor: true, setting: "indoor", source: "TripFill", description: "Big shopping mall near Ala Moana Beach with covered walkways and a food court, open all day." }];
+  }
+  return [];
+}
+/** v1.20.24: a morning-only rain idea is no help on a day whose main outing is already in the morning
+ * (rain on the Pearl Harbor morning would swap one morning plan for another, and it's closed by the afternoon).
+ * Point that day at an unused indoor place that works later in the day; keep every day's rain idea unique. */
+export function avoidMorningOnlyRainBackups<T extends { morning?: string; afternoon?: string; evening?: string; rainyBackup?: string }>(
+  days: T[],
+  options: { name?: string; type?: string; description?: string; indoor?: boolean; setting?: string }[] = [],
+  isTravel?: (d: T) => boolean,
+  fallbacks: { name?: string; type?: string; description?: string }[] = [],
+): T[] {
+  const used = () => days.map(d => `${d.morning || ""} ${d.afternoon || ""} ${d.evening || ""} ${d.rainyBackup || ""}`).join(" | ").toLowerCase();
+  const kidOk = (o: { name?: string; type?: string }) => !!o.name && (KID_INDOOR.test(o.name) || KID_OK_BACKUP.test(`${o.name} ${o.type || ""}`));
+  for (const d of days) {
+    if (isTravel?.(d) || !d.rainyBackup || !isMorningOnlyRainIdea(d.rainyBackup)) continue;
+    const morning = (d.morning || "").trim();
+    if (!morning || isRestSlot(morning)) continue;
+    const next = [...options.filter(o => kidOk(o) && isIndoorishBackup(o as Highlight)), ...fallbacks]
+      .find(o => o.name && !isMorningOnlyRainIdea(o.name) && !isMorningOnlyRainIdea(o.description) && !isKnownClosedSight(o) && !used().includes(o.name.toLowerCase()));
+    if (next?.name) d.rainyBackup = formatRainBackup(d.rainyBackup, next.name);
+  }
+  return days;
+}
+
 /** If a rain backup is now also a scheduled day slot, point the backup at another indoor place. */
 export function reassignUsedRainBackups<T extends { morning: string; afternoon: string; evening?: string; rainyBackup?: string }>(
   days: T[],

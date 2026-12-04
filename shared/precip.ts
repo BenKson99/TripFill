@@ -156,10 +156,14 @@ export function passingShowersLine(days: PrecipDay[] = []): string {
   return days.length && !days.some(isRainy) && !days.some(isSnowy) && days.some(isBriefTropicalShower) ? PASSING_SHOWERS_LINE : "";
 }
 
-/** Day-heading weather text: the long "Weather guess…" line on Day 1 only, and no old "quick showers" phrase (saved plans from ≤1.20.7). */
-export function dayHeadingWeather(text: string | undefined, first: boolean): string {
-  const t = (text || "").replace(/\s*·\s*quick showers are common but short/gi, "").trim();
-  return first ? t : shortWeatherLine(t);
+/** Day-heading weather text, short so the heading is easy to scan (v1.20.24). The Weather section already explains
+ * the guess in full, so Day 1 just says "Weather guess · Usually sunny · …" and later days say only "Usually sunny · …".
+ * On a mixed forecast + guess trip, later guess days keep the short "Weather guess" so they don't look like a forecast.
+ * Also drops the old "quick showers" phrase (saved plans from ≤1.20.7). */
+export function dayHeadingWeather(text: string | undefined, first: boolean, source?: string): string {
+  const t = shortWeatherLine((text || "").replace(/\s*·\s*quick showers are common but short/gi, "").trim());
+  if (first || source !== "typical") return t;
+  return t.replace(/^Weather guess\s*·\s*/, "");
 }
 
 /** Legacy 30% display helper — kept for tests. Packing and the wet-day summary use isRainy. */

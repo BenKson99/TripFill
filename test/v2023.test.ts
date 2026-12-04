@@ -88,7 +88,9 @@ test("v1.20.23: when only the dropped twin has a real map spot, the kept card us
   const parl = pinsFor(mergeTwinsForMap([{ name: "Houses of Parliament", lat: 51.4995, lon: -0.1248 }, { name: "Palace of Westminster", lat: 51.4994, lon: -0.1246 }]), []);
   assert.deepEqual(parl.map(p => p.name), ["Palace of Westminster"]);
   // The Plan's map uses the merge.
-  assert.match(app, /pinsFor\(mergeTwinsForMap\(/);
+  // v1.20.24: the twin merge moved into mapHighlights (shared/mapPlaces.ts).
+  assert.match(app, /pinsFor\(mapHighlights\(plan\)/);
+  assert.match(readFileSync(new URL("../shared/mapPlaces.ts", import.meta.url), "utf8"), /return mergeTwinsForMap\(/);
 });
 
 test("v1.20.23: Wikidata-only cards say 'More about this place', not the place name or 'Wikidata'", () => {

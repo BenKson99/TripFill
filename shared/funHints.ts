@@ -4,6 +4,7 @@ const NAME_HINTS: { re: RegExp; hint: string }[] = [
   { re: /bishop museum/i, hint: "walk-through volcano, lava show and planetarium" },
   { re: /children'?s discovery cent(?:re|er)/i, hint: "hands-on play for kids — open mornings" },
   { re: /royal hawaiian cent(?:re|er)/i, hint: "covered shops and free hula or lei lessons on some days" },
+  { re: /ala moana cent(?:re|er)/i, hint: "big mall with covered walkways and a food court, open all day" },
   { re: /(?:^|[\sʻ'‘])iolani palace/i, hint: "where Hawaii's kings and queens lived" },
   { re: /ali[ʻ'‘]?i[ʻ'‘]?[oō]lani hale/i, hint: "the gold King Kamehameha statue stands out front" },
   { re: /hawai[ʻ'‘]?i state art museum/i, hint: "free art made by Hawaii artists" },
