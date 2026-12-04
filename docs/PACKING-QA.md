@@ -424,3 +424,10 @@ Confirm `/healthz` says **1.20.16**. Generate Honolulu with the `test/liveInputs
 - Rain-idea popups still say “Rain idea for Day N (only if it rains)”; gray popups “Not in your days”; legend and “Middle of town” unchanged.
 - London: still generates; distances still metric.
 - Packing totals unchanged from 1.20.27.
+
+## Middle-of-town dot on top (1.20.29)
+
+- Honolulu: Map's black “Middle of town” dot (white ring) sits on top of any day pin at the same spot; hover shows “Middle of Honolulu”, click opens “Not a place to visit. It just shows the middle of town.”
+- Show/hide link wording unchanged from 1.20.28; rain-idea pins light blue, other places gray.
+- London: still generates; distances still metric.
+- Packing totals unchanged from 1.20.28.

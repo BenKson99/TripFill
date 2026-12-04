@@ -59,11 +59,4 @@ test("v1.20.28: rain-idea pins stay light blue and distinct from gray 'not in yo
   assert.equal(hiddenMapPinCount(none as any), 0);
 });
 
-test("v1.20.28: version is 1.20.28 everywhere", () => {
-  const v = "1.20.28";
-  assert.equal(JSON.parse(readFileSync("package.json", "utf8")).version, v);
-  const lock = JSON.parse(readFileSync("package-lock.json", "utf8"));
-  assert.equal(lock.version, v); assert.equal(lock.packages[""].version, v);
-  assert.match(readFileSync("public/sw.js", "utf8"), /tripfill-v1\.20\.28/);
-  assert.match(readFileSync("server/fetchy.ts", "utf8"), /TripFill\/1\.20\.28/);
-});
+// v1.20.28 version check moved to test/v2029.test.ts (now 1.20.29).

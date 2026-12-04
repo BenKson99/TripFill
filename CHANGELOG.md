@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.20.29 — Middle-of-town dot stays on top
+
+From the live 1.20.28 Honolulu persona QA (no FAILs; one map nit).
+
+- **Middle of town on top:** the black “Middle of town” dot sat under the Day 6 and Day 7 pins in downtown Honolulu, so hovering it showed “ʻIolani Palace” instead of “Middle of Honolulu”. The dot is now drawn after the place pins and brought to the front, so hover and click reach it even when a day pin covers the same spot. It also gets a thin white ring (still dark, same as the legend) so it stands out on top of a colored pin. Same coordinates, no offset, never hidden.
+- **Click the dot:** tapping it opens a small popup: “Middle of Honolulu — Not a place to visit. It just shows the middle of town.” Tooltip and legend are unchanged (“Middle of Honolulu”, “Middle of town”).
+- Day pins stay biggest (the day pin's colored edge still shows around the smaller dot and is still clickable); rain-idea pins stay light blue and gray pins stay gray. The 1.20.28 show/hide link wording is unchanged. No new pins.
+- No cache key bump (places|v25, eats|v13 unchanged). Budget, packing totals, Simple mode untouched.
+
 ## 1.20.28 — Map link says the places are not in your days
 
 From the live 1.20.27 Honolulu persona QA (no FAILs; one wording nit).

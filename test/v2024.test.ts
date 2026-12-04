@@ -77,7 +77,7 @@ test("v1.20.24: no orphan pins — a place with no card and no day/rain role get
   // The dark center dot has a legend row and a tooltip.
   assert.equal(mapExtraLegend([]).at(-1)!.label, "Middle of town");
   assert.equal(mapExtraLegend([], true).at(-1)!.label, "Middle of each town");
-  assert.match(mapSrc, /Middle of \$\{c\.name\}/);
+  assert.match(mapSrc, /Middle of \$\{name\}/); // v1.20.29: moved into middleTooltip(name)
 });
 
 test("v1.20.24: no 'Source: TripFill' on cards the trip adds itself", () => {

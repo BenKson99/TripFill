@@ -16,6 +16,15 @@ export function pinStyle(kind: "day" | "rain" | "other", color: string) {
 /** v1.20.24: rain-idea pins are light blue, so they don't look like "not in your days". */
 export const RAIN_PIN_COLOR = "#6fa8dc";
 export const CENTER_PIN_COLOR = "#222";
+/** v1.20.29: the middle-of-town dot keeps its dark fill (legend color) but gets a white ring, so it stands out on top of a day pin. Same spot, no offset. */
+export function centerPinStyle() { return { radius: 5, color: "#fff", weight: 2, fillColor: CENTER_PIN_COLOR, fillOpacity: 1 }; }
+export function middleTooltip(name?: string): string { return name ? `Middle of ${name}` : "Middle of town"; }
+/** Click text for the middle-of-town dot: what it is, in kid words. */
+export function middlePopup(name?: string): HTMLElement {
+  const div = document.createElement("div"); const b = document.createElement("b"); b.textContent = middleTooltip(name);
+  div.append(b, document.createElement("br"), MIDDLE_POPUP_LINE); return div;
+}
+export const MIDDLE_POPUP_LINE = "Not a place to visit. It just shows the middle of town.";
 export const RAIN_LEGEND = "Rain ideas (only if it rains)";
 export const OTHER_LEGEND = "Other places (not in your days)";
 /** The popup line under a pin's name, in kid words. */
@@ -86,7 +95,9 @@ export function MapView({ pins, center, legend, route }: { pins: Pin[]; center: 
     // OSM tile usage policy: visible attribution, standard tile URL, no bulk/prefetch; the browser sends its own UA + Referer.
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 19, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' }).addTo(m);
     const pts: L.LatLngExpression[] = [];
-    for (const c of center) { L.circleMarker([c.lat, c.lon], { radius: 5, color: CENTER_PIN_COLOR, fillOpacity: 1 }).addTo(m).bindTooltip(plainTooltip(c.name ? `Middle of ${c.name}` : "Middle of town")); pts.push([c.lat, c.lon]); }
+    // v1.20.29: the middle-of-town dot is drawn after the place pins (and brought to the front), so a day pin on top of it can't hide it.
+    const middles: Any[] = [];
+    for (const c of center) { const mk = L.circleMarker([c.lat, c.lon], centerPinStyle()).bindTooltip(plainTooltip(middleTooltip(c.name))).bindPopup(middlePopup(c.name)); (mk as Any)._tfName = middleTooltip(c.name); middles.push(mk); pts.push([c.lat, c.lon]); }
     if (route && center.length > 1) L.polyline(center.map(c => [c.lat, c.lon] as [number, number]), { color: "#222", weight: 2, dashArray: "6 6", opacity: 0.7 }).addTo(m).bindTooltip("Route between cities");
     for (const p of [...pins].sort((a, b) => (a.day == null ? 0 : 1) - (b.day == null ? 0 : 1))) {
       // v1.20.22: places not in your days are smaller than day pins. v1.20.25: gray with a dark ring so they are easy to see once shown.
@@ -101,7 +112,10 @@ export function MapView({ pins, center, legend, route }: { pins: Pin[]; center: 
       mk.bindPopup(div); mk.bindTooltip(plainTooltip(pinTooltip(p))); (mk as Any)._tfName = p.name;
       pts.push([p.lat, p.lon]);
     }
+    for (const mk of middles) mk.addTo(m);
     if (pts.length > 1) m.fitBounds(L.latLngBounds(pts), { padding: [30, 30], maxZoom: 15 }); else if (pts.length) m.setView(pts[0], 12);
+    // Layers only draw once the map has a view, so bring the middle dot to the front after fitBounds.
+    for (const mk of middles) mk.bringToFront();
     ro = new ResizeObserver(() => m.invalidateSize()); ro.observe(node);
     })().catch(() => {});
     return () => { dead = true; ro?.disconnect(); map.current?.remove(); map.current = null; };
