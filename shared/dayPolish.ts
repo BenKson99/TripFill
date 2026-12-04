@@ -87,3 +87,12 @@ export function highlightDescRows(text: string): number {
   const lines = t.split("\n").reduce((n, line) => n + Math.max(1, Math.ceil(line.length / 60)), 0);
   return Math.min(6, Math.max(1, lines));
 }
+
+/** v1.20.18: first-paint rows for a day-notes box before the real wrapped height is measured — one row per ~70 characters
+ * (the old 42 left empty rows on wide screens), never extra blank rows (min 1, max 8). */
+export function wrapTextRows(text: string): number {
+  const t = (text || "").replace(/\n+$/, "");
+  if (!t.trim()) return 1;
+  const lines = (text || "").split("\n").reduce((n, line) => n + Math.max(1, Math.ceil(line.length / 70)), 0);
+  return Math.min(8, Math.max(1, lines));
+}

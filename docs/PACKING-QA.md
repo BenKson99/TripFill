@@ -330,3 +330,10 @@ Confirm `/healthz` says **1.20.16**. Generate Honolulu with the `test/liveInputs
 - Day 2 notes: one note per line; the Pearl Harbor note is short sentences (see them today, or save them for a rainy day — Day 5 and Day 6).
 - Day 5: “Diamond Head crater hike (the hike needs a ticket for a set time — a grown-up books it ahead)” with the Big Island volcano note.
 - Packing totals unchanged from 1.20.16 (full list vs Simple mode explained).
+
+## Beach cards for every beach day, notes boxes fit their text, North Shore drive note (1.20.18)
+
+- Honolulu: every named beach in a day (e.g. Kailua Beach, Ala Moana Beach, Laniakea) has a card under Local highlights → “In your days” tagged with that day. Unused beaches (Waikiki Beach, Ewa, Hickam) stay under “More ideas”; rain backups stay under “Rainy-day ideas”.
+- Day notes boxes end at the last line of text on a wide screen (no empty rows); typing a new line still saves.
+- The Laniakea (North Shore) day has the note “The North Shore is a long drive — about an hour each way from Waikiki. Leave early and bring water and snacks for the car.” Kailua and Ala Moana days do not.
+- Packing totals unchanged from 1.20.17 (118 / 31 / 25).

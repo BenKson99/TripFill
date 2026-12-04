@@ -656,7 +656,7 @@ export function ensureParkDayRest<T extends { morning: string; afternoon: string
   return days;
 }
 
-const SAFETY_NOTE = /lifeguard|beach flag|swim where|railings|hold little hands|altitude|drink extra water|^Hot!|height limits|waterproof|Wet departure|pack a rain layer|never approach or feed|check flags|stay behind/i;
+const SAFETY_NOTE = /lifeguard|beach flag|swim where|railings|hold little hands|altitude|drink extra water|^Hot!|height limits|waterproof|Wet departure|pack a rain layer|never approach or feed|check flags|stay behind|long drive/i;
 const OPTIONAL_NOTE = /^Optional(?: big day trip)?:/i;
 
 const dictionaryNotes = new Set<string>();

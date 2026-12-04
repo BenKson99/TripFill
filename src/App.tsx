@@ -1,6 +1,6 @@
 import { PackingWorkspace } from "./Packing";
 import { packingProgress } from "../shared/packing";
-import { ChecklistCheckbox, ChecklistText } from "./Checklist";
+import { ChecklistCheckbox, ChecklistText, useFitToWrappedLines } from "./Checklist";
 import { startTransition, useCallback, useEffect, useRef, useState } from "react";
 import { CalendarDays, Cloud, CloudFog, CloudLightning, CloudRain, CloudSnow, CloudSun, Droplets, MapPin, Link2, Printer, Download, CalendarPlus, Upload, Plane, Sun, Thermometer, Users, Wallet } from "lucide-react";
 import { SettingsMenu } from "./SettingsMenu";
@@ -35,7 +35,7 @@ import { defaultPrep, mergePrepForMode } from "./Prep";
 import { GrownUpBadge, GrownUpNote, showGrownUpNote } from "./GrownUp";
 import { MoreInfo } from "./MoreInfo";
 import { whatToWear } from "../shared/wear";
-import { beachCardIcon, highlightDescRows, tidyBlurb } from "../shared/dayPolish";
+import { beachCardIcon, highlightDescRows, tidyBlurb, wrapTextRows } from "../shared/dayPolish";
 import { planTipText } from "../shared/travelAdvice";
 import { groupBranches, highlightReason, sortForFamily } from "../shared/familyPlaces";
 import { isDullBuildingForKids, usefulHighlightDescription, isRedundantHighlightCard, isEmptyCardForKids, kidHikeTip, limitedEatsLine } from "../shared/funHints";
@@ -100,14 +100,23 @@ function DayNotes({ value, onChange, readOnly }: { value: string; onChange: (v: 
   if (!value.trim() && !open) return readOnly ? null : <button type="button" className="linkish add-note noprint" data-testid="add-note" onClick={() => setOpen(true)}>+ Add a note</button>;
   // v1.20.17: each note on its own line (stored joined with " · "), so a long day note isn't one run-on sentence.
   const lines = value.split(" · ").map(n => n ? n[0].toUpperCase() + n.slice(1) : n).join("\n");
-  return <div className="slot" data-testid="day-notes"><span>notes</span><Editable wrap value={lines} onChange={v => onChange(v.split("\n").join(" · "))} /></div>;
+  return <div className="slot" data-testid="day-notes"><span>notes</span><Editable wrap fit value={lines} onChange={v => onChange(v.split("\n").join(" · "))} /></div>;
 }
 
 const listAnd = (xs: string[]) => xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs[xs.length - 1]}`;
 
-function Editable({ value, onChange, multiline, wrap, placeholder }: { value: string; onChange: (v: string) => void; multiline?: boolean; wrap?: boolean; placeholder?: string }) {
+/** v1.20.18: day notes measure their real wrapped lines (one batched pass, shared ResizeObserver), so a wide screen
+ * shows no empty rows under the text. `rows` is only the first-paint / no-JS guess. */
+function WrapText({ value, onChange }: { value: string; onChange: (v: string) => void }) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useFitToWrappedLines(ref, value);
+  return <textarea ref={ref} className="ed wrap fit-lines" data-testid="notes-text" value={value} rows={wrapTextRows(value)} onChange={e => onChange(e.target.value)} />;
+}
+
+function Editable({ value, onChange, multiline, wrap, fit, placeholder }: { value: string; onChange: (v: string) => void; multiline?: boolean; wrap?: boolean; fit?: boolean; placeholder?: string }) {
   // v1.20.14: highlight descriptions size to their text (no blank lines under a one-line blurb); no per-row measuring.
   if (multiline) return <textarea className="ed wrap fit-text" data-testid="fit-text" value={value} rows={highlightDescRows(value)} placeholder={placeholder} onChange={e => onChange(e.target.value)} />;
+  if (wrap && fit) return <WrapText value={value} onChange={onChange} />;
   if (wrap) {
     const rows = Math.min(8, Math.max(2, (value || "").split("\n").reduce((n, l) => n + Math.max(1, Math.ceil(l.length / 42)), 0)));
     return <textarea className="ed wrap" value={value} rows={rows} onChange={e => onChange(e.target.value)} />;

@@ -1,5 +1,14 @@
 # Changelog
 
+## 1.20.18 — Every beach day gets a highlight card, notes boxes fit their text, North Shore drive note
+
+From the live 1.20.17 Honolulu persona QA (which passed with no FAILs).
+
+- **Beach cards for beach days:** any named beach scheduled in a day's morning or afternoon now gets a Local highlights card under “In your days” with its “Day N” tag, the same way Waikiki Aquarium does. In Honolulu, Kailua Beach (Day 3) and Ala Moana Beach (Day 6) were missing. Beaches not on the plan stay under “More ideas (not in your days)”; rain backups and evenings never add a card. A “Kailua Beach Park” style card also matches a day line that says “Kailua Beach”, so no twin card is made.
+- **Notes boxes fit their text:** day notes boxes measure their real wrapped lines (one batched pass, shared ResizeObserver) instead of guessing 42 characters per line, so a wide screen shows no empty rows under the notes. Saved the same way, so old plans and share links still work and a typed new line still saves.
+- **North Shore drive note:** a day at Laniakea (or another North Shore beach) from a Waikiki/Honolulu stay gets “The North Shore is a long drive — about an hour each way from Waikiki. Leave early and bring water and snacks for the car.” Drive time checked: OSRM 62 min / 36 mi; laniakeabeach.com “approximately 1 hour”; hawaii-guide.com “45 minutes with no traffic, closer to 1 hour 10 minutes typically”. Other cities: a beach card with a real routed drive of 50+ minutes gets “This beach is a long drive from your stay…” (no number). Nearby beaches (Kailua, Ala Moana) get nothing.
+- Budget untouched. No cache key changes. Tests: `test/v2018.test.tsx`.
+
 ## 1.20.17 — What you like fills the card, every rain chip has a card, short Pearl Harbor note, Diamond Head ticket made clear
 
 From the live 1.20.16 Honolulu persona QA (which passed with one PARTIAL).

@@ -19,7 +19,8 @@ export function flushChecklistResize() {
   pending.clear();
   const shown: HTMLTextAreaElement[] = [];
   for (const el of els) if (visible(el)) shown.push(el);
-  for (const el of shown) el.style.height = "auto";
+  // v1.20.18: "auto" keeps the rows= guess as a floor; boxes that fit wrapped lines collapse first so scrollHeight is just the text.
+  for (const el of shown) el.style.height = el.classList.contains("fit-lines") ? "0px" : "auto";
   const heights = shown.map(el => el.scrollHeight + 2);
   shown.forEach((el, i) => { el.style.height = `${heights[i]}px`; });
 }
@@ -45,6 +46,19 @@ function observer() {
     }
   });
   return sharedObserver;
+}
+
+/** v1.20.18: any wrapping textarea (day notes) sizes to its wrapped lines through the same batched pass and shared observer. */
+export function useFitToWrappedLines(ref: { current: HTMLTextAreaElement | null }, value: string) {
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    scheduleChecklistResize(el);
+    const ro = observer();
+    ro?.observe(el);
+    const onFont = () => { if (el.isConnected) scheduleChecklistResize(el); };
+    void document.fonts?.ready.then(onFont);
+    return () => { ro?.unobserve(el); pending.delete(el); };
+  }, [ref, value]);
 }
 
 /** Wrapping editable labels on screen; complete plain text in print (no input clipping). */
