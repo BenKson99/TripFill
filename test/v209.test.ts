@@ -31,8 +31,8 @@ test("v1.20.9: every curated interest venue gets a real why-it's-fun line, never
   assert.equal(curatedVenueDescription("Family luau (a grown-up books ahead)"), "Hawaiian food, music and hula dancing.");
   assert.match(curatedVenueDescription("Beginner surf lesson at Waikīkī (a grown-up books a family lesson)"), /surfboard/);
   // Saved plans from before 1.20.9 still carry the placeholder; the card shows the hint instead.
-  assert.match(usefulHighlightDescription({ name: "Kailua Beach", description: GENERIC_VENUE_DESCRIPTION }), /lifeguards/);
-  assert.match(usefulHighlightDescription({ name: "Lanikuhonua Beach", description: "beach (Wikidata)" }), /lifeguards/);
+  assert.equal(usefulHighlightDescription({ name: "Kailua Beach", description: GENERIC_VENUE_DESCRIPTION }), "Swim and play in the sand."); // v1.20.36
+  assert.equal(usefulHighlightDescription({ name: "Lanikuhonua Beach", description: "beach (Wikidata)" }), "Swim and play in the sand."); // v1.20.36
   assert.equal(usefulHighlightDescription({ name: "Mystery spot", description: GENERIC_VENUE_DESCRIPTION }), "");
 });
 

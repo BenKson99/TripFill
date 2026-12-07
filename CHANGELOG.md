@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.20.36 — Beach highlight cards say what you'll do
+
+From the live 1.20.35 Honolulu persona QA (ranked kid-confusion leftover #3: the Kailua and Ala Moana highlight cards said the generic “Sand and waves — swim where lifeguards are.”, which repeated the Day 3 swim-safety note).
+
+- **Beach cards say what you do:** a beach card with nothing place-specific to say now reads “Swim and play in the sand.” (the same words as the 1.20.34 bare beach day line) instead of “Sand and waves — swim where lifeguards are.” New plans store the new line, and older saved or shared plans that stored the old line show the new one on screen (the card text is rewritten when it is shown; the stored plan is not changed).
+- Place-specific cards are unchanged (Laniakea: “Watch real sea turtles resting on the sand.”; Hanauma Bay snorkel blurb). A card a grown-up or kid edited by hand keeps its own words. No facilities, hours or map spots are added.
+- 1.20.34 day lines, 1.20.35 everyday wear lines, booking lines, rain chips, map pins/labels/legend, Budget and packing totals untouched. No server cache key bump (places|v25, eats|v13); the service-worker app-shell cache name follows the version as in every release.
+
 ## 1.20.35 — "What to wear" under every day again
 
 From the live 1.20.34 Honolulu persona QA (no FAILs; ranked leftover #2).

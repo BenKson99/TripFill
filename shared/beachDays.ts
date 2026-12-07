@@ -1,6 +1,6 @@
 /** v1.20.18: named beaches that land in a day get a Local highlights card, and far beaches get a drive note. */
 import { preferredFamilyBeaches } from "./travelAdvice.js";
-import { curatedVenueDescription } from "./funHints.js";
+import { curatedVenueDescription, GENERIC_BEACH_CARD } from "./funHints.js";
 import { scheduledHighlightDay } from "./highlightSchedule.js";
 import { capDayNotes } from "./family.js";
 
@@ -40,7 +40,7 @@ export function addScheduledBeachHighlights<H extends { name?: string }>(highlig
       const one = [{ morning: text }];
       if (highlights.some(h => h.name && scheduledHighlightDay(h.name, one))) continue;
       if (highlights.some(h => (h.name || "").toLowerCase() === beach.toLowerCase())) continue;
-      highlights.push({ name: beach, description: curatedVenueDescription(beach) || "Sand and waves — swim where lifeguards are.", source: "TripFill", indoor: false, setting: "outdoor", type: "beach" } as unknown as H);
+      highlights.push({ name: beach, description: curatedVenueDescription(beach) || GENERIC_BEACH_CARD, source: "TripFill", indoor: false, setting: "outdoor", type: "beach" } as unknown as H);
     }
   }
   return highlights;

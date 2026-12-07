@@ -51,6 +51,13 @@ export function isDullBuildingForKids(h: { name?: string; type?: string; descrip
 /** The old placeholder for interest venues; never shown to a kid as-is. */
 export const GENERIC_VENUE_DESCRIPTION = "A well-known place that matches your interests.";
 
+/** v1.20.36: short, honest, kid-plain line for a beach card with nothing place-specific to say ("Kailua Beach", "Ala Moana Beach").
+ * Same words as the 1.20.34 bare beach day line. No lifeguard repeat, no facilities, hours or map spots. */
+export const GENERIC_BEACH_CARD_HINT = "swim and play in the sand";
+export const GENERIC_BEACH_CARD = "Swim and play in the sand.";
+/** The one-size-fits-all line older saved or shared plans stored on their beach cards. */
+const OLD_GENERIC_BEACH_CARD = /^sand and waves\s*[—–-]\s*swim where lifeguards are\.?$/i;
+
 // Plain "why it's fun" lines for the curated interest venues (no UK/US-variant words, so no T() needed).
 const CURATED_HINTS: { re: RegExp; hint: string }[] = [
   { re: /luau|l[ūu]ʻ?au/i, hint: "Hawaiian food, music and hula dancing" },
@@ -80,7 +87,8 @@ const CURATED_HINTS: { re: RegExp; hint: string }[] = [
   { re: /stargaz/i, hint: "see lots of stars on a dark night" },
   { re: /wildlife/i, hint: "spot animals in the wild" },
   { re: /\bmall\b|shopping|plaza/i, hint: "covered shops and snacks" },
-  { re: /beach|playa|\bbay\b/i, hint: "sand and waves — swim where lifeguards are" },
+  // v1.20.36: was "sand and waves — swim where lifeguards are", which repeated the day's swim-safety note on the beach day.
+  { re: /beach|playa|\bbay\b/i, hint: GENERIC_BEACH_CARD_HINT },
 ];
 
 /** Why-it's-fun sentence for a curated interest venue, or "" when we have nothing useful to say. */
@@ -140,6 +148,8 @@ export function usefulHighlightDescription(h: { name?: string; description?: str
     if (kid) return kid;
   }
   const d = (h.description || "").trim();
+  // v1.20.36: a card that stored the old one-size beach line shows the new kid-plain beach line (display only, stored plan unchanged).
+  if (OLD_GENERIC_BEACH_CARD.test(d)) return GENERIC_BEACH_CARD;
   if (!d || d === GENERIC_VENUE_DESCRIPTION || isThinDescription(d)) return SOURCED_BLURBS.find(b => b.re.test(n))?.text || curatedVenueDescription(h.name);
   return d;
 }

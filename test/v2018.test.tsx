@@ -50,7 +50,7 @@ test("v1.20.18: every beach on the plan gets an 'In your days' card tagged with 
   assert.deepEqual(rainBackupHighlightDays("USS Missouri", days), ["Day 5"]);
   const k = hl.find(h => h.name === "Kailua Beach");
   assert.equal(k.setting, "outdoor"); assert.equal(k.indoor, false); assert.equal(k.source, "TripFill");
-  assert.match(k.description, /lifeguards/);
+  assert.equal(k.description, "Swim and play in the sand."); // v1.20.36 beach card line
   // Running again adds nothing (no duplicates).
   const n = hl.length; addScheduledBeachHighlights(hl, days, "Honolulu"); assert.equal(hl.length, n);
 });

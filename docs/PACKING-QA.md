@@ -474,3 +474,9 @@ Confirm `/healthz` says **1.20.16**. Generate Honolulu with the `test/liveInputs
 - Map pins, labels, legend and the no-pin line unchanged from 1.20.34.
 - London: still generates; distances still metric.
 - Packing totals unchanged from 1.20.34.
+
+## Beach highlight cards say what you'll do (1.20.36)
+
+- Honolulu: the Kailua Beach (Day 3) and Ala Moana Beach (Day 6) “In your days” cards read “Swim and play in the sand.” — not “Sand and waves — swim where lifeguards are.” Same for a Waikiki Beach card under “More ideas”, and for a plan saved or shared before 1.20.36.
+- Laniakea turtle card unchanged (“Watch real sea turtles resting on the sand.”). Day 3 notes still carry the swim-safety line once.
+- 1.20.34 beach/pool day lines and 1.20.35 wear lines under every day unchanged. Map, Budget and packing totals unchanged.
