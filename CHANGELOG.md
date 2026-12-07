@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.20.37 — Laniakea stays the North Shore turtle beach
+
+From the live 1.20.36 Honolulu persona QA, which reported Day 4 morning as “Lanikai Beach on the North Shore — view sea turtles from a respectful distance (10 ft)”.
+
+- **Checked:** the live API answer for the same Honolulu family input (right after the QA run) and a local generate both have “🏖 Laniakea Beach on the North Shore — view sea turtles from a respectful distance (10 ft)”, with the Laniakea turtle card. No code writes “Lanikai” into a plan: the only “Lanikai” in the code is a list of well-known family beaches that keeps industrial-beach filtering from hiding Lanikai. No fuzzy or prefix name matching links Lanikai and Laniakea. The stored places data is not the cause, so no cache key was bumped.
+- **Guard:** if a plan (new, saved or shared) ever has “Lanikai” in the same line or card as North Shore or turtle wording, it is put back to “Laniakea”. A plain “Lanikai Beach” with no such wording is left alone. Lanikuhonua and other beaches are not touched.
+- 1.20.34 day lines, 1.20.35 wear lines, 1.20.36 beach card line, the North Shore far-drive note, booking lines, rain chips, map, Budget and packing totals untouched.
+
 ## 1.20.36 — Beach highlight cards say what you'll do
 
 From the live 1.20.35 Honolulu persona QA (ranked kid-confusion leftover #3: the Kailua and Ala Moana highlight cards said the generic “Sand and waves — swim where lifeguards are.”, which repeated the Day 3 swim-safety note).

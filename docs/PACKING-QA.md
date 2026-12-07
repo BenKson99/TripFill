@@ -480,3 +480,9 @@ Confirm `/healthz` says **1.20.16**. Generate Honolulu with the `test/liveInputs
 - Honolulu: the Kailua Beach (Day 3) and Ala Moana Beach (Day 6) “In your days” cards read “Swim and play in the sand.” — not “Sand and waves — swim where lifeguards are.” Same for a Waikiki Beach card under “More ideas”, and for a plan saved or shared before 1.20.36.
 - Laniakea turtle card unchanged (“Watch real sea turtles resting on the sand.”). Day 3 notes still carry the swim-safety line once.
 - 1.20.34 beach/pool day lines and 1.20.35 wear lines under every day unchanged. Map, Budget and packing totals unchanged.
+
+## Laniakea stays the North Shore turtle beach (1.20.37)
+
+- Honolulu: the turtle day reads “🏖 Laniakea Beach on the North Shore — view sea turtles from a respectful distance (10 ft)” and its card “Watch real sea turtles resting on the sand.” No “Lanikai” on a North Shore or turtle line.
+- A plain “Lanikai Beach” line (no North Shore / turtle wording) would stay as written.
+- North Shore far-drive note, 1.20.34 beach/pool lines, 1.20.35 wear lines and 1.20.36 beach card line unchanged.

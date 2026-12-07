@@ -138,12 +138,29 @@ export function hawaiianOkina(text?: string): string {
     .replace(/\bAli['‘’`\u02BB]?i['‘’`\u02BB]?[oō]lani\s+Hale\b/gi, `Ali${OKINA}iolani Hale`)
     .replace(/(^|[^\p{L}\p{N}])['‘’`\u02BB]?Iolani\b/gu, `$1${OKINA}Iolani`);
 }
+/** v1.20.37: Lanikai (windward side, next to Kailua) and Laniakea (North Shore turtle beach) are two different beaches.
+ * No TripFill code writes "Lanikai", but if a plan ever carries "Lanikai" together with the North Shore or turtle
+ * wording (the curated Laniakea turtle line), put Laniakea back. A plain "Lanikai Beach" with no such wording is left alone. */
+export const LANIAKEA_TURTLE_LINE = "Laniakea Beach on the North Shore — view sea turtles from a respectful distance (10 ft)";
+const NORTH_SHORE_OR_TURTLE = /north shore|turtles?/i;
+export function restoreLaniakeaName(text?: string): string {
+  const t = text || "";
+  if (!/\bLanikai\b/i.test(t) || !NORTH_SHORE_OR_TURTLE.test(t)) return t;
+  return t.replace(/\bLanikai\b/gi, m => (m === m.toUpperCase() ? "LANIAKEA" : m[0] === m[0].toUpperCase() ? "Laniakea" : "laniakea"));
+}
 /** Fix name typos everywhere a plan shows them: restaurant cards, place cards and the day lines (Dinner: …). Idempotent. */
 export function tidyPlanPlaceNames<P extends { eats?: { restaurants?: { name: string }[]; cafes?: { name: string }[] }; itinerary?: Record<string, any>[]; highlights?: Record<string, any>[]; activityNotes?: string[] }>(plan: P): P {
   const fix = (t: string) => hawaiianOkina(tidyPlaceName(t));
   for (const e of [...(plan.eats?.restaurants || []), ...(plan.eats?.cafes || [])]) if (e && typeof e.name === "string") e.name = fix(e.name);
-  for (const d of plan.itinerary || []) for (const k of ["morning", "afternoon", "evening", "rainyBackup", "notes"]) if (typeof d?.[k] === "string") d[k] = fix(d[k]);
-  for (const h of plan.highlights || []) for (const k of ["name", "description"]) if (typeof h?.[k] === "string") h[k] = hawaiianOkina(h[k]);
+  for (const d of plan.itinerary || []) {
+    for (const k of ["morning", "afternoon", "evening", "rainyBackup", "notes"]) if (typeof d?.[k] === "string") d[k] = restoreLaniakeaName(fix(d[k]));
+  }
+  for (const h of plan.highlights || []) {
+    // A card named "Lanikai Beach" whose own text talks about turtles is the Laniakea turtle card.
+    const cardText = ["name", "description"].map(k => (typeof h?.[k] === "string" ? h[k] : "")).join(" | ");
+    for (const k of ["name", "description"]) if (typeof h?.[k] === "string") h[k] = restoreLaniakeaName(hawaiianOkina(h[k]));
+    if (/\bLanikai\b/i.test(h.name || "") && NORTH_SHORE_OR_TURTLE.test(cardText)) h.name = h.name.replace(/\bLanikai\b/gi, "Laniakea");
+  }
   if (Array.isArray(plan.activityNotes)) plan.activityNotes = plan.activityNotes.map(n => typeof n === "string" ? hawaiianOkina(n) : n);
   return plan;
 }
